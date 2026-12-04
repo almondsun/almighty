@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Configura Claude Code en esta máquina Omarchy desde almighty.
+# Se puede ejecutar las veces que haga falta: solo cambia lo que falta.
+set -euo pipefail
+
+ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+
+step() { printf '\n==> %s\n' "$*"; }
+
+step "Sudo sin contraseña"
+if sudo -n test -e "/etc/sudoers.d/99-omarchy-permanent-nopasswd-$(id -u)" 2>/dev/null; then
+  echo "Ya está activo."
+else
+  omarchy sudo passwordless permanent
+fi
+
+step "Ajustes de Claude Code"
+mkdir -p -- "$(dirname -- "$CLAUDE_SETTINGS")"
+[[ -s $CLAUDE_SETTINGS ]] || echo '{}' >"$CLAUDE_SETTINGS"
+merged=$(jq -s '.[0] * .[1]' "$CLAUDE_SETTINGS" "$ALMIGHTY_PATH/claude/settings.json")
+printf '%s\n' "$merged" >"$CLAUDE_SETTINGS"
+echo "Combinado con $CLAUDE_SETTINGS"
+
+step "Plugins de Claude Code"
+installed=$(claude plugin list --json | jq -r '.[].id')
+while read -r plugin marketplace; do
+  [[ -z $plugin || $plugin == \#* ]] && continue
+  if grep -q "^${plugin}@" <<<"$installed"; then
+    echo "$plugin: ya instalado."
+  else
+    claude plugin install "$plugin" --marketplace "$marketplace" --scope user
+  fi
+done <"$ALMIGHTY_PATH/claude/plugins"
+
+printf '\nListo. Abre una sesión nueva de Claude Code para que cargue la configuración.\n'
