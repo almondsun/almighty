@@ -61,9 +61,10 @@ This is the second half of the Code capability; the first, `library` (Context7),
   - `lspServers.bash`: `bash-language-server start` for `.sh` and `.bash`, with language id `shellscript`.
 - **`plugins`:** the 13 official LSP plugins from `anthropics/claude-plugins-official`:
   `clangd-lsp`, `csharp-lsp`, `gopls-lsp`, `jdtls-lsp`, `kotlin-lsp`, `liquid-lsp`, `lua-lsp`, `php-lsp`, `pyright-lsp`, `ruby-lsp`, `rust-analyzer-lsp`, `swift-lsp`, `typescript-lsp`.
-- **`packages`:** `pyright`, `typescript-language-server`, `gopls`, `lua-language-server`, `clang`, `rust-analyzer`, `ruby-lsp`, `bash-language-server`, `shellcheck`.
+- **`packages`:** `pyright`, `typescript-language-server`, `gopls`, `lua-language-server`, `clang`, `rust-analyzer`, `ruby-lsp`, `bash-language-server`, `dotnet-sdk`, `npm`, `shellcheck`.
 - **`aur-packages`:** `jdtls`, `swift-bin`.
-- **`mise-tools`:** `kotlin-lsp`, `dotnet`, `dotnet:csharp-ls`, `node`, `npm:intelephense`, `npm:@shopify/cli`.
+- **`mise-tools`:** `kotlin-lsp`, `dotnet:csharp-ls@0.28.0`, `npm:intelephense`, `npm:@shopify/cli`.
+  - **Changed after review:** no language runtime is made global with mise, since a global `dotnet` would shadow the system .NET 10 that Pinta needs. The servers run on pacman's `dotnet-sdk` and `npm`, and csharp-ls is pinned to 0.28.0, the last release on .NET 10. `test-manifests` forbids runtimes in any `mise-tools` list.
 
 ### 3. `tests/test-shellcheck`
 
@@ -95,3 +96,15 @@ This is the second half of the Code capability; the first, `library` (Context7),
 3. **Plugins.** The 13 LSP plugins and `code@almighty` are enabled.
 4. **Idempotence.** A second `install` only reports `already installed` / `Already active`.
 5. **Liquid.** It only gives diagnostics inside a Shopify theme, so only the `shopify` binary is checked.
+
+## Verification result (2026-12-04)
+
+- **Binaries.** All 14 servers and shellcheck are on PATH from fish. The 14 plugins load 14 LSP servers.
+- **Diagnostics.** Fresh `claude -p` sessions received real diagnostics after writing a file with an error:
+  - Pyright: `reportAssignmentType`;
+  - TypeScript: `2322`;
+  - clang: `undeclared_var_use`;
+  - shellcheck: `SC2086` on `.sh`.
+- **Scratchpad folders.** Claude Code does not start language servers for files in a session's scratchpad folder; the probe has to run in an ordinary directory.
+- **No collateral change.** The system `node` and `dotnet` are unchanged. The global mise config only gained the four servers.
+- **Idempotence.** A second `install` only reported `already installed`.
