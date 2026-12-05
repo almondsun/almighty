@@ -14,7 +14,7 @@ Pick the tool by the job:
 | Exa's page reading | `web_fetch_exa` | When the page is already in Exa results, or Trafilatura gets an empty result |
 | Quick question about one page | WebFetch | Answers from the page without loading it all into context |
 | Pages that need JavaScript or a login | `playwright-cli` | A real browser |
-| Research across many sources | `deep-research` skill, using Exa to search | Native research scored best |
+| Research across many sources | `deep-research` skill, using Exa to search; prefer it over `exa:search` | Native research scored 0.775 vs Exa Agent's 0.584 (AIMultiple) |
 
 When Trafilatura returns nothing (pages that render with JavaScript, anti-bot walls), use `playwright-cli` or `web_fetch_exa`.
 
