@@ -112,8 +112,10 @@ This is the second half of the Code capability; the first, `library` (Context7),
 ## Follow-up: Ruby, Kotlin and Liquid
 
 - **Ruby.** ruby-lsp builds a composed bundle on first start, and bundler tried to write to `/usr/lib/ruby/gems` (`Bundler::PermissionError`).
-  - The packages list gains `ruby-bundler`.
-  - A new generic `modules/<m>/setup` script, run on every `install`, sets `bundle config set --global path ~/.local/share/gem`, as ruby-lsp's troubleshooting docs advise.
-  - **User decision:** the setting is user-wide, not limited to Claude.
-- **Kotlin.** kotlin-lsp only analyzes Gradle or Maven projects; a loose `.kt` file gets no diagnostics.
-- **Liquid.** It only works inside a Shopify theme.
+  - `ruby-bundler` had already been added to `packages` on main; it was needed but not enough.
+  - A new generic `modules/<m>/setup` script runs on every `install`. The code module's writes `export GEM_HOME=<Gem.user_dir>` to `~/.config/uwsm/env.d/30-almighty-code`, Omarchy's place for session-wide variables (Arch wiki, RubyGems).
+  - **User decision:** user-wide, not limited to Claude.
+  - **First approach, dropped after review:** `bundle config set --global path`. Bundler then stops seeing system gems, so existing bundles break, and `bundle clean` in one project deletes the others' gems. `GEM_HOME` keeps the system gems on `Gem.path`.
+  - The file holds a literal path, because a shell error in `env.d` blocks the login. Every update recomputes it.
+- **Kotlin.** kotlin-lsp only analyzes Gradle or Maven projects, and imports Maven ones by running `mvn`, so `maven` joins `packages`. Verified: a Maven project reported `INITIALIZER_TYPE_MISMATCH`.
+- **Liquid.** It only works inside a Shopify theme. Verified with a theme that has `.theme-check.yml` and the standard folders: `LiquidHTMLSyntaxError` from theme-check.

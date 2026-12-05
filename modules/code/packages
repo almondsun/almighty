@@ -9,6 +9,8 @@ rust-analyzer
 ruby-lsp
 # ruby-lsp needs bundler, which Arch packages apart from ruby.
 ruby-bundler
+# kotlin-lsp runs mvn to import Maven projects (Gradle ones bring their own gradlew).
+maven
 bash-language-server
 # Runtimes for the C# and npm-based servers in mise-tools.
 dotnet-sdk

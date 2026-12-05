@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
-# ruby-lsp installs its gems with bundler the first time it starts. With the
-# system Ruby, bundler's default target (/usr/lib/ruby/gems) is not writable, so
-# bundler installs the user's gems in their own directory instead, the one
-# `gem install` already uses on Arch (ruby-lsp's troubleshooting docs).
+# ruby-lsp installs its gems with bundler the first time it starts, and with the
+# system Ruby bundler's default target (/usr/lib/ruby/gems) is not writable.
+# GEM_HOME in the user's gem directory (Arch wiki, RubyGems) lets bundler and
+# gem install there, while the system gems stay visible. Omarchy applies
+# ~/.config/uwsm/env.d/ to the whole session at login. A shell error in that
+# file blocks the login, so it gets one plain line with a literal path, which
+# every update recomputes (it follows Ruby's version).
 set -euo pipefail
-bundle config set --global path "${XDG_DATA_HOME:-$HOME/.local/share}/gem"
+env_dir="${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d"
+gem_home=$(ruby -e 'print Gem.user_dir')
+mkdir -p "$env_dir"
+{
+  echo '# Written by almighty (modules/code/setup) on every install; move it out of env.d to undo.'
+  printf 'export GEM_HOME=%q\n' "$gem_home"
+} >"$env_dir/30-almighty-code"

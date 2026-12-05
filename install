@@ -89,6 +89,8 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   # every install, so it must give the same result however often it runs.
   if [[ -x $module/setup ]]; then
     "$module/setup" </dev/null || failed+=("$(basename "$module")/setup")
+  elif [[ -e $module/setup ]]; then
+    failed+=("$(basename "$module")/setup (not executable)")
   fi
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then

@@ -79,9 +79,12 @@ done
 uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 mise where jq >/dev/null 2>&1 || fail "the mise tool jq is not installed"
 [[ $(wc -l <"$tmp/setup.log") -eq 1 ]] || fail "the edge module's setup did not run once"
-# The code module's real setup only touches the (temporary) home: bundler's path.
-[[ $(bundle config get path --parseable) == "path=$XDG_DATA_HOME/gem" ]] ||
-  fail "the code module's setup did not set bundler's path"
+# The code module's real setup only touches the (temporary) home: a session
+# variable file that must be plain shell, since a broken one blocks the login.
+gem_env="$XDG_CONFIG_HOME/uwsm/env.d/30-almighty-code"
+bash -n "$gem_env" || fail "the code module's session variables are not valid shell"
+[[ $(env -i bash -c ". \"\$1\" && echo \"\$GEM_HOME\"" _ "$gem_env") == "$(ruby -e 'print Gem.user_dir')" ]] ||
+  fail "the code module's setup does not set GEM_HOME to the user's gem directory"
 mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed but not in the global mise config"
 [[ $(sha256sum "$real_mise_config" 2>/dev/null || true) == "$real_mise_sum" ]] ||
   fail "the test changed the real mise config"
