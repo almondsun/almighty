@@ -73,7 +73,7 @@ done
 
 # A module that left the repo (removed or renamed) leaves the machine too.
 listed=$(jq -r '.plugins[].name' "$ALMIGHTY_PATH/.claude-plugin/marketplace.json")
-for id in $(claude plugin list --json | jq -r '.[].id | select(endswith("@almighty"))'); do
+for id in $(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select(endswith("@almighty"))'); do
   grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user
 done
 
