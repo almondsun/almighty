@@ -4,9 +4,7 @@
   "lspServers": {
     "bash": {
       "command": "bash-language-server",
-      "args": [
-        "start"
-      ],
+      "args": ["start"],
       "extensionToLanguage": {
         ".sh": "shellscript",
         ".bash": "shellscript"

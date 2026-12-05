@@ -27,7 +27,7 @@ This is the second half of the Code capability; the first, `library` (Context7),
 
 ## Design
 
-### 1. Three list types and one generic function in `install`
+### 1. Four list types and one generic function in `install`
 
 - **`install_each <list> <check> <install>`** handles one-column lists:
   - it skips blank lines and comments, and reads a last line that has no trailing newline;
@@ -50,7 +50,7 @@ This is the second half of the Code capability; the first, `library` (Context7),
   - `name` `code`, with no `version`;
   - `lspServers.bash`: `bash-language-server start` for `.sh` and `.bash`, with language id `shellscript`.
 - **`plugins`:** from `anthropics/claude-plugins-official`: `clangd-lsp`, `gopls-lsp`, `jdtls-lsp`, `lua-lsp`, `php-lsp`, `pyright-lsp`, `rust-analyzer-lsp`, `typescript-lsp`.
-- **`packages`:** `pyright`, `typescript-language-server`, `gopls`, `lua-language-server`, `clang`, `rust-analyzer`, `bash-language-server`, `npm`, `shellcheck`.
+- **`packages`:** `pyright`, `typescript-language-server`, `gopls`, `lua-language-server`, `clang`, `rust-analyzer`, `bash-language-server`, `npm`, `python` (jdtls's launcher is a Python script), `shellcheck`.
 - **`aur-packages`:** `jdtls`.
 - **`mise-tools`:** `npm:intelephense`.
 
@@ -82,7 +82,10 @@ This is the second half of the Code capability; the first, `library` (Context7),
    - TypeScript: `2322`;
    - C: `undeclared_var_use`;
    - bash: `SC2086`;
-   - also Go, Rust, Lua, PHP and Java.
+   - Go: `IncompatibleAssign`;
+   - Lua: `miss-exp`;
+   - PHP: `P1001`;
+   - Java and Rust: a type error each.
 3. **Plugins.** The 8 LSP plugins and `code@almighty` are enabled.
 4. **No collateral change.** The system `node` is unchanged.
 5. **Idempotence.** A second `install` only reports `already installed`.

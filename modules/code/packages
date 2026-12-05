@@ -9,5 +9,7 @@ rust-analyzer
 bash-language-server
 # Installs the npm-based PHP server in mise-tools.
 npm
+# Runs jdtls's launcher, a Python script.
+python
 # Lint for shell scripts, used by bash-language-server and by tests/test-shellcheck.
 shellcheck
