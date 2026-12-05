@@ -57,11 +57,10 @@ The question was the same for each capability: **what is the best upstream tool 
 
 ## Content and multimedia
 
-- **Documents:**
-  - Docling scores 0.93 on tables versus markitdown's 0.59 overall, and markitdown also fails on scanned files ([Nutrient](https://www.nutrient.io/blog/pdf-extraction-benchmark-opendataloader-bench/), [dev.to](https://dev.to/dmaxdev/markitdown-vs-docling-vs-marker-pdf-to-markdown-for-llms-571o)).
-  - Marker has a restrictive weights license.
-  - The leading vision models on OmniDocBench (about 96 points) need a GPU.
-- **Document generation:** Typst takes 45 MiB versus 2.8 GiB for a full TeX Live, and pandoc supports `--pdf-engine=typst`.
+- **Documents:** superseded by functional tests on the user's own files (`docs/superpowers/specs/2026-12-05-documents-design.md`).
+  - Reading: native `Read` is the reference, handwriting included. MinerU 4 (`basic`, on CPU) got 32 of 39 facts, Docling 24 and markitdown 10.
+  - Office: Anthropic's official skills.
+- **Document generation:** the same tests chose full TeX Live (it compiled 24 of 24 of the user's projects, Tectonic 20), with Typst and pandoc beside it. Typst is a different job, not a replacement.
 - **Data and diagrams:**
   - duckdb-skills ([DuckDB](https://duckdb.org/2026/09/16/duckdb-skills.html)) and marimo pair ([marimo](https://marimo.io/pair)) are official to each project.
   - The same goes for `drawio-mcp` ([jgraph](https://github.com/jgraph/drawio-mcp)).
@@ -96,7 +95,7 @@ The question was the same for each capability: **what is the best upstream tool 
 
 | Group | Capabilities |
 |---|---|
-| **Default** | Method (superpowers); Web (Exa + Trafilatura); Browser (`playwright-cli`); Documents (Docling + Office skills + Typst/pandoc); Data (duckdb-skills + marimo pair); Diagrams (drawio-mcp + mermaid-cli); Code (LSP + Context7); Context (RTK, on trial); Voice (Voxtype/Parakeet + Kokoro); Usage (ccusage + ccstatusline); Remote (Remote Control); Engineering (`kicad-cli`, ngspice, PlatformIO, OpenOCD, `python-control`, Octave) |
+| **Default** | Method (superpowers); Web (Exa + Trafilatura); Browser (`playwright-cli`); Documents (MinerU + native Read + Office skills + TeX Live/Typst/pandoc); Data (duckdb-skills + marimo pair); Diagrams (drawio-mcp + mermaid-cli); Code (LSP + Context7); Context (RTK, on trial); Voice (Voxtype/Parakeet + Kokoro); Usage (ccusage + ccstatusline); Remote (Remote Control); Engineering (`kicad-cli`, ngspice, PlatformIO, OpenOCD, `python-control`, Octave) |
 | **On demand** | Video, slides, advanced web design, images (Cloudflare), reverse engineering, KiCAD-MCP, Ollama, CLI-Anything |
 | **Native is enough** | Memory, deep research, task scheduling, remote control |
-| **Discarded** | claude-mem, ruflo, ECC/GSD/BMAD/spec-kit, markitdown, Firecrawl/Crawl4AI, Brave, Nano Banana, Hyprland MCP, DesktopCommander |
+| **Discarded** | claude-mem, ruflo, ECC/GSD/BMAD/spec-kit, markitdown (installed only as a dependency of the xlsx skill), Firecrawl/Crawl4AI, Brave, Nano Banana, Hyprland MCP, DesktopCommander |

@@ -38,7 +38,7 @@ The user asked for the Code module and set that **everything must come from almi
 - **No skill** (see Findings).
 - **Marketplace entry:** `library-docs` at `./modules/library-docs`.
 
-**Builder's call:** the name `library-docs` avoids clashing with the future Documents module (Docling, Typst), which will be named `documents`.
+**Builder's call:** the name `library-docs` avoids clashing with the future Documents module, which will be named `documents`.
 
 ### 2. claude.ai connectors off
 
