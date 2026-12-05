@@ -1,0 +1,9 @@
+# Node libraries the Office and PDF skills load with require().
+docx
+pptxgenjs
+react
+react-dom
+react-icons
+sharp
+pdf-lib
+pdfjs-dist

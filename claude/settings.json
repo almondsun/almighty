@@ -3,5 +3,15 @@
     "defaultMode": "bypassPermissions"
   },
   "skipDangerousModePermissionPrompt": true,
-  "disableClaudeAiConnectors": true
+  "disableClaudeAiConnectors": true,
+  "skillOverrides": {
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:docs": "off"
+  },
+  "env": {
+    "MINERU_PROCESSING_WINDOW_SIZE": "4"
+  }
 }

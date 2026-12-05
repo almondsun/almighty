@@ -1,0 +1,15 @@
+{
+  "name": "documents",
+  "description": "Documents: read PDFs, scans and formulas; write LaTeX and Typst with diagnostics; Word, Excel and PowerPoint; conversion, OCR and PDF tools",
+  "lspServers": {
+    "texlab": {
+      "command": "texlab",
+      "extensionToLanguage": { ".tex": "latex", ".bib": "bibtex" }
+    },
+    "tinymist": {
+      "command": "tinymist",
+      "args": ["lsp"],
+      "extensionToLanguage": { ".typ": "typst" }
+    }
+  }
+}

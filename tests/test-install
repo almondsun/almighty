@@ -39,6 +39,9 @@ printf '# comment\n\nms' >"$tmp/origin/modules/edge/npm-packages"
 for module in "$tmp"/origin/modules/*/; do
   [[ $module == */edge/ ]] || rm -f "$module"{packages,aur-packages,mise-tools}
 done
+# The documents module's uv tools and Node libraries take about 1 GB, and the
+# temporary directory may be a RAM disk.
+rm -f "$tmp/origin/modules/documents/"{uv-tools,npm-packages}
 jq '.plugins += [{"name":"empty","source":"./modules/empty"}, {"name":"edge","source":"./modules/edge"}]' \
   "$repo/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
@@ -98,7 +101,8 @@ for id in superpowers@claude-plugins-official exa@claude-plugins-official web@al
   context7@claude-plugins-official library@almighty empty@almighty code@almighty \
   clangd-lsp@claude-plugins-official gopls-lsp@claude-plugins-official jdtls-lsp@claude-plugins-official \
   lua-lsp@claude-plugins-official php-lsp@claude-plugins-official pyright-lsp@claude-plugins-official \
-  rust-analyzer-lsp@claude-plugins-official typescript-lsp@claude-plugins-official; do
+  rust-analyzer-lsp@claude-plugins-official typescript-lsp@claude-plugins-official \
+  documents@almighty document-skills@anthropic-agent-skills; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -113,6 +117,8 @@ mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed 
   fail "the test changed the real mise config"
 jq -e '.disableClaudeAiConnectors == true' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "settings.json does not turn claude.ai connectors off"
+jq -e '.skillOverrides["anthropic-skills:docx"] == "off" and .env.MINERU_PROCESSING_WINDOW_SIZE == "4"' \
+  "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null || fail "settings.json lacks the documents module's settings"
 grep -qx 'sudo passwordless permanent' "$tmp/sudo.log" || fail "install did not turn on passwordless sudo when it was missing"
 [[ -L $CLAUDE_CONFIG_DIR/settings.json ]] || fail "install replaced the settings.json link with a file"
 [[ $(stat -c %a "$tmp/dotfiles/settings.json") == 640 ]] || fail "install changed the mode of settings.json"
@@ -155,7 +161,8 @@ jq -e 'any(.[]; .id == "blank@almighty" and .enabled == true)' <<<"$plugins" >/d
 ! jq -e 'any(.[]; .id == "empty@almighty")' <<<"$plugins" >/dev/null ||
   fail "the module removed from the repo, empty@almighty, is still installed"
 for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.' \
-  'context7: already installed.' 'library: already installed.'; do
+  'context7: already installed.' 'library: already installed.' \
+  'documents: already installed.' 'document-skills: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 [[ $(grep -cF 'trafilatura: already installed.' "$tmp/second.log") -eq 2 ]] ||

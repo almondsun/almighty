@@ -1,0 +1,6 @@
+# Python tools, on a uv-managed Python 3.12: MinerU and markitdown do not run
+# on newer ones, and it survives the system Python's upgrades.
+mineru>=4.0,<5 --python 3.12
+# Only the Excel skill calls it, for a quick look at a sheet.
+markitdown[xlsx,xls] --python 3.12
+ocrmypdf --python 3.12

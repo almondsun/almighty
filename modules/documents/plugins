@@ -1,0 +1,3 @@
+# External plugins the module needs: <plugin> <marketplace owner/repo>
+# Anthropic's official Word, Excel, PowerPoint and PDF skills.
+document-skills anthropics/skills

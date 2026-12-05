@@ -26,7 +26,7 @@ for dir in "$repo"/modules/*/; do
     "$repo/.claude-plugin/marketplace.json" >/dev/null ||
     fail "the marketplace does not list $name at ./modules/${dir##*/}"
 done
-for name in web library code; do
+for name in web library code documents; do
   [[ -d $repo/modules/$name ]] || fail "module $name is missing"
 done
 
@@ -47,6 +47,47 @@ for lsp in clangd gopls jdtls lua php pyright rust-analyzer typescript; do
     fail "the code module does not list $lsp-lsp"
 done
 [[ $(grep -c '^[^#]' "$repo/modules/code/plugins") -eq 8 ]] || fail "the code module lists plugins beyond its 8 languages"
+
+# Every package a module lists exists in the repositories: a wrong name would
+# only show up as a failed install.
+available=$(pacman -Slq | sort -u)
+for list in "$repo"/modules/*/packages; do
+  [[ -f $list ]] || continue
+  unknown=$(grep -v '^#' "$list" | grep . | sort -u | comm -23 - <(echo "$available"))
+  [[ -z $unknown ]] || fail "$list names packages that do not exist: $unknown"
+done
+
+# The documents module: its language servers, the official Office skills, all
+# of TeX Live and of Tesseract's languages, a pinned Python for its uv tools,
+# and library names without versions.
+docs="$repo/modules/documents"
+jq -e '.lspServers.texlab | .command == "texlab" and .extensionToLanguage[".tex"] == "latex" and .extensionToLanguage[".bib"] == "bibtex"' \
+  "$docs/.claude-plugin/plugin.json" >/dev/null || fail "the documents plugin does not declare texlab"
+jq -e '.lspServers.tinymist | .command == "tinymist" and .args == ["lsp"] and .extensionToLanguage[".typ"] == "typst"' \
+  "$docs/.claude-plugin/plugin.json" >/dev/null || fail "the documents plugin does not declare tinymist"
+grep -qx 'document-skills anthropics/skills' "$docs/plugins" || fail "the documents module does not list document-skills"
+diff <(grep '^tesseract-data-' "$docs/packages" | sort) <(pacman -Sgq tesseract-data | sort) >/dev/null ||
+  fail "the documents module does not list exactly the tesseract-data group"
+for pkg in texlive-meta texlive-doc biber $(grep -x 'texlive-lang[a-z]*' <<<"$available"); do
+  grep -qx "$pkg" "$docs/packages" || fail "the documents module does not list $pkg"
+done
+if grep -v '^#' "$docs/uv-tools" | grep . | grep -qv -- ' --python '; then
+  fail "a documents uv tool does not pin its Python"
+fi
+if grep -v '^#' "$docs/npm-packages" | grep -qE '^.+@'; then
+  fail "npm-packages must name libraries without versions"
+fi
+
+# The synced copies of the Office skills are off; the synced deep-research is
+# not, since Claude starts it on its own. MinerU's window keeps it in memory.
+for skill_name in docx pdf pptx xlsx docs; do
+  jq -e --arg k "anthropic-skills:$skill_name" '.skillOverrides[$k] == "off"' "$repo/claude/settings.json" >/dev/null ||
+    fail "settings.json does not turn off anthropic-skills:$skill_name"
+done
+jq -e '.skillOverrides | keys | any(test("deep-research")) | not' "$repo/claude/settings.json" >/dev/null ||
+  fail "settings.json overrides deep-research"
+jq -e '.env.MINERU_PROCESSING_WINDOW_SIZE == "4"' "$repo/claude/settings.json" >/dev/null ||
+  fail "settings.json does not set MinerU's processing window to 4"
 
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
 grep -qx 'name: web' <<<"$frontmatter" || fail "the skill has no name: web"
