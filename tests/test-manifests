@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Checks that the almighty marketplace and the Web module plugin are valid.
+# Checks that the almighty marketplace and every module plugin are valid, and
+# that the web skill says what it must.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -8,28 +9,25 @@ skill="$repo/modules/web/skills/web/SKILL.md"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 claude plugin validate "$repo" >/dev/null || fail "the marketplace does not validate"
-claude plugin validate "$repo/modules/web" >/dev/null || fail "the web plugin does not validate"
-
 jq -e '.name == "almighty"' "$repo/.claude-plugin/marketplace.json" >/dev/null ||
   fail "the marketplace is not named almighty"
-jq -e '.plugins | any(.name == "web" and .source == "./modules/web")' \
-  "$repo/.claude-plugin/marketplace.json" >/dev/null ||
-  fail "the marketplace does not list web at ./modules/web"
-jq -e 'has("version") | not' "$repo/modules/web/.claude-plugin/plugin.json" >/dev/null ||
-  fail "the web plugin.json must not have a version"
 
-claude plugin validate "$repo/modules/library-docs" >/dev/null || fail "the library-docs plugin does not validate"
-jq -e '.plugins | any(.name == "library-docs" and .source == "./modules/library-docs")' \
-  "$repo/.claude-plugin/marketplace.json" >/dev/null ||
-  fail "the marketplace does not list library-docs at ./modules/library-docs"
-jq -e 'has("version") | not' "$repo/modules/library-docs/.claude-plugin/plugin.json" >/dev/null ||
-  fail "the library-docs plugin.json must not have a version"
-
-# Every module must be in the marketplace, or install cannot install it.
-for manifest in "$repo"/modules/*/.claude-plugin/plugin.json; do
-  name=$(jq -r '.name' "$manifest")
-  jq -e --arg n "$name" '.plugins | any(.name == $n)' "$repo/.claude-plugin/marketplace.json" >/dev/null ||
-    fail "module $name is not listed in marketplace.json"
+# Every module is a valid plugin without a version, listed in the marketplace at
+# its own directory; otherwise install cannot install it.
+for dir in "$repo"/modules/*/; do
+  dir=${dir%/}
+  manifest="$dir/.claude-plugin/plugin.json"
+  [[ -f $manifest ]] || fail "$dir has no .claude-plugin/plugin.json"
+  name=$(jq -r '.name // empty' "$manifest")
+  [[ -n $name ]] || fail "$manifest has no name"
+  claude plugin validate "$dir" >/dev/null || fail "the $name plugin does not validate"
+  jq -e 'has("version") | not' "$manifest" >/dev/null || fail "the $name plugin.json must not have a version"
+  jq -e --arg n "$name" --arg s "./modules/${dir##*/}" '.plugins | any(.name == $n and .source == $s)' \
+    "$repo/.claude-plugin/marketplace.json" >/dev/null ||
+    fail "the marketplace does not list $name at ./modules/${dir##*/}"
+done
+for name in web library-docs; do
+  [[ -d $repo/modules/$name ]] || fail "module $name is missing"
 done
 
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")

@@ -23,7 +23,7 @@ It can be run again at any time: it installs whatever is missing and re-applies 
 
 - **Passwordless sudo**, with the official `omarchy sudo passwordless permanent` command.
 - **Claude Code bypass mode.** It does not ask for permissions (`claude/settings.json`, merged into `~/.claude/settings.json` without overwriting it).
-- **claude.ai connectors off in Claude Code** (`disableClaudeAiConnectors`). Connectors from the claude.ai account (Gmail, Drive, Context7…) do not reach Claude Code, so everything it has comes from almighty. They keep working on claude.ai.
+- **claude.ai connectors off in Claude Code** (`disableClaudeAiConnectors`). In terminal and IDE sessions, connectors from the claude.ai account (Gmail, Drive, Context7…) do not reach Claude Code, so its tools come from almighty instead. They keep working on claude.ai, and the desktop app and cloud sessions still receive them.
 - **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers), provisionally, as the method for building almighty.
 - **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with two optional lists: `plugins` (external plugins it needs) and `uv-tools` (Python tools). Turn one on or off with `claude plugin enable|disable <module>@almighty`; this does not touch the external plugins the module installed.
   - **web:** search with [Exa](https://exa.ai) (official plugin; the first time you must sign in with a free Exa account: `/mcp` → `exa` → Authenticate) and the full text of pages with [Trafilatura](https://github.com/adbar/trafilatura).
