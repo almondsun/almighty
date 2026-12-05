@@ -18,6 +18,20 @@ jq -e '.plugins | any(.name == "web" and .source == "./modules/web")' \
 jq -e 'has("version") | not' "$repo/modules/web/.claude-plugin/plugin.json" >/dev/null ||
   fail "the web plugin.json must not have a version"
 
+claude plugin validate "$repo/modules/library-docs" >/dev/null || fail "the library-docs plugin does not validate"
+jq -e '.plugins | any(.name == "library-docs" and .source == "./modules/library-docs")' \
+  "$repo/.claude-plugin/marketplace.json" >/dev/null ||
+  fail "the marketplace does not list library-docs at ./modules/library-docs"
+jq -e 'has("version") | not' "$repo/modules/library-docs/.claude-plugin/plugin.json" >/dev/null ||
+  fail "the library-docs plugin.json must not have a version"
+
+# Every module must be in the marketplace, or install cannot install it.
+for manifest in "$repo"/modules/*/.claude-plugin/plugin.json; do
+  name=$(jq -r '.name' "$manifest")
+  jq -e --arg n "$name" '.plugins | any(.name == $n)' "$repo/.claude-plugin/marketplace.json" >/dev/null ||
+    fail "module $name is not listed in marketplace.json"
+done
+
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
 grep -qx 'name: web' <<<"$frontmatter" || fail "the skill has no name: web"
 grep -q '^description: ' <<<"$frontmatter" || fail "the skill has no description"

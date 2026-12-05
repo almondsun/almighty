@@ -1,0 +1,2 @@
+# External plugins the module needs: <plugin> <marketplace owner/repo>
+context7 anthropics/claude-plugins-official

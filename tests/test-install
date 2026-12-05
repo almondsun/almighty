@@ -39,15 +39,21 @@ export UV_CACHE_DIR=$(uv cache dir) UV_PYTHON_INSTALL_DIR=$(uv python dir)
 export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
 mkdir -p "$HOME"
 hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
+# A user value that almighty owns must be overwritten by almighty's.
+mkdir -p "$CLAUDE_CONFIG_DIR"
+echo '{"disableClaudeAiConnectors": false}' >"$CLAUDE_CONFIG_DIR/settings.json"
 
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
-for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty empty@almighty; do
+for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty \
+  context7@claude-plugins-official library-docs@almighty empty@almighty; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
 uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
+jq -e '.disableClaudeAiConnectors == true' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
+  fail "settings.json does not turn claude.ai connectors off"
 claude plugin marketplace list --json |
   jq -e --arg p "$clone" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
   fail "the almighty marketplace does not point to $clone"
@@ -68,7 +74,8 @@ omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/secon
 ! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
 [[ $(git -C "$clone" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
   fail "the update did not bring the published commit"
-for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.'; do
+for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.' \
+  'context7: already installed.' 'library-docs: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 [[ $(grep -cF 'trafilatura: already installed.' "$tmp/second.log") -eq 2 ]] ||

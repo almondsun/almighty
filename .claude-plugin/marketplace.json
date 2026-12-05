@@ -8,6 +8,11 @@
       "name": "web",
       "source": "./modules/web",
       "description": "Web search and reading with Exa and Trafilatura"
+    },
+    {
+      "name": "library-docs",
+      "source": "./modules/library-docs",
+      "description": "Current library documentation with Context7"
     }
   ]
 }

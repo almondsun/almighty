@@ -23,9 +23,11 @@ It can be run again at any time: it installs whatever is missing and re-applies 
 
 - **Passwordless sudo**, with the official `omarchy sudo passwordless permanent` command.
 - **Claude Code bypass mode.** It does not ask for permissions (`claude/settings.json`, merged into `~/.claude/settings.json` without overwriting it).
+- **claude.ai connectors off in Claude Code** (`disableClaudeAiConnectors`). Connectors from the claude.ai account (Gmail, Drive, Context7…) do not reach Claude Code, so everything it has comes from almighty. They keep working on claude.ai.
 - **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers), provisionally, as the method for building almighty.
-- **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with two optional lists: `plugins` (external plugins it needs) and `uv-tools` (Python tools). Turn one on or off with `claude plugin enable|disable <module>@almighty`.
+- **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with two optional lists: `plugins` (external plugins it needs) and `uv-tools` (Python tools). Turn one on or off with `claude plugin enable|disable <module>@almighty`; this does not touch the external plugins the module installed.
   - **web:** search with [Exa](https://exa.ai) (official plugin; the first time you must sign in with a free Exa account: `/mcp` → `exa` → Authenticate) and the full text of pages with [Trafilatura](https://github.com/adbar/trafilatura).
+  - **library-docs:** current documentation for libraries, frameworks and APIs with [Context7](https://context7.com) (official plugin; the first time you must sign in with a free Context7 account: `/mcp` → `context7` → Authenticate).
 - **Omarchy update hook** in `~/.config/omarchy/hooks/post-update.d/almighty.hook`, installed with `omarchy hook install`, so **Update → Omarchy** also updates almighty.
 
 ## Updating
