@@ -30,6 +30,15 @@ for name in web library code; do
   [[ -d $repo/modules/$name ]] || fail "module $name is missing"
 done
 
+# mise-tools must never make a language runtime global: it would shadow the
+# system one that other programs need (e.g. Pinta needs the system .NET).
+for list in "$repo"/modules/*/mise-tools; do
+  [[ -f $list ]] || continue
+  if grep -qxE '(node|nodejs|dotnet|python|java|ruby|go|rust|bun|deno)(@.*)?' "$list"; then
+    fail "$list makes a language runtime global"
+  fi
+done
+
 # The code module declares the bash server and lists every official LSP plugin.
 jq -e '.lspServers.bash.command == "bash-language-server"' "$repo/modules/code/.claude-plugin/plugin.json" >/dev/null ||
   fail "the code plugin does not declare bash-language-server"

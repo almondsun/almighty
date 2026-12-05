@@ -32,7 +32,9 @@ printf '# comment\n\nbash' >"$tmp/origin/modules/edge/packages"
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/aur-packages"
 printf '# comment\n\njq' >"$tmp/origin/modules/edge/mise-tools"
 # The real modules' system and mise lists are heavy and system-wide: not here.
-rm -f "$tmp"/origin/modules/{web,library,code}/{packages,aur-packages,mise-tools}
+for module in "$tmp"/origin/modules/*/; do
+  [[ $module == */edge/ ]] || rm -f "$module"{packages,aur-packages,mise-tools}
+done
 jq '.plugins += [{"name":"empty","source":"./modules/empty"}, {"name":"edge","source":"./modules/edge"}]' \
   "$repo/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
@@ -54,6 +56,8 @@ mkdir -p "$HOME"
 # mise also reads config files from the working directory upwards: start
 # outside the user's home so it never finds the real ones.
 cd "$tmp"
+# A mise tool that is installed but not in the global config must be added to it.
+mise install jq >/dev/null 2>&1
 hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
@@ -71,6 +75,7 @@ for id in superpowers@claude-plugins-official exa@claude-plugins-official web@al
 done
 uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 mise where jq >/dev/null 2>&1 || fail "the mise tool jq is not installed"
+mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed but not in the global mise config"
 [[ $(sha256sum "$real_mise_config" 2>/dev/null || true) == "$real_mise_sum" ]] ||
   fail "the test changed the real mise config"
 jq -e '.disableClaudeAiConnectors == true' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
@@ -123,6 +128,22 @@ grep -qxF 'jq: already installed.' "$tmp/second.log" || fail "the mise-tools lis
 [[ $(jq -S . "$tmp/settings.expected") == $(jq -S . "$CLAUDE_CONFIG_DIR/settings.json") ]] ||
   fail "the update did not restore almighty's settings and keep the user's"
 cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
+
+# One item that fails to install must not stop the rest: install reports it at
+# the end and exits non-zero, so Omarchy says the hook failed.
+mkdir -p "$tmp/origin/modules/broken/.claude-plugin"
+echo '{"name":"broken"}' >"$tmp/origin/modules/broken/.claude-plugin/plugin.json"
+echo 'almighty-no-such-tool-xyz' >"$tmp/origin/modules/broken/uv-tools"
+jq '.plugins += [{"name":"broken","source":"./modules/broken"}]' \
+  "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
+mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
+git -C "$tmp/origin" add -A
+commit "$tmp/origin" "add a module whose tool does not exist"
+omarchy hook post-update </dev/null >"$tmp/broken.log" 2>&1 || { cat "$tmp/broken.log"; fail "Omarchy's hook runner failed"; }
+grep -q 'Hook failed' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed item did not fail the hook"; }
+grep -q 'Failed: almighty-no-such-tool-xyz' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed item was not reported"; }
+grep -qxF 'web: already installed.' "$tmp/broken.log" || fail "a failed item stopped the modules after it"
+grep -q 'Installed post-update hook' "$tmp/broken.log" || fail "a failed item stopped the steps after the modules"
 
 # A clone with its own commits cannot fast-forward: the hook fails, Omarchy
 # carries on, and install does not run.

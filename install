@@ -5,6 +5,11 @@ set -euo pipefail
 
 ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+# Tools such as mise read config files from the working directory upwards: run
+# from a neutral one, whatever project the caller is in.
+cd /
+# Items that failed to install; install carries on and reports them at the end.
+failed=()
 
 step() { printf '\n==> %s\n' "$*"; }
 
@@ -32,7 +37,7 @@ install_plugins() {
     if grep -q "^${plugin}@" <<<"$installed"; then
       echo "$plugin: already installed."
     else
-      claude plugin install "$plugin" --marketplace "$marketplace" --scope user
+      claude plugin install "$plugin" --marketplace "$marketplace" --scope user </dev/null || failed+=("$plugin")
     fi
   done <"$list"
 }
@@ -47,7 +52,7 @@ install_each() {
     if "$check" "$item"; then
       echo "$item: already installed."
     else
-      "$install" "$item"
+      "$install" "$item" </dev/null || failed+=("$item")
     fi
   done <"$list"
 }
@@ -55,7 +60,13 @@ install_each() {
 pacman_has() { pacman -Q -- "$1" &>/dev/null; }
 pacman_add() { omarchy pkg add "$1"; }
 aur_add() { omarchy pkg aur add "$1"; }
-mise_has() { mise where "$1" &>/dev/null; }
+# Installed, and in the global config (an installed tool may be active nowhere).
+# A trailing @version is not part of the name: dotnet:csharp-ls@0.28.0.
+mise_has() {
+  local name=$1
+  [[ $1 =~ ^(.*[^:])@[^@/]+$ ]] && name=${BASH_REMATCH[1]}
+  mise where "$1" &>/dev/null && mise ls --global --json | jq -e --arg n "$name" 'has($n)' >/dev/null
+}
 mise_add() { mise use --global "$1"; }
 uv_has() { uv tool list | grep -q "^$1 "; }
 uv_add() { uv tool install "$1"; }
@@ -78,14 +89,14 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
     echo "$name: already installed."
   else
-    claude plugin install "$name@almighty" --scope user
+    claude plugin install "$name@almighty" --scope user </dev/null || failed+=("$name@almighty")
   fi
 done
 
 # A module that left the repo (removed or renamed) leaves the machine too.
 listed=$(jq -r '.plugins[].name' "$ALMIGHTY_PATH/.claude-plugin/marketplace.json")
 for id in $(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select(endswith("@almighty"))'); do
-  grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user
+  grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user </dev/null || failed+=("uninstall $id")
 done
 
 step "Omarchy update hook"
@@ -95,4 +106,8 @@ trap 'rm -rf -- "$hook_dir"' EXIT
 printf '#!/bin/bash\nexec %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
 omarchy hook install post-update "$hook_dir/almighty.hook"
 
+if ((${#failed[@]})); then
+  printf '\nFailed: %s\n' "${failed[*]}" >&2
+  exit 1
+fi
 printf '\nDone. Start a new Claude Code session to load the configuration.\n'

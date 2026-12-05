@@ -8,5 +8,8 @@ clang
 rust-analyzer
 ruby-lsp
 bash-language-server
+# Runtimes for the C# and npm-based servers in mise-tools.
+dotnet-sdk
+npm
 # Lint for shell scripts, used by bash-language-server and by tests/test-shellcheck.
 shellcheck
