@@ -102,4 +102,17 @@ grep -q 'web_search_advanced_exa' "$skill" &&
 grep -qi 'missing' "$skill" ||
   fail "the skill does not cover the Exa tools being missing"
 
+# The documents skill says which tool fits each job, how to read long PDFs
+# within memory, and what to do when a tool is missing.
+docs_skill="$docs/skills/documents/SKILL.md"
+[[ -f $docs_skill ]] || fail "the documents module has no skill"
+frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$docs_skill")
+grep -qx 'name: documents' <<<"$frontmatter" || fail "the documents skill has no name: documents"
+grep -q '^description: ' <<<"$frontmatter" || fail "the documents skill has no description"
+for word in mineru-kit '--tier basic' '-f zip' MemoryMax Read document-skills latexmk texdoc typst pandoc soffice ocrmypdf qpdf; do
+  grep -qF -- "$word" "$docs_skill" || fail "the documents skill does not mention $word"
+done
+grep -qi 'missing' "$docs_skill" || fail "the documents skill does not cover a missing tool"
+grep -qi 'tectonic' "$docs_skill" && fail "the documents skill names Tectonic, which was rejected"
+
 echo OK
