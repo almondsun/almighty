@@ -42,7 +42,9 @@ commit "$tmp/origin" initial
 git clone -q "$tmp/origin" "$clone"
 
 # Keep uv's caches before HOME moves, so nothing is downloaded again.
-export UV_CACHE_DIR=$(uv cache dir) UV_PYTHON_INSTALL_DIR=$(uv python dir)
+UV_CACHE_DIR=$(uv cache dir)
+UV_PYTHON_INSTALL_DIR=$(uv python dir)
+export UV_CACHE_DIR UV_PYTHON_INSTALL_DIR
 real_mise_config="${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml"
 real_mise_sum=$(sha256sum "$real_mise_config" 2>/dev/null || true)
 export XDG_CONFIG_HOME="$tmp/home/.config" XDG_DATA_HOME="$tmp/home/.local/share" \

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Lints almighty's own scripts with shellcheck. They have no extension, so the
+# bash language server never sees them; this test does.
+set -euo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+command -v shellcheck >/dev/null || fail "shellcheck is not installed (the code module installs it)"
+shellcheck --shell=bash "$repo/install" "$repo/update" "$repo"/tests/* || fail "shellcheck found problems"
+
+echo OK
