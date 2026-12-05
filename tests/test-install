@@ -189,7 +189,14 @@ jq '.plugins += [{"name":"broken","source":"./modules/broken"}]' \
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
 git -C "$tmp/origin" add -A
 commit "$tmp/origin" "add a module whose tool does not exist"
+# A ~/.node_modules that is not almighty's link is never written to: install
+# says why and reports the library.
+mv "$HOME/.node_modules" "$tmp/node_modules.link"
+mkdir "$HOME/.node_modules"
 omarchy hook post-update </dev/null >"$tmp/broken.log" 2>&1 || { cat "$tmp/broken.log"; fail "Omarchy's hook runner failed"; }
+grep -qF 'ms: ~/.node_modules is not a link' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a foreign ~/.node_modules was not explained"; }
+grep -q 'Failed: .*\bms\b' "$tmp/broken.log" || fail "a library blocked by a foreign ~/.node_modules was not reported"
+[[ -z $(ls -A "$HOME/.node_modules") ]] || fail "install wrote into a foreign ~/.node_modules"
 grep -q 'Hook failed' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed item did not fail the hook"; }
 grep -q 'Failed: .*almighty-no-such-tool-xyz' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed item was not reported"; }
 grep -q 'Failed: .*almighty-test-one almighty-test-two' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed packages were not reported"; }

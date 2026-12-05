@@ -120,6 +120,9 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
   - The module needs about 190 packages; one transaction each would also rerun the TeX hooks every time.
   - AUR stays one at a time, because its order matters (`libpdfium-nojs` before `python-pypdfium2`).
 - **Builder's call:** the `<item>: already installed.` message keeps the whole line, as for the other lists.
+- **Batch limit:** a package that cannot be installed in one transaction, for example one that conflicts with an installed alternative (`libreoffice-still`), makes every update fall back to one transaction per missing package. The failure is still reported by name.
+- **AUR builds** run with `/usr/bin` first on `PATH`: their PKGBUILDs call bare `python`, which must be the system one.
+- **A foreign `~/.node_modules`** (anything that is not the link to `~/.local/lib/node_modules`) is never written to: install says why, and reports each library in `Failed:`.
 
 ### 2. Module `modules/documents/`
 
@@ -155,8 +158,8 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
     - split, merge, rotate, encrypt: `qpdf`; `pdftk` for forms and bookmarks.
   - **MinerU commands:**
     - `pdfinfo` gives the page count;
-    - one call per chunk of 20 pages: `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 mineru-kit parse <pdf> -p <a-b> --tier basic -f zip -o <dir>/<n>.zip`, then unzip and read `markdown.md`;
-    - image names count pages from 0 within the chunk;
+    - one call per chunk of 20 pages, with the Bash call's `timeout` at 600000 (the default 2 minutes would move a dense chunk to the background): `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 mineru-kit parse <pdf> -p <a-b> --tier basic -f zip -o <dir>/<n>.zip`, then unzip and read `markdown.md`;
+    - image names carry the page number minus 1, over the whole PDF;
     - outputs go beside the work, never under `/tmp` (it is a RAM disk);
     - the first run downloads about 0.8 GB of models.
   - **LaTeX engine:** keep the project's (a `% !TEX program` line; `fontspec` means LuaLaTeX or XeLaTeX; otherwise pdfLaTeX). Never Tectonic.
@@ -182,7 +185,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
 - **`docs/research/2026-12-04-state-of-the-art.md`:**
   - the Documents and Document generation bullets point here;
   - the catalog row becomes "MinerU + native Read + Office skills + TeX Live/Typst/pandoc";
-  - markitdown leaves the Discarded row, as a dependency of the xlsx skill.
+  - markitdown stays in the Discarded row, with a note that it is installed only as a dependency of the xlsx skill.
 - **`docs/superpowers/specs/2026-12-04-library-docs-design.md`:** the note about this module no longer names Docling and Typst.
 
 ## Out of scope

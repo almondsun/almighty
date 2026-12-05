@@ -109,7 +109,7 @@ docs_skill="$docs/skills/documents/SKILL.md"
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$docs_skill")
 grep -qx 'name: documents' <<<"$frontmatter" || fail "the documents skill has no name: documents"
 grep -q '^description: ' <<<"$frontmatter" || fail "the documents skill has no description"
-for word in mineru-kit '--tier basic' '-f zip' MemoryMax Read document-skills latexmk texdoc typst pandoc soffice ocrmypdf qpdf; do
+for word in mineru-kit '--tier basic' '-f zip' MemoryMax 'timeout: 600000' Read document-skills latexmk 'texdoc -lI' typst pandoc soffice ocrmypdf qpdf; do
   grep -qF -- "$word" "$docs_skill" || fail "the documents skill does not mention $word"
 done
 grep -qi 'missing' "$docs_skill" || fail "the documents skill does not cover a missing tool"

@@ -98,12 +98,14 @@ install_batch() {
 pacman_has() { pacman -Q -- "$1" &>/dev/null; }
 # One transaction for all the packages given.
 pacman_add() { omarchy pkg add "$@"; }
-aur_add() { omarchy pkg aur add "$1"; }
+# AUR builds run bare "python": a global Python from mise must not shadow the
+# system one that the packages install into.
+aur_add() { PATH="/usr/bin:$PATH" omarchy pkg aur add "$1"; }
 # Installed, and in the global config (an installed tool may be active nowhere).
 mise_has() { mise where "$1" &>/dev/null && mise ls --global --json | jq -e --arg n "$1" 'has($n)' >/dev/null; }
 mise_add() { mise use --global "$1"; }
-# A uv-tools line is "<tool spec> [uv tool install options...]"; the tool is
-# the spec without extras or version.
+# A uv-tools line is "<tool spec> [uv tool install options...]", separated by
+# spaces (no quoting); the tool is the spec without extras or version.
 uv_has() { local spec=${1%% *}; uv tool list | awk -v n="${spec%%[^A-Za-z0-9._-]*}" '$1 == n { found = 1 } END { exit !found }'; }
 uv_add() { local -a words; read -r -a words <<<"$1"; uv tool install "${words[@]}"; }
 # Node libraries that scripts load with require() from any directory: npm puts
@@ -111,7 +113,11 @@ uv_add() { local -a words; read -r -a words <<<"$1"; uv tool install "${words[@]
 npm_has() { [[ -f $HOME/.node_modules/$1/package.json ]]; }
 npm_add() {
   mkdir -p -- "$HOME/.local/lib/node_modules"
-  [[ -e $HOME/.node_modules ]] || ln -s -- .local/lib/node_modules "$HOME/.node_modules"
+  [[ -e $HOME/.node_modules || -L $HOME/.node_modules ]] || ln -s -- .local/lib/node_modules "$HOME/.node_modules"
+  if [[ ! $HOME/.node_modules -ef $HOME/.local/lib/node_modules ]]; then
+    echo "$1: ~/.node_modules is not a link to ~/.local/lib/node_modules; move it aside to install Node libraries." >&2
+    return 1
+  fi
   npm install --global --prefix "$HOME/.local" -- "$1" && npm_has "$1"
 }
 
