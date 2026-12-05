@@ -93,6 +93,10 @@ jq -e '.skillOverrides | keys | any(test("deep-research")) | not' "$repo/claude/
   fail "settings.json overrides deep-research"
 jq -e '.env.MINERU_PROCESSING_WINDOW_SIZE == "4"' "$repo/claude/settings.json" >/dev/null ||
   fail "settings.json does not set MinerU's processing window to 4"
+# MinerU's own CPU-or-GPU calibration is a coin flip on an integrated GPU,
+# where its formula model runs 2.4 times slower: it runs on the CPU.
+jq -e '.env.MINERU_MODEL_ONNX_DEVICE == "cpu"' "$repo/claude/settings.json" >/dev/null ||
+  fail "settings.json does not run MinerU on the CPU"
 
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
 grep -qx 'name: web' <<<"$frontmatter" || fail "the skill has no name: web"

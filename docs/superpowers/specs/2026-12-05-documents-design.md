@@ -244,3 +244,40 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
    | Fonts | `fc-match Calibri` gives Carlito and `fc-match Cambria` gives Caladea; record what renders Courier New |
 
 4. **Idempotence.** A second `install` prints only `already installed.`, and the three test scripts print `OK`.
+
+## Results on the real machine (2026-12-05)
+
+1. **mise Python.**
+   - Only trafilatura's venv ran on it, and that Python had nothing installed but pip.
+   - After `omarchy-remove-dev-env python`, `python` is `/usr/bin/python` 3.14.
+   - trafilatura, reinstalled, fetches a page.
+2. **`install`.**
+   - 977 s.
+   - The 188 packages went in one transaction.
+   - `Failed: python-pypdfium2 python-pdfplumber`: pypdfium2's build parses the system pdfium's pkg-config version as integers, and `libpdfium-nojs` versions itself `8127.r4.<hash>`.
+   - **Fix:** the AUR's `libpdfium` (Chromium's stable pdfium, `158.0.8127.107`, built with clang) instead. With it, pypdfium2 loads `158.0.8127.107@system-ctypes`, and pdfplumber opens PDFs.
+   - The AUR builds leave their make and check dependencies (gn, python-build, python-installer, python-pytest) and `-debug` packages (Arch's makepkg has `debug` in `OPTIONS`) installed; they were removed by hand. This affects every `aur-packages` list, not only this module.
+3. **Functional checks:**
+
+   | Area | Result |
+   |---|---|
+   | LaTeX | 24/24 compilable projects, same page counts as the originals. The other 3 of the 27 roots lack figures or a logo in the source tree, as in the bake-off. |
+   | pandoc | The three `generar.py` give the original page counts (24, 20, 19) with pandoc 3.11 |
+   | Typst | A PDF is produced |
+   | Language servers | texlab (`Expecting a curly bracket`) and tinymist (`expected expression`) diagnostics reach a `claude -p` session |
+   | MinerU | 32/39 on the sample, all under the memory limit. The first run downloaded 835 MB of models to `~/.mineru`. |
+   | MinerU: the book | A `claude -p` session using the skill did the 504-page book in 26 chunks, all with `timeout: 600000` and in the foreground: 504/504 pages, no failure, 46 min, $0.76 |
+   | MinerU: routing | "Lee este PDF escaneado" went to `documents:documents`, then `mineru-kit` with the skill's exact command, then `Read` to check |
+   | Skills offered | `document-skills:{docx,pdf,pptx,xlsx}` and `documents:documents` present; the five synced ones absent; `anthropic-skills:deep-research` present (Claude Code 2.1.337) |
+   | Office | The report came as a local `.docx` and a 2-page `.pdf`. The tracked change (an insertion and a deletion by "Claude") and the comment "Revisar la cifra" are in the file, which keeps every original part. The `.pptx` has 3 slides, and the `.xlsx` has `=AVERAGE(B4:B9)`. |
+   | Node | The 8 libraries load with `require()` from `/tmp` |
+   | Python | Every import of the four skills works with `/usr/bin/python` |
+   | Other tools | `markitdown` reads an `.xlsx`; `ocrmypdf -l spa` makes a scan searchable; `tesseract --list-langs` gives 129; `texdoc -lI` lists and exits |
+   | Fonts | Calibri renders as Carlito and Cambria as Caladea. Courier New renders as JetBrainsMono Nerd Font, from Omarchy's fontconfig. |
+
+4. **Findings fixed after the checks:**
+   - **MinerU picked the integrated GPU.** Its calibration compares a short ONNX run on the CPU and on WebGPU, and picks the GPU below 80%. On this machine the ratio is on the edge: 0.80 in the bake-off, so CPU, and 0.72 today, so GPU. On the GPU, the formula model made pages 281-300 of the book take 473 s instead of 192 s on the CPU, with the same output. `MINERU_MODEL_ONNX_DEVICE=cpu` in `claude/settings.json` overrides MinerU's own config.
+   - **`python-docx` is added.** When Claude writes Word files outside the `docx` skill, it reaches for `python-docx`; without it, it fetched it with `uv run --with`.
+5. **Idempotence.**
+   - A second `install` gave only `already installed.` (235 lines), exit 0, in 16 s.
+   - `test-manifests`, `test-shellcheck` and `test-install` print `OK`.

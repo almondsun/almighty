@@ -12,6 +12,7 @@
     "anthropic-skills:docs": "off"
   },
   "env": {
-    "MINERU_PROCESSING_WINDOW_SIZE": "4"
+    "MINERU_PROCESSING_WINDOW_SIZE": "4",
+    "MINERU_MODEL_ONNX_DEVICE": "cpu"
   }
 }

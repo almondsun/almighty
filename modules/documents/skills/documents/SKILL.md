@@ -40,7 +40,7 @@ Rules:
 - **Always pass `-f zip`.** Plain markdown output inlines every image as base64, about 15 times more text.
 - **Stay in the foreground, one chunk per call, with `timeout: 600000`.** A dense chunk of 20 pages takes up to about 3.5 minutes, and the first run also downloads the models. With the default 2-minute timeout the call moves to the background, and Claude Code stops background jobs when memory runs low. Never start a second chunk while one is running.
 - **Never write under `/tmp`.** It is a RAM disk.
-- **Leave `MINERU_PROCESSING_WINDOW_SIZE` at 4,** as almighty's settings set it. With the default of 64, MinerU needs more than 4 GB.
+- **Leave `MINERU_PROCESSING_WINDOW_SIZE` at 4 and `MINERU_MODEL_ONNX_DEVICE` at `cpu`,** as almighty's settings set them. With the default window of 64, MinerU needs more than 4 GB. On an integrated GPU its formula model runs about 2.4 times slower than on the CPU.
 - **The first run downloads about 0.8 GB of models** to `~/.mineru/models`.
 
 ## LaTeX
