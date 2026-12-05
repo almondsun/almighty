@@ -26,24 +26,33 @@ mkdir -p -- "$(dirname -- "$CLAUDE_SETTINGS")"
 merged=$(jq -s '.[0] * .[1]' "$CLAUDE_SETTINGS" "$ALMIGHTY_PATH/claude/settings.json")
 # Written beside the real file (through a link, if it is one) and moved into
 # place with its mode, so an interrupted write never leaves it half-written.
+# If its directory is not writable, it is written in place instead.
 settings_file=$(readlink -f -- "$CLAUDE_SETTINGS")
-settings_tmp=$(mktemp -- "$settings_file.XXXXXX")
-chmod --reference="$settings_file" -- "$settings_tmp"
-printf '%s\n' "$merged" >"$settings_tmp"
-mv -f -- "$settings_tmp" "$settings_file"
+if settings_tmp=$(mktemp -- "$settings_file.XXXXXX" 2>/dev/null); then
+  printf '%s\n' "$merged" >"$settings_tmp"
+  chmod --reference="$settings_file" -- "$settings_tmp"
+  mv -f -- "$settings_tmp" "$settings_file"
+else
+  printf '%s\n' "$merged" >"$settings_file"
+fi
 echo "Merged into $CLAUDE_SETTINGS"
 
 # Installs the plugins in a list: lines "<plugin> <marketplace owner/repo>".
 install_plugins() {
-  local list=$1 plugin marketplace installed name
+  local list=$1 plugin marketplace installed marketplaces name
   [[ -f $list ]] || return 0
   installed=$(claude plugin list --json | jq -r '.[].id')
+  marketplaces=$(claude plugin marketplace list --json)
   while read -r plugin marketplace || [[ -n $plugin ]]; do
     [[ -z $plugin || $plugin == \#* ]] && continue
     # Installed from that marketplace: a plugin of the same name from another
-    # one does not count.
-    name=$(claude plugin marketplace list --json | jq -r --arg r "$marketplace" '.[] | select(.repo == $r) | .name')
-    if [[ -n $name ]] && grep -qxF -- "$plugin@$name" <<<"$installed"; then
+    # one does not count. A marketplace may have been added as owner/repo, in
+    # other capitals, or by its GitHub URL.
+    name=$(jq -r --arg r "${marketplace,,}" '.[]
+      | select(((.repo // "") | ascii_downcase) == $r
+        or ((.url // "") | ascii_downcase | sub("^(https://github\\.com/|git@github\\.com:)"; "") | sub("\\.git$"; "")) == $r)
+      | .name' <<<"$marketplaces")
+    if [[ -n $name ]] && grep -qxFf <(printf '%s\n' "$plugin@${name//$'\n'/$'\n'$plugin@}") <<<"$installed"; then
       echo "$plugin: already installed."
     else
       claude plugin install "$plugin" --marketplace "$marketplace" --scope user </dev/null || failed+=("$plugin")
