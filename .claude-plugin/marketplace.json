@@ -1,0 +1,13 @@
+{
+  "name": "almighty",
+  "owner": {
+    "name": "Martín Ramírez Espinosa"
+  },
+  "plugins": [
+    {
+      "name": "web",
+      "source": "./modules/web",
+      "description": "Búsqueda y lectura web con Exa y Trafilatura"
+    }
+  ]
+}

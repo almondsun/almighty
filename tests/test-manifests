@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Comprueba que el marketplace de almighty y el plugin del módulo Web son válidos.
+set -euo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+skill="$repo/modules/web/skills/web/SKILL.md"
+
+fail() { echo "FALLO: $*" >&2; exit 1; }
+
+claude plugin validate "$repo" >/dev/null || fail "el marketplace no valida"
+claude plugin validate "$repo/modules/web" >/dev/null || fail "el plugin web no valida"
+
+jq -e '.name == "almighty"' "$repo/.claude-plugin/marketplace.json" >/dev/null ||
+  fail "el marketplace no se llama almighty"
+jq -e '.plugins | any(.name == "web" and .source == "./modules/web")' \
+  "$repo/.claude-plugin/marketplace.json" >/dev/null ||
+  fail "el marketplace no lista web en ./modules/web"
+jq -e 'has("version") | not' "$repo/modules/web/.claude-plugin/plugin.json" >/dev/null ||
+  fail "plugin.json de web no debe llevar version"
+
+frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
+grep -qx 'name: web' <<<"$frontmatter" || fail "la skill no tiene name: web"
+grep -q '^description: ' <<<"$frontmatter" || fail "la skill no tiene description"
+
+for word in trafilatura WebFetch WebSearch; do
+  grep -q "$word" "$skill" || fail "la skill no menciona $word"
+done
+
+echo OK
