@@ -36,6 +36,7 @@ It can be run again at any time: it installs whatever is missing and re-applies 
     - **Writing:** full TeX Live, with every language, its documentation and biber, plus Typst. The texlab and tinymist language servers report errors after every edit.
     - **Conversion and tools:** pandoc, LibreOffice, OCRmyPDF with Tesseract in every language, qpdf, pdftk, Poppler, and fonts (CJK, URW base 35, and stand-ins for Calibri and Cambria).
     - **Size:** about 10 GB installed (about 5 GB to download), most of it TeX Live and its documentation, plus about 1 GB of Python tools and MinerU's models.
+    - **pdfium:** the module builds the AUR's `libpdfium`. If another package provides it (`libpdfium-nojs`, `pdfium-binaries`), remove that one first: `python-pypdfium2` cannot read its version, and `install` counts it as installed.
     - **Python:** the skills run on the system Python, so `python` must be `/usr/bin/python`. A global Python from mise (Omarchy's Install → Development → Python) would hide the libraries.
 - **Omarchy update hook** in `~/.config/omarchy/hooks/post-update.d/almighty.hook`, installed with `omarchy hook install`, so **Update → Omarchy** also updates almighty.
 

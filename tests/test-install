@@ -117,7 +117,7 @@ mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed 
   fail "the test changed the real mise config"
 jq -e '.disableClaudeAiConnectors == true' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "settings.json does not turn claude.ai connectors off"
-jq -e '.skillOverrides["anthropic-skills:docx"] == "off" and .env.MINERU_PROCESSING_WINDOW_SIZE == "4"' \
+jq -e '.skillOverrides["anthropic-skills:docx"] == "off" and .env.MINERU_PROCESSING_WINDOW_SIZE == "4" and .env.MINERU_MODEL_ONNX_DEVICE == "cpu"' \
   "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null || fail "settings.json lacks the documents module's settings"
 grep -qx 'sudo passwordless permanent' "$tmp/sudo.log" || fail "install did not turn on passwordless sudo when it was missing"
 [[ -L $CLAUDE_CONFIG_DIR/settings.json ]] || fail "install replaced the settings.json link with a file"

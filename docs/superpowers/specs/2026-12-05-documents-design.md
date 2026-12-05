@@ -136,7 +136,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
   - **Conversion and PDF:** `pandoc-cli`, `libreoffice-fresh`, `poppler`, `qpdf`, `pdftk`, `imagemagick`, `zip`, `unzip`, `nodejs`, `npm`.
   - **OCR:** `tesseract`, `unpaper`, `pngquant`, and every member of the `tesseract-data` group (128).
   - **Fonts:** `noto-fonts-cjk`, `gsfonts`, `ttf-carlito`, `ttf-caladea`, `ttf-liberation`.
-  - **Python for the skills:** `python`, `python-defusedxml`, `python-lxml`, `python-openpyxl`, `python-pandas`, `python-numpy`, `python-pillow`, `python-pypdf`, `python-pdfminer`, `python-reportlab`, `python-pytesseract`, `python-xlsxwriter`, `python-matplotlib`.
+  - **Python for the skills:** `python`, `python-defusedxml`, `python-lxml`, `python-openpyxl`, `python-pandas`, `python-numpy`, `python-pillow`, `python-pypdf`, `python-pdfminer`, `python-reportlab`, `python-pytesseract`, `python-xlsxwriter`, `python-matplotlib`, and `python-docx` (added after the real-machine checks).
 - **`aur-packages`,** in order: `python-pptx`, `python-pdf2image`, `libpdfium`, `python-pypdfium2`, `python-pdfplumber`, `jbig2enc`.
 - **`uv-tools`:**
   - `mineru>=4.0,<5 --python 3.12`;
@@ -172,7 +172,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
 ### 3. `claude/settings.json`
 
 - **`skillOverrides`:** `anthropic-skills:docx`, `anthropic-skills:pdf`, `anthropic-skills:pptx`, `anthropic-skills:xlsx` and `anthropic-skills:docs`, each set to `"off"`.
-- **`env`:** `"MINERU_PROCESSING_WINDOW_SIZE": "4"`. It is a guard against a killed process, so it holds even when the skill is not loaded.
+- **`env`:** `"MINERU_PROCESSING_WINDOW_SIZE": "4"` and `"MINERU_MODEL_ONNX_DEVICE": "cpu"` (added after the real-machine checks). They hold even when the skill is not loaded.
 - The merge is recursive, so a user's own `skillOverrides` and `env` keys stay.
 - Turning the module off does not revert these keys, like the other settings.
 
@@ -205,7 +205,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
   - `tesseract-data-*` equals `pacman -Sgq tesseract-data`;
   - `texlive-meta` and the 17 `texlive-lang*`;
   - each `uv-tools` line of the module names `--python`, and `npm-packages` holds bare names;
-  - the five overrides are `off`, no override touches `deep-research`, and `env.MINERU_PROCESSING_WINDOW_SIZE` is `"4"`;
+  - the five overrides are `off`, no override touches `deep-research`, `env.MINERU_PROCESSING_WINDOW_SIZE` is `"4"` and `env.MINERU_MODEL_ONNX_DEVICE` is `"cpu"`;
   - the skill's frontmatter, its tools (`mineru-kit`, `--tier basic`, `MemoryMax`, `Read`, `document-skills`, `latexmk`, `typst`, `pandoc`, `ocrmypdf`, `qpdf`), a "missing" section, and no `tectonic`.
 - **`test-install`:**
   - **Strip:** the copy drops `documents`' `uv-tools` and `npm-packages`. `/tmp` is a RAM disk, and MinerU alone is 700 MB.
@@ -276,7 +276,8 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
    | Fonts | Calibri renders as Carlito and Cambria as Caladea. Courier New renders as JetBrainsMono Nerd Font, from Omarchy's fontconfig. |
 
 4. **Findings fixed after the checks:**
-   - **MinerU picked the integrated GPU.** Its calibration compares a short ONNX run on the CPU and on WebGPU, and picks the GPU below 80%. On this machine the ratio is on the edge: 0.80 in the bake-off, so CPU, and 0.72 today, so GPU. On the GPU, the formula model made pages 281-300 of the book take 473 s instead of 192 s on the CPU, with the same output. `MINERU_MODEL_ONNX_DEVICE=cpu` in `claude/settings.json` overrides MinerU's own config.
+   - **MinerU picked the integrated GPU.** Its calibration compares a short ONNX run on the CPU and on WebGPU, and picks the GPU at or below 80%. On this machine the ratio is on the edge: 0.802 in the bake-off, so CPU, and 0.717 today, so GPU. On the GPU, the formula model made pages 281-300 of the book take 473 s instead of 192 s on the CPU, with the same output. `MINERU_MODEL_ONNX_DEVICE=cpu` in `claude/settings.json` overrides MinerU's own config (`~/.mineru/config.yaml`, which keeps `onnx_device: gpu`) in Claude Code sessions; `mineru-kit` run from a plain shell still uses the GPU.
+   - **Another pdfium provider blocks the fix.** `pacman -Q libpdfium` is true when `libpdfium-nojs` or a `pdfium-binaries` package provides it, so `install` skips `libpdfium` and pypdfium2 fails as before; the two packages also share files. Install keeps resolving provides (an exact-name check would fight users' deliberate alternatives, such as an LTS `nodejs`), and the README says to remove the other provider first. This machine had `libpdfium-nojs` removed by hand.
    - **`python-docx` is added.** When Claude writes Word files outside the `docx` skill, it reaches for `python-docx`; without it, it fetched it with `uv run --with`.
 5. **Idempotence.**
    - A second `install` gave only `already installed.` (235 lines), exit 0, in 16 s.
