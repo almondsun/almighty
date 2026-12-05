@@ -85,6 +85,11 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   install_each "$module/mise-tools" mise_has mise_add
   install_each "$module/uv-tools" uv_has uv_add
   install_plugins "$module/plugins"
+  # A module may need a setting, not just installs: its setup script, run on
+  # every install, so it must give the same result however often it runs.
+  if [[ -x $module/setup ]]; then
+    "$module/setup" </dev/null || failed+=("$(basename "$module")/setup")
+  fi
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
     echo "$name: already installed."

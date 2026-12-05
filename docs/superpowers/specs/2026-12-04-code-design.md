@@ -108,3 +108,12 @@ This is the second half of the Code capability; the first, `library` (Context7),
 - **Scratchpad folders.** Claude Code does not start language servers for files in a session's scratchpad folder; the probe has to run in an ordinary directory.
 - **No collateral change.** The system `node` and `dotnet` are unchanged. The global mise config only gained the four servers.
 - **Idempotence.** A second `install` only reported `already installed`.
+
+## Follow-up: Ruby, Kotlin and Liquid
+
+- **Ruby.** ruby-lsp builds a composed bundle on first start, and bundler tried to write to `/usr/lib/ruby/gems` (`Bundler::PermissionError`).
+  - The packages list gains `ruby-bundler`.
+  - A new generic `modules/<m>/setup` script, run on every `install`, sets `bundle config set --global path ~/.local/share/gem`, as ruby-lsp's troubleshooting docs advise.
+  - **User decision:** the setting is user-wide, not limited to Claude.
+- **Kotlin.** kotlin-lsp only analyzes Gradle or Maven projects; a loose `.kt` file gets no diagnostics.
+- **Liquid.** It only works inside a Shopify theme.

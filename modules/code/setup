@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# ruby-lsp installs its gems with bundler the first time it starts. With the
+# system Ruby, bundler's default target (/usr/lib/ruby/gems) is not writable, so
+# bundler installs the user's gems in their own directory instead, the one
+# `gem install` already uses on Arch (ruby-lsp's troubleshooting docs).
+set -euo pipefail
+bundle config set --global path "${XDG_DATA_HOME:-$HOME/.local/share}/gem"
