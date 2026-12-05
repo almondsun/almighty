@@ -27,7 +27,7 @@ install_plugins() {
   local list=$1 plugin marketplace installed
   [[ -f $list ]] || return 0
   installed=$(claude plugin list --json | jq -r '.[].id')
-  while read -r plugin marketplace; do
+  while read -r plugin marketplace || [[ -n $plugin ]]; do
     [[ -z $plugin || $plugin == \#* ]] && continue
     if grep -q "^${plugin}@" <<<"$installed"; then
       echo "$plugin: ya instalado."
@@ -42,7 +42,7 @@ install_uv_tools() {
   local list=$1 tool installed
   [[ -f $list ]] || return 0
   installed=$(uv tool list)
-  while read -r tool; do
+  while read -r tool || [[ -n $tool ]]; do
     [[ -z $tool || $tool == \#* ]] && continue
     if grep -q "^${tool} " <<<"$installed"; then
       echo "$tool: ya instalado."

@@ -26,4 +26,9 @@ for word in trafilatura WebFetch WebSearch; do
   grep -q "$word" "$skill" || fail "la skill no menciona $word"
 done
 
+grep -q 'web_search_advanced_exa' "$skill" &&
+  fail "la skill nombra web_search_advanced_exa, que no está activada en el plugin"
+grep -qi 'missing' "$skill" ||
+  fail "la skill no cubre el caso en que faltan las herramientas de Exa"
+
 echo OK

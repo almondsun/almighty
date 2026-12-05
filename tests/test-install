@@ -15,7 +15,11 @@ mkdir -p "$tmp/repo"
 (cd "$repo" && git ls-files -z | xargs -0 cp --parents -t "$tmp/repo")
 mkdir -p "$tmp/repo/modules/empty/.claude-plugin"
 echo '{"name":"empty"}' >"$tmp/repo/modules/empty/.claude-plugin/plugin.json"
-jq '.plugins += [{"name":"empty","source":"./modules/empty"}]' \
+# Módulo con una lista con comentario, línea vacía y sin salto de línea final.
+mkdir -p "$tmp/repo/modules/edge/.claude-plugin"
+echo '{"name":"edge"}' >"$tmp/repo/modules/edge/.claude-plugin/plugin.json"
+printf '# comentario\n\ntrafilatura' >"$tmp/repo/modules/edge/uv-tools"
+jq '.plugins += [{"name":"empty","source":"./modules/empty"}, {"name":"edge","source":"./modules/edge"}]' \
   "$repo/.claude-plugin/marketplace.json" >"$tmp/repo/.claude-plugin/marketplace.json"
 
 export CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
@@ -37,6 +41,8 @@ cp "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/settings.first"
 for line in 'web: ya instalado.' 'exa: ya instalado.' 'trafilatura: ya instalado.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "la segunda ejecución no dice '$line'"; }
 done
+[[ $(grep -cF 'trafilatura: ya instalado.' "$tmp/second.log") -eq 2 ]] ||
+  fail "la última línea de una lista sin salto de línea final se ignora"
 cmp -s "$tmp/settings.first" "$CLAUDE_CONFIG_DIR/settings.json" || fail "settings.json cambió en la segunda ejecución"
 
 echo OK
