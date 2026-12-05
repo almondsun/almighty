@@ -6,9 +6,14 @@
 # else changes. Finally, it checks that a diverged clone fails cleanly.
 set -euo pipefail
 
+# Git must not read the user's or the system's configuration.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
+# The clone's path needs quoting, to check that the hook quotes it.
+clone="$tmp/al mighty"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 commit() { git -C "$1" -c user.name=test -c user.email=test@example.invalid commit -qam "$2"; }
@@ -27,7 +32,7 @@ mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
 git -C "$tmp/origin" init -q -b main
 git -C "$tmp/origin" add -A
 commit "$tmp/origin" initial
-git clone -q "$tmp/origin" "$tmp/repo"
+git clone -q "$tmp/origin" "$clone"
 
 # Keep uv's caches before HOME moves, so nothing is downloaded again.
 export UV_CACHE_DIR=$(uv cache dir) UV_PYTHON_INSTALL_DIR=$(uv python dir)
@@ -35,7 +40,7 @@ export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-too
 mkdir -p "$HOME"
 hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
-"$tmp/repo/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
+"$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
 for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty empty@almighty; do
@@ -44,20 +49,24 @@ for id in superpowers@claude-plugins-official exa@claude-plugins-official web@al
 done
 uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 claude plugin marketplace list --json |
-  jq -e --arg p "$tmp/repo" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
-  fail "the almighty marketplace does not point to $tmp/repo"
+  jq -e --arg p "$clone" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
+  fail "the almighty marketplace does not point to $clone"
 [[ -f $hook ]] || fail "install did not install $hook"
 bash -n "$hook" || fail "the hook is not valid bash"
-grep -qF "$tmp/repo/update" "$hook" || fail "the hook does not run $tmp/repo/update"
+grep -qF "$(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update"
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 cp "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/settings.first"
 cp "$hook" "$tmp/hook.first"
 echo "Update mark." >>"$tmp/origin/modules/web/skills/web/SKILL.md"
 commit "$tmp/origin" "publish a change"
+# An uncommitted change that does not conflict must not stop the update, even
+# with pull.rebase=true, which makes `git pull` refuse any unstaged change.
+git -C "$clone" config pull.rebase true
+echo "Uncommitted change." >>"$clone/README.md"
 omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the update run failed"; }
 ! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
-[[ $(git -C "$tmp/repo" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
+[[ $(git -C "$clone" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
   fail "the update did not bring the published commit"
 for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
@@ -69,12 +78,25 @@ cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
 
 # A clone with its own commits cannot fast-forward: the hook fails, Omarchy
 # carries on, and install does not run.
-echo "Local change." >>"$tmp/repo/README.md"
-commit "$tmp/repo" "local change"
+echo "Local change." >>"$clone/README.md"
+commit "$clone" "local change"
+head=$(git -C "$clone" rev-parse HEAD)
 echo "Another change." >>"$tmp/origin/README.md"
 commit "$tmp/origin" "another change"
 omarchy hook post-update </dev/null >"$tmp/third.log" 2>&1 || { cat "$tmp/third.log"; fail "Omarchy's hook runner failed"; }
 grep -q 'Hook failed' "$tmp/third.log" || { cat "$tmp/third.log"; fail "a diverged clone did not fail the hook"; }
 ! grep -q '==> Modules' "$tmp/third.log" || fail "install ran on a diverged clone"
+[[ $(git -C "$clone" rev-parse HEAD) == "$head" ]] || fail "the diverged clone moved"
+
+# A clone on another branch, even one that tracks main, is not updated.
+git -C "$clone" fetch -q
+git -C "$clone" checkout -q -b feature origin/main
+head=$(git -C "$clone" rev-parse HEAD)
+echo "One more change." >>"$tmp/origin/README.md"
+commit "$tmp/origin" "one more change"
+omarchy hook post-update </dev/null >"$tmp/fourth.log" 2>&1 || { cat "$tmp/fourth.log"; fail "Omarchy's hook runner failed"; }
+grep -q 'not on main' "$tmp/fourth.log" || { cat "$tmp/fourth.log"; fail "a clone on another branch was not refused"; }
+grep -q 'Hook failed' "$tmp/fourth.log" || fail "a clone on another branch did not fail the hook"
+[[ $(git -C "$clone" rev-parse HEAD) == "$head" ]] || fail "the clone on another branch moved"
 
 echo OK

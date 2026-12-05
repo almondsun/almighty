@@ -17,7 +17,7 @@ Almighty is the only source of Claude Code's configuration. Everything Claude ne
    ~/.local/share/almighty/install
    ```
 
-It can be run again at any time: it only changes what is missing.
+It can be run again at any time: it installs whatever is missing and re-applies almighty's configuration (passwordless sudo and the keys in `claude/settings.json`).
 
 ## What it configures today
 
@@ -36,7 +36,9 @@ Almighty updates itself every time Omarchy does: **Update → Omarchy** in the O
 ~/.local/share/almighty/update
 ```
 
-Claude loads the modules straight from the clone, so changes arrive with the pull. `install` adds whatever is missing. If the clone has local commits or is on another branch, the update stops with a clear error and Omarchy's update carries on.
+Claude loads the modules straight from the clone, so changes arrive with the pull. Then `install` runs, so every update also re-applies almighty's configuration: a setting changed by hand that almighty owns comes back.
+
+The update only follows `main`. If the clone is on another branch, or its `main` cannot fast-forward (local commits while the published one moved on), the update stops with a clear error, nothing is changed, and Omarchy's update carries on. Uncommitted changes that do not conflict are kept.
 
 ## Principles
 

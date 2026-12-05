@@ -7,5 +7,12 @@ set -euo pipefail
 ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 
 printf '\n==> Update almighty\n'
-git -C "$ALMIGHTY_PATH" pull --ff-only
+# Only main follows what is published; any other branch is work in progress.
+branch=$(git -C "$ALMIGHTY_PATH" symbolic-ref --short -q HEAD || true)
+if [[ $branch != main ]]; then
+  echo "The clone at $ALMIGHTY_PATH is on '${branch:-a detached HEAD}', not on main: not updating." >&2
+  exit 1
+fi
+# Never wait for credentials, and behave the same whatever the user's pull.rebase.
+GIT_TERMINAL_PROMPT=0 git -C "$ALMIGHTY_PATH" -c pull.rebase=false pull --ff-only
 exec "$ALMIGHTY_PATH/install"
