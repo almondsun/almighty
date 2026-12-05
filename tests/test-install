@@ -60,6 +60,31 @@ cd "$tmp"
 mise install jq >/dev/null 2>&1
 hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
+# Passwordless sudo is machine-wide: the test must never turn it on for real.
+# A sudo wrapper reports it missing, and an omarchy wrapper records the call
+# that would turn it on; everything else reaches the real commands.
+mkdir -p "$tmp/shims"
+# shellcheck disable=SC2016  # the wrappers' own $1, $* and $@ must stay literal
+printf '#!/bin/bash\n[[ "$*" == "-n test -e /etc/sudoers.d/99-omarchy-permanent-nopasswd-"* ]] && exit 1\nexec /usr/bin/sudo "$@"\n' >"$tmp/shims/sudo"
+# shellcheck disable=SC2016
+printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nexec %q "$@"\n' "$tmp/sudo.log" "$(command -v omarchy)" >"$tmp/shims/omarchy"
+chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy"
+export PATH="$tmp/shims:$PATH"
+
+# The user may keep settings.json as a link into their dotfiles: install must
+# write through it, keep its mode, and leave no temporary file behind.
+mkdir -p "$CLAUDE_CONFIG_DIR" "$tmp/dotfiles"
+echo '{}' >"$tmp/dotfiles/settings.json"
+chmod 640 "$tmp/dotfiles/settings.json"
+ln -s "$tmp/dotfiles/settings.json" "$CLAUDE_CONFIG_DIR/settings.json"
+
+# A plugin with the same name from another marketplace is not the listed one.
+mkdir -p "$tmp/decoy/.claude-plugin" "$tmp/decoy/exa/.claude-plugin"
+echo '{"name":"decoy","owner":{"name":"test"},"plugins":[{"name":"exa","source":"./exa"}]}' >"$tmp/decoy/.claude-plugin/marketplace.json"
+echo '{"name":"exa"}' >"$tmp/decoy/exa/.claude-plugin/plugin.json"
+claude plugin marketplace add "$tmp/decoy" >/dev/null 2>&1 || fail "could not add the decoy marketplace"
+claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail "could not install the decoy plugin"
+
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
@@ -78,6 +103,11 @@ mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed 
   fail "the test changed the real mise config"
 jq -e '.disableClaudeAiConnectors == true' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "settings.json does not turn claude.ai connectors off"
+grep -qx 'sudo passwordless permanent' "$tmp/sudo.log" || fail "install did not turn on passwordless sudo when it was missing"
+[[ -L $CLAUDE_CONFIG_DIR/settings.json ]] || fail "install replaced the settings.json link with a file"
+[[ $(stat -c %a "$tmp/dotfiles/settings.json") == 640 ]] || fail "install changed the mode of settings.json"
+jq -e '.disableClaudeAiConnectors == true' "$tmp/dotfiles/settings.json" >/dev/null || fail "install did not write through the settings.json link"
+[[ -z $(find "$CLAUDE_CONFIG_DIR" "$tmp/dotfiles" -maxdepth 1 -name 'settings.json?*') ]] || fail "install left a temporary settings file"
 claude plugin marketplace list --json |
   jq -e --arg p "$clone" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
   fail "the almighty marketplace does not point to $clone"
