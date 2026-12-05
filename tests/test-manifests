@@ -26,8 +26,16 @@ for dir in "$repo"/modules/*/; do
     "$repo/.claude-plugin/marketplace.json" >/dev/null ||
     fail "the marketplace does not list $name at ./modules/${dir##*/}"
 done
-for name in web library; do
+for name in web library code; do
   [[ -d $repo/modules/$name ]] || fail "module $name is missing"
+done
+
+# The code module declares the bash server and lists every official LSP plugin.
+jq -e '.lspServers.bash.command == "bash-language-server"' "$repo/modules/code/.claude-plugin/plugin.json" >/dev/null ||
+  fail "the code plugin does not declare bash-language-server"
+for lsp in clangd csharp gopls jdtls kotlin liquid lua php pyright ruby rust-analyzer swift typescript; do
+  grep -qx "$lsp-lsp anthropics/claude-plugins-official" "$repo/modules/code/plugins" ||
+    fail "the code module does not list $lsp-lsp"
 done
 
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")

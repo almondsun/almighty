@@ -13,6 +13,11 @@
       "name": "library",
       "source": "./modules/library",
       "description": "Current library documentation with Context7"
+    },
+    {
+      "name": "code",
+      "source": "./modules/code",
+      "description": "Language servers for every official language plus bash"
     }
   ]
 }

@@ -58,7 +58,12 @@ hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
 plugins=$(claude plugin list --json)
 for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty \
-  context7@claude-plugins-official library@almighty empty@almighty; do
+  context7@claude-plugins-official library@almighty empty@almighty code@almighty \
+  clangd-lsp@claude-plugins-official csharp-lsp@claude-plugins-official gopls-lsp@claude-plugins-official \
+  jdtls-lsp@claude-plugins-official kotlin-lsp@claude-plugins-official liquid-lsp@claude-plugins-official \
+  lua-lsp@claude-plugins-official php-lsp@claude-plugins-official pyright-lsp@claude-plugins-official \
+  ruby-lsp@claude-plugins-official rust-analyzer-lsp@claude-plugins-official swift-lsp@claude-plugins-official \
+  typescript-lsp@claude-plugins-official; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done

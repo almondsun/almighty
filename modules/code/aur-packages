@@ -1,0 +1,5 @@
+# AUR packages, one per line, installed with `omarchy pkg aur add`.
+# Java language server (pulls a Java runtime from the official repos).
+jdtls
+# Swift toolchain with sourcekit-lsp, packaged for Arch.
+swift-bin

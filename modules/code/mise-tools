@@ -1,0 +1,11 @@
+# mise tools, one per line, installed with `mise use --global`. A runtime goes
+# before the tools that need it.
+# Kotlin language server, JetBrains' official distribution.
+kotlin-lsp
+# C# language server, a .NET tool.
+dotnet
+dotnet:csharp-ls
+# PHP (intelephense) and Shopify Liquid (Shopify CLI) language servers, from npm.
+node
+npm:intelephense
+npm:@shopify/cli

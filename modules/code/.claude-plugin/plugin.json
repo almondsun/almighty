@@ -1,0 +1,14 @@
+{
+  "name": "code",
+  "description": "Code intelligence: language server diagnostics after every edit, for every official language plus bash",
+  "lspServers": {
+    "bash": {
+      "command": "bash-language-server",
+      "args": ["start"],
+      "extensionToLanguage": {
+        ".sh": "shellscript",
+        ".bash": "shellscript"
+      }
+    }
+  }
+}
