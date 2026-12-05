@@ -83,7 +83,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
 
 - **Python, mandatory:**
   - from extra: defusedxml, lxml, openpyxl, pandas, Pillow, pypdf, reportlab;
-  - from the AUR: python-pptx, pdf2image, and pdfplumber with its chain `python-pypdfium2` and `libpdfium-nojs` (built from source with gn and ninja);
+  - from the AUR: python-pptx, pdf2image, and pdfplumber with its chain `python-pypdfium2` and `libpdfium` (built from source with gn, ninja and clang);
   - optional: pytesseract.
 - **Python on PATH.** The skills call bare `python`. With a global mise Python first on `PATH`, pacman's libraries are invisible to them.
 - **markitdown** is called only as a CLI, by the xlsx skill. It needs Python `<3.15` (onnxruntime), and the AUR package is stale.
@@ -118,7 +118,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
   - No sudo, nothing under `/usr`, and it works in any program, not only in Claude Code.
 - **Packages in one transaction.** For `packages` only, the missing items go to a single `omarchy pkg add a b c`. If that fails, they are tried one at a time, and the ones that still fail are recorded.
   - The module needs about 190 packages; one transaction each would also rerun the TeX hooks every time.
-  - AUR stays one at a time, because its order matters (`libpdfium-nojs` before `python-pypdfium2`).
+  - AUR stays one at a time, because its order matters (`libpdfium` before `python-pypdfium2`).
 - **Builder's call:** the `<item>: already installed.` message keeps the whole line, as for the other lists.
 - **Batch limit:** a package that cannot be installed in one transaction, for example one that conflicts with an installed alternative (`libreoffice-still`), makes every update fall back to one transaction per missing package. The failure is still reported by name.
 - **AUR builds** run with `/usr/bin` first on `PATH`: their PKGBUILDs call bare `python`, which must be the system one.
@@ -137,7 +137,7 @@ The test set was 9 real PDFs (4 scans, one of them handwritten; 3 with formulas;
   - **OCR:** `tesseract`, `unpaper`, `pngquant`, and every member of the `tesseract-data` group (128).
   - **Fonts:** `noto-fonts-cjk`, `gsfonts`, `ttf-carlito`, `ttf-caladea`, `ttf-liberation`.
   - **Python for the skills:** `python`, `python-defusedxml`, `python-lxml`, `python-openpyxl`, `python-pandas`, `python-numpy`, `python-pillow`, `python-pypdf`, `python-pdfminer`, `python-reportlab`, `python-pytesseract`, `python-xlsxwriter`, `python-matplotlib`.
-- **`aur-packages`,** in order: `python-pptx`, `python-pdf2image`, `libpdfium-nojs`, `python-pypdfium2`, `python-pdfplumber`, `jbig2enc`.
+- **`aur-packages`,** in order: `python-pptx`, `python-pdf2image`, `libpdfium`, `python-pypdfium2`, `python-pdfplumber`, `jbig2enc`.
 - **`uv-tools`:**
   - `mineru>=4.0,<5 --python 3.12`;
   - `markitdown[xlsx,xls] --python 3.12`;

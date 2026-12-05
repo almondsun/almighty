@@ -66,6 +66,11 @@ jq -e '.lspServers.texlab | .command == "texlab" and .extensionToLanguage[".tex"
 jq -e '.lspServers.tinymist | .command == "tinymist" and .args == ["lsp"] and .extensionToLanguage[".typ"] == "typst"' \
   "$docs/.claude-plugin/plugin.json" >/dev/null || fail "the documents plugin does not declare tinymist"
 grep -qx 'document-skills anthropics/skills' "$docs/plugins" || fail "the documents module does not list document-skills"
+# pypdfium2 reads the system pdfium's version as numbers: libpdfium-nojs
+# (8127.r4.<hash>) breaks its build, libpdfium (158.0.8127.107) does not.
+aur_order=$(grep -v '^#' "$docs/aur-packages" | grep -xE 'libpdfium(-.*)?|python-pypdfium2' | tr '\n' ' ')
+[[ $aur_order == 'libpdfium python-pypdfium2 ' ]] ||
+  fail "the documents module must build libpdfium, and before python-pypdfium2 (it lists: $aur_order)"
 diff <(grep '^tesseract-data-' "$docs/packages" | sort) <(pacman -Sgq tesseract-data | sort) >/dev/null ||
   fail "the documents module does not list exactly the tesseract-data group"
 for pkg in texlive-meta texlive-doc biber $(grep -x 'texlive-lang[a-z]*' <<<"$available"); do

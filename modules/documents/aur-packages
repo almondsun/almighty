@@ -2,7 +2,9 @@
 # order: pdfium is built from source before the packages that need it.
 python-pptx
 python-pdf2image
-libpdfium-nojs
+# The pdfium of Chromium's stable release. pypdfium2 reads its version as
+# numbers, which libpdfium-nojs (8127.r4.<hash>) breaks.
+libpdfium
 python-pypdfium2
 python-pdfplumber
 # Smaller OCR output for ocrmypdf.
