@@ -33,6 +33,8 @@ printf '# comment\n\npycowsay[none]>=0.0.0.2 --python /usr/bin/python3\ntrafilat
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/packages"
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/aur-packages"
 printf '# comment\n\njq' >"$tmp/origin/modules/edge/mise-tools"
+# A small Node library, installed under the temporary home.
+printf '# comment\n\nms' >"$tmp/origin/modules/edge/npm-packages"
 # The real modules' system and mise lists are heavy and system-wide: not here.
 for module in "$tmp"/origin/modules/*/; do
   [[ $module == */edge/ ]] || rm -f "$module"{packages,aur-packages,mise-tools}
@@ -101,6 +103,8 @@ done
 uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 uv tool list | grep -q '^pycowsay ' || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
+[[ -L $HOME/.node_modules ]] || fail "install did not link ~/.node_modules"
+(cd / && node -e 'require("ms")') 2>/dev/null || fail "the npm library ms cannot be required from any directory"
 mise where jq >/dev/null 2>&1 || fail "the mise tool jq is not installed"
 mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed but not in the global mise config"
 [[ $(sha256sum "$real_mise_config" 2>/dev/null || true) == "$real_mise_sum" ]] ||
@@ -159,6 +163,7 @@ done
 grep -qxF 'jq: already installed.' "$tmp/second.log" || fail "the mise-tools list was not checked"
 grep -qxF 'pycowsay[none]>=0.0.0.2 --python /usr/bin/python3: already installed.' "$tmp/second.log" ||
   fail "a uv-tools line with options was not found installed"
+grep -qxF 'ms: already installed.' "$tmp/second.log" || fail "the npm-packages list was not checked"
 [[ $(jq -S . "$tmp/settings.expected") == $(jq -S . "$CLAUDE_CONFIG_DIR/settings.json") ]] ||
   fail "the update did not restore almighty's settings and keep the user's"
 cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
