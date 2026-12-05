@@ -31,7 +31,7 @@ for name in web library code; do
 done
 
 # mise-tools must never make a language runtime global: it would shadow the
-# system one that other programs need (e.g. Pinta needs the system .NET).
+# system one that other programs on the machine depend on.
 for list in "$repo"/modules/*/mise-tools; do
   [[ -f $list ]] || continue
   if grep -qxE '(node|nodejs|dotnet|python|java|ruby|go|rust|bun|deno)(@.*)?' "$list"; then
@@ -39,13 +39,14 @@ for list in "$repo"/modules/*/mise-tools; do
   fi
 done
 
-# The code module declares the bash server and lists every official LSP plugin.
+# The code module declares the bash server and lists its official LSP plugins.
 jq -e '.lspServers.bash.command == "bash-language-server"' "$repo/modules/code/.claude-plugin/plugin.json" >/dev/null ||
   fail "the code plugin does not declare bash-language-server"
-for lsp in clangd csharp gopls jdtls kotlin liquid lua php pyright ruby rust-analyzer swift typescript; do
+for lsp in clangd gopls jdtls lua php pyright rust-analyzer typescript; do
   grep -qx "$lsp-lsp anthropics/claude-plugins-official" "$repo/modules/code/plugins" ||
     fail "the code module does not list $lsp-lsp"
 done
+[[ $(grep -c '^[^#]' "$repo/modules/code/plugins") -eq 8 ]] || fail "the code module lists plugins beyond its 8 languages"
 
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
 grep -qx 'name: web' <<<"$frontmatter" || fail "the skill has no name: web"

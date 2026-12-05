@@ -1,11 +1,4 @@
 # mise tools, one per line, installed with `mise use --global`. Never a language
 # runtime: a global one would shadow the system's, which other programs need.
-# Kotlin language server, JetBrains' official distribution.
-kotlin-lsp
-# C# language server, run by the system .NET (dotnet-sdk). 0.29 needs .NET 11:
-# move to it once Arch ships .NET 11.
-dotnet:csharp-ls@0.28.0
-# PHP (intelephense) and Shopify Liquid (Shopify CLI) language servers, installed
-# with the system npm and run by the system Node.js.
+# PHP language server, installed with the system npm and run by the system Node.js.
 npm:intelephense
-npm:@shopify/cli

@@ -7,7 +7,7 @@ The user asked for the Code module and set that **everything must come from almi
 - **Stage 3 (this one):**
   - a module for Context7, current documentation for libraries;
   - turning off, inside Claude Code, the connectors that come from the user's claude.ai account: Context7, Gmail, Drive and Claude Docs.
-- **Stage 4 (next):** the `code` module with the 13 official LSP plugins, bash and the new list types. Its decisions are recorded at the end.
+- **Stage 4 (next):** the `code` module with language servers and the new list types.
 
 ## User decisions
 
@@ -70,20 +70,3 @@ The user asked for the Code module and set that **everything must come from almi
    - asking Claude to use Context7 for the current signature of `trafilatura.extract` returns real data;
    - asking the same without naming Context7 shows whether Claude uses it on its own, which decides whether a skill is needed.
 5. **Idempotence.** Running `install` again only reports `already installed` / `Already active`.
-
-## Decided for stage 4 (the `code` module)
-
-- **All 13 official LSP plugins**, each with its binary:
-  - **pacman (9):** `pyright`, `typescript-language-server`, `gopls`, `lua-language-server`, `clang`, `rust-analyzer`, `ruby-lsp`, `bash-language-server`, `shellcheck`;
-  - **mise**, the way Omarchy installs development environments, kept current by `omarchy update`:
-    - Java;
-    - `kotlin-lsp`, JetBrains' official binary;
-    - Swift, the official toolchain;
-    - .NET with `dotnet:csharp-ls`;
-    - Node with `npm:intelephense` and `npm:@shopify/cli`;
-  - **AUR:** only `jdtls`.
-- **New list types:** `packages` (`omarchy pkg add`), `mise-tools`, and `aur-packages` (`omarchy pkg aur add`).
-- **Bash:**
-  - the LSP is declared in the `code` plugin (`bash-language-server`, for `.sh` and `.bash`, in the official format);
-  - `tests/test-shellcheck` runs shellcheck over `install`, `update` and `tests/*`, which have no extension.
-- **No real system packages in tests:** the test copy drops the real modules' system lists and uses an `edge` module with packages that are already present.

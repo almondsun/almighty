@@ -61,12 +61,7 @@ pacman_has() { pacman -Q -- "$1" &>/dev/null; }
 pacman_add() { omarchy pkg add "$1"; }
 aur_add() { omarchy pkg aur add "$1"; }
 # Installed, and in the global config (an installed tool may be active nowhere).
-# A trailing @version is not part of the name: dotnet:csharp-ls@0.28.0.
-mise_has() {
-  local name=$1
-  [[ $1 =~ ^(.*[^:])@[^@/]+$ ]] && name=${BASH_REMATCH[1]}
-  mise where "$1" &>/dev/null && mise ls --global --json | jq -e --arg n "$name" 'has($n)' >/dev/null
-}
+mise_has() { mise where "$1" &>/dev/null && mise ls --global --json | jq -e --arg n "$1" 'has($n)' >/dev/null; }
 mise_add() { mise use --global "$1"; }
 uv_has() { uv tool list | grep -q "^$1 "; }
 uv_add() { uv tool install "$1"; }
@@ -85,13 +80,6 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   install_each "$module/mise-tools" mise_has mise_add
   install_each "$module/uv-tools" uv_has uv_add
   install_plugins "$module/plugins"
-  # A module may need a setting, not just installs: its setup script, run on
-  # every install, so it must give the same result however often it runs.
-  if [[ -x $module/setup ]]; then
-    "$module/setup" </dev/null || failed+=("$(basename "$module")/setup")
-  elif [[ -e $module/setup ]]; then
-    failed+=("$(basename "$module")/setup (not executable)")
-  fi
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
     echo "$name: already installed."

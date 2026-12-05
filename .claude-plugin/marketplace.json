@@ -17,7 +17,7 @@
     {
       "name": "code",
       "source": "./modules/code",
-      "description": "Language servers for every official language plus bash"
+      "description": "Language servers for Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust and bash"
     }
   ]
 }

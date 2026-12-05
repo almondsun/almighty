@@ -1,10 +1,12 @@
 {
   "name": "code",
-  "description": "Code intelligence: language server diagnostics after every edit, for every official language plus bash",
+  "description": "Code intelligence: language server diagnostics after every edit for Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust and bash",
   "lspServers": {
     "bash": {
       "command": "bash-language-server",
-      "args": ["start"],
+      "args": [
+        "start"
+      ],
       "extensionToLanguage": {
         ".sh": "shellscript",
         ".bash": "shellscript"

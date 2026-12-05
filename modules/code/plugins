@@ -1,15 +1,10 @@
 # External plugins the module needs: <plugin> <marketplace owner/repo>
-# The 13 official language server plugins; their binaries come from the lists beside this one.
+# Official language server plugins; their binaries come from the lists beside this one.
 clangd-lsp anthropics/claude-plugins-official
-csharp-lsp anthropics/claude-plugins-official
 gopls-lsp anthropics/claude-plugins-official
 jdtls-lsp anthropics/claude-plugins-official
-kotlin-lsp anthropics/claude-plugins-official
-liquid-lsp anthropics/claude-plugins-official
 lua-lsp anthropics/claude-plugins-official
 php-lsp anthropics/claude-plugins-official
 pyright-lsp anthropics/claude-plugins-official
-ruby-lsp anthropics/claude-plugins-official
 rust-analyzer-lsp anthropics/claude-plugins-official
-swift-lsp anthropics/claude-plugins-official
 typescript-lsp anthropics/claude-plugins-official

@@ -31,9 +31,6 @@ printf '# comment\n\ntrafilatura' >"$tmp/origin/modules/edge/uv-tools"
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/packages"
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/aur-packages"
 printf '# comment\n\njq' >"$tmp/origin/modules/edge/mise-tools"
-# A setup script, run on every install: it leaves one line per run.
-printf '#!/bin/bash\necho ran >>%q\n' "$tmp/setup.log" >"$tmp/origin/modules/edge/setup"
-chmod +x "$tmp/origin/modules/edge/setup"
 # The real modules' system and mise lists are heavy and system-wide: not here.
 for module in "$tmp"/origin/modules/*/; do
   [[ $module == */edge/ ]] || rm -f "$module"{packages,aur-packages,mise-tools}
@@ -68,23 +65,14 @@ hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 plugins=$(claude plugin list --json)
 for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty code@almighty \
-  clangd-lsp@claude-plugins-official csharp-lsp@claude-plugins-official gopls-lsp@claude-plugins-official \
-  jdtls-lsp@claude-plugins-official kotlin-lsp@claude-plugins-official liquid-lsp@claude-plugins-official \
+  clangd-lsp@claude-plugins-official gopls-lsp@claude-plugins-official jdtls-lsp@claude-plugins-official \
   lua-lsp@claude-plugins-official php-lsp@claude-plugins-official pyright-lsp@claude-plugins-official \
-  ruby-lsp@claude-plugins-official rust-analyzer-lsp@claude-plugins-official swift-lsp@claude-plugins-official \
-  typescript-lsp@claude-plugins-official; do
+  rust-analyzer-lsp@claude-plugins-official typescript-lsp@claude-plugins-official; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
 uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 mise where jq >/dev/null 2>&1 || fail "the mise tool jq is not installed"
-[[ $(wc -l <"$tmp/setup.log") -eq 1 ]] || fail "the edge module's setup did not run once"
-# The code module's real setup only touches the (temporary) home: a session
-# variable file that must be plain shell, since a broken one blocks the login.
-gem_env="$XDG_CONFIG_HOME/uwsm/env.d/30-almighty-code"
-sh -n "$gem_env" || fail "the code module's session variables are not valid shell"
-[[ $(env -i sh -c ". \"\$1\" && echo \"\$GEM_HOME\"" _ "$gem_env") == "$(/usr/bin/ruby -e 'print Gem.user_dir')" ]] ||
-  fail "the code module's setup does not set GEM_HOME to the user's gem directory"
 mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed but not in the global mise config"
 [[ $(sha256sum "$real_mise_config" 2>/dev/null || true) == "$real_mise_sum" ]] ||
   fail "the test changed the real mise config"
@@ -135,7 +123,6 @@ done
 [[ $(grep -cxF 'bash: already installed.' "$tmp/second.log") -eq 2 ]] ||
   { cat "$tmp/second.log"; fail "the packages and aur-packages lists were not both checked"; }
 grep -qxF 'jq: already installed.' "$tmp/second.log" || fail "the mise-tools list was not checked"
-[[ $(wc -l <"$tmp/setup.log") -eq 2 ]] || fail "the edge module's setup did not run again on update"
 [[ $(jq -S . "$tmp/settings.expected") == $(jq -S . "$CLAUDE_CONFIG_DIR/settings.json") ]] ||
   fail "the update did not restore almighty's settings and keep the user's"
 cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
@@ -145,8 +132,6 @@ cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
 mkdir -p "$tmp/origin/modules/broken/.claude-plugin"
 echo '{"name":"broken"}' >"$tmp/origin/modules/broken/.claude-plugin/plugin.json"
 echo 'almighty-no-such-tool-xyz' >"$tmp/origin/modules/broken/uv-tools"
-printf '#!/bin/bash\nexit 1\n' >"$tmp/origin/modules/broken/setup"
-chmod +x "$tmp/origin/modules/broken/setup"
 jq '.plugins += [{"name":"broken","source":"./modules/broken"}]' \
   "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
@@ -155,7 +140,6 @@ commit "$tmp/origin" "add a module whose tool does not exist"
 omarchy hook post-update </dev/null >"$tmp/broken.log" 2>&1 || { cat "$tmp/broken.log"; fail "Omarchy's hook runner failed"; }
 grep -q 'Hook failed' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed item did not fail the hook"; }
 grep -q 'Failed: almighty-no-such-tool-xyz' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed item was not reported"; }
-grep -q 'Failed: .*broken/setup' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed setup was not reported"; }
 grep -qxF 'web: already installed.' "$tmp/broken.log" || fail "a failed item stopped the modules after it"
 grep -q 'Installed post-update hook' "$tmp/broken.log" || fail "a failed item stopped the steps after the modules"
 
