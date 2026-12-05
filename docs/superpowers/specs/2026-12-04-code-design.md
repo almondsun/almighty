@@ -119,3 +119,7 @@ This is the second half of the Code capability; the first, `library` (Context7),
   - The file holds a literal path, because a shell error in `env.d` blocks the login. Every update recomputes it.
 - **Kotlin.** kotlin-lsp only analyzes Gradle or Maven projects, and imports Maven ones by running `mvn`, so `maven` joins `packages`. Verified: a Maven project reported `INITIALIZER_TYPE_MISMATCH`.
 - **Liquid.** It only works inside a Shopify theme. Verified with a theme that has `.theme-check.yml` and the standard folders: `LiquidHTMLSyntaxError` from theme-check.
+- **Ruby, verified after the fix.**
+  - ruby-lsp now starts: its composed bundle is satisfied from `GEM_HOME`, and `initialize` answers.
+  - It still sends no diagnostics. ruby-lsp offers only pull diagnostics (`diagnosticProvider`), and Claude Code only consumes pushed `publishDiagnostics`. This is upstream: neither almighty nor ruby-lsp's configuration can change it.
+  - `documentSymbol` works. Cross-file `goToDefinition` returned nothing in a short session, possibly because indexing had not finished.
