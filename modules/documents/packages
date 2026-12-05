@@ -202,3 +202,6 @@ python-reportlab
 python-pytesseract
 python-xlsxwriter
 python-matplotlib
+# Not used by the skills, but what Claude reaches for to write Word files
+# outside them; without it, it downloads it with uv on the spot.
+python-docx
