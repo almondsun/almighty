@@ -37,20 +37,28 @@ install_plugins() {
   done <"$list"
 }
 
-# Installs the Python tools in a list, one per line.
-install_uv_tools() {
-  local list=$1 tool installed
+# For each item of a one-item-per-line list, runs "<check> <item>" and, if that
+# fails, "<install> <item>". Blank lines and # comments are skipped.
+install_each() {
+  local list=$1 check=$2 install=$3 item
   [[ -f $list ]] || return 0
-  installed=$(uv tool list)
-  while read -r tool || [[ -n $tool ]]; do
-    [[ -z $tool || $tool == \#* ]] && continue
-    if grep -q "^${tool} " <<<"$installed"; then
-      echo "$tool: already installed."
+  while read -r item || [[ -n $item ]]; do
+    [[ -z $item || $item == \#* ]] && continue
+    if "$check" "$item"; then
+      echo "$item: already installed."
     else
-      uv tool install "$tool"
+      "$install" "$item"
     fi
   done <"$list"
 }
+
+pacman_has() { pacman -Q -- "$1" &>/dev/null; }
+pacman_add() { omarchy pkg add "$1"; }
+aur_add() { omarchy pkg aur add "$1"; }
+mise_has() { mise where "$1" &>/dev/null; }
+mise_add() { mise use --global "$1"; }
+uv_has() { uv tool list | grep -q "^$1 "; }
+uv_add() { uv tool install "$1"; }
 
 step "Claude Code plugins"
 install_plugins "$ALMIGHTY_PATH/claude/plugins"
@@ -61,8 +69,11 @@ claude plugin marketplace add "$ALMIGHTY_PATH"
 step "Modules"
 for module in "$ALMIGHTY_PATH"/modules/*/; do
   [[ -f $module/.claude-plugin/plugin.json ]] || continue
+  install_each "$module/packages" pacman_has pacman_add
+  install_each "$module/aur-packages" pacman_has aur_add
+  install_each "$module/mise-tools" mise_has mise_add
+  install_each "$module/uv-tools" uv_has uv_add
   install_plugins "$module/plugins"
-  install_uv_tools "$module/uv-tools"
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
     echo "$name: already installed."
