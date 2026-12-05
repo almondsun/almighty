@@ -71,4 +71,11 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   fi
 done
 
+step "Omarchy update hook"
+# "Update -> Omarchy" runs this clone's update script on every Omarchy update.
+hook_dir=$(mktemp -d)
+printf '#!/bin/bash\nexec %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
+omarchy hook install post-update "$hook_dir/almighty.hook"
+rm -rf -- "$hook_dir"
+
 printf '\nDone. Start a new Claude Code session to load the configuration.\n'

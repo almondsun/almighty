@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Runs install twice from a copy of the repo, with empty Claude and uv
-# configurations, and checks that it installs the modules and that the second
-# run changes nothing.
+# Runs install from a clone of a temporary copy of the repo, with empty Claude,
+# uv and Omarchy hook configurations, and checks that it installs the modules
+# and the Omarchy post-update hook. Then it publishes a commit and runs the hook
+# through Omarchy's own runner, and checks that the clone updates and nothing
+# else changes. Finally, it checks that a diverged clone fails cleanly.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -9,20 +11,29 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
+commit() { git -C "$1" -c user.name=test -c user.email=test@example.invalid commit -qam "$2"; }
 
-# Copy of the repo at another path, with a test module that has no lists.
-mkdir -p "$tmp/repo"
-(cd "$repo" && git ls-files -z | xargs -0 cp --parents -t "$tmp/repo")
-mkdir -p "$tmp/repo/modules/empty/.claude-plugin"
-echo '{"name":"empty"}' >"$tmp/repo/modules/empty/.claude-plugin/plugin.json"
-# Module whose list has a comment, a blank line and no trailing newline.
-mkdir -p "$tmp/repo/modules/edge/.claude-plugin"
-echo '{"name":"edge"}' >"$tmp/repo/modules/edge/.claude-plugin/plugin.json"
-printf '# comment\n\ntrafilatura' >"$tmp/repo/modules/edge/uv-tools"
+# "Published" copy of the repo, with a test module that has no lists and a module
+# whose list has a comment, a blank line and no trailing newline.
+mkdir -p "$tmp/origin"
+(cd "$repo" && git ls-files -z | xargs -0 cp --parents -t "$tmp/origin")
+mkdir -p "$tmp/origin/modules/empty/.claude-plugin" "$tmp/origin/modules/edge/.claude-plugin"
+echo '{"name":"empty"}' >"$tmp/origin/modules/empty/.claude-plugin/plugin.json"
+echo '{"name":"edge"}' >"$tmp/origin/modules/edge/.claude-plugin/plugin.json"
+printf '# comment\n\ntrafilatura' >"$tmp/origin/modules/edge/uv-tools"
 jq '.plugins += [{"name":"empty","source":"./modules/empty"}, {"name":"edge","source":"./modules/edge"}]' \
-  "$repo/.claude-plugin/marketplace.json" >"$tmp/repo/.claude-plugin/marketplace.json"
+  "$repo/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
+mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
+git -C "$tmp/origin" init -q -b main
+git -C "$tmp/origin" add -A
+commit "$tmp/origin" initial
+git clone -q "$tmp/origin" "$tmp/repo"
 
-export CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
+# Keep uv's caches before HOME moves, so nothing is downloaded again.
+export UV_CACHE_DIR=$(uv cache dir) UV_PYTHON_INSTALL_DIR=$(uv python dir)
+export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
+mkdir -p "$HOME"
+hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
 "$tmp/repo/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
@@ -35,14 +46,35 @@ uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 claude plugin marketplace list --json |
   jq -e --arg p "$tmp/repo" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
   fail "the almighty marketplace does not point to $tmp/repo"
+[[ -f $hook ]] || fail "install did not install $hook"
+bash -n "$hook" || fail "the hook is not valid bash"
+grep -qF "$tmp/repo/update" "$hook" || fail "the hook does not run $tmp/repo/update"
 
+# Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 cp "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/settings.first"
-"$tmp/repo/install" </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the second run failed"; }
+cp "$hook" "$tmp/hook.first"
+echo "Update mark." >>"$tmp/origin/modules/web/skills/web/SKILL.md"
+commit "$tmp/origin" "publish a change"
+omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the update run failed"; }
+! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
+[[ $(git -C "$tmp/repo" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
+  fail "the update did not bring the published commit"
 for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.'; do
-  grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the second run does not say '$line'"; }
+  grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 [[ $(grep -cF 'trafilatura: already installed.' "$tmp/second.log") -eq 2 ]] ||
   fail "the last line of a list without a trailing newline is ignored"
-cmp -s "$tmp/settings.first" "$CLAUDE_CONFIG_DIR/settings.json" || fail "settings.json changed on the second run"
+cmp -s "$tmp/settings.first" "$CLAUDE_CONFIG_DIR/settings.json" || fail "settings.json changed on the update run"
+cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
+
+# A clone with its own commits cannot fast-forward: the hook fails, Omarchy
+# carries on, and install does not run.
+echo "Local change." >>"$tmp/repo/README.md"
+commit "$tmp/repo" "local change"
+echo "Another change." >>"$tmp/origin/README.md"
+commit "$tmp/origin" "another change"
+omarchy hook post-update </dev/null >"$tmp/third.log" 2>&1 || { cat "$tmp/third.log"; fail "Omarchy's hook runner failed"; }
+grep -q 'Hook failed' "$tmp/third.log" || { cat "$tmp/third.log"; fail "a diverged clone did not fail the hook"; }
+! grep -q '==> Modules' "$tmp/third.log" || fail "install ran on a diverged clone"
 
 echo OK

@@ -26,14 +26,17 @@ It can be run again at any time: it only changes what is missing.
 - **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers), provisionally, as the method for building almighty.
 - **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with two optional lists: `plugins` (external plugins it needs) and `uv-tools` (Python tools). Turn one on or off with `claude plugin enable|disable <module>@almighty`.
   - **web:** search with [Exa](https://exa.ai) (official plugin; the first time you must sign in with a free Exa account: `/mcp` → `exa` → Authenticate) and the full text of pages with [Trafilatura](https://github.com/adbar/trafilatura).
+- **Omarchy update hook** in `~/.config/omarchy/hooks/post-update.d/almighty.hook`, installed with `omarchy hook install`, so **Update → Omarchy** also updates almighty.
 
 ## Updating
 
+Almighty updates itself every time Omarchy does: **Update → Omarchy** in the Omarchy menu (or `omarchy update`) runs a `post-update` hook that pulls this repo and runs `install`. To update only almighty:
+
 ```bash
-git -C ~/.local/share/almighty pull && ~/.local/share/almighty/install
+~/.local/share/almighty/update
 ```
 
-Claude loads the modules straight from the clone, so changes arrive with `git pull`. `install` adds whatever is missing.
+Claude loads the modules straight from the clone, so changes arrive with the pull. `install` adds whatever is missing. If the clone has local commits or is on another branch, the update stops with a clear error and Omarchy's update carries on.
 
 ## Principles
 

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Updates almighty: pulls published changes and applies whatever is missing.
+# Omarchy runs it on every `omarchy update` through the post-update hook that
+# install sets up.
+set -euo pipefail
+
+ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+
+printf '\n==> Update almighty\n'
+git -C "$ALMIGHTY_PATH" pull --ff-only
+exec "$ALMIGHTY_PATH/install"
