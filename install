@@ -75,8 +75,29 @@ install_each() {
   done <"$list"
 }
 
+# Like install_each, but the missing items go to one "<install> <items...>";
+# if that fails, they are tried one at a time and the ones that fail recorded.
+install_batch() {
+  local list=$1 check=$2 install=$3 item missing=()
+  [[ -f $list ]] || return 0
+  while read -r item || [[ -n $item ]]; do
+    [[ -z $item || $item == \#* ]] && continue
+    if "$check" "$item"; then
+      echo "$item: already installed."
+    else
+      missing+=("$item")
+    fi
+  done <"$list"
+  ((${#missing[@]})) || return 0
+  "$install" "${missing[@]}" </dev/null && return 0
+  for item in "${missing[@]}"; do
+    "$check" "$item" || "$install" "$item" </dev/null || failed+=("$item")
+  done
+}
+
 pacman_has() { pacman -Q -- "$1" &>/dev/null; }
-pacman_add() { omarchy pkg add "$1"; }
+# One transaction for all the packages given.
+pacman_add() { omarchy pkg add "$@"; }
 aur_add() { omarchy pkg aur add "$1"; }
 # Installed, and in the global config (an installed tool may be active nowhere).
 mise_has() { mise where "$1" &>/dev/null && mise ls --global --json | jq -e --arg n "$1" 'has($n)' >/dev/null; }
@@ -103,7 +124,7 @@ claude plugin marketplace add "$ALMIGHTY_PATH"
 step "Modules"
 for module in "$ALMIGHTY_PATH"/modules/*/; do
   [[ -f $module/.claude-plugin/plugin.json ]] || continue
-  install_each "$module/packages" pacman_has pacman_add
+  install_batch "$module/packages" pacman_has pacman_add
   install_each "$module/aur-packages" pacman_has aur_add
   install_each "$module/mise-tools" mise_has mise_add
   install_each "$module/uv-tools" uv_has uv_add
