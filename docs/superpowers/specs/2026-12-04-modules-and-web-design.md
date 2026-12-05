@@ -76,7 +76,7 @@ The **Update → Almighty** row of the Omarchy menu and the `post-update` hook a
 
 ### Web module
 
-- **Exa:** the official plugin `exa@claude-plugins-official`. It uses the hosted server `https://mcp.exa.ai/mcp`, with no key (free plan), and includes Exa's skills. Evidence:
+- **Exa:** the official plugin `exa@claude-plugins-official`. It uses the hosted server `https://mcp.exa.ai/mcp` and includes Exa's skills. (Correction: it is not keyless in Claude Code; it needs a sign-in with a free Exa account, `/mcp` → `exa` → Authenticate.) Evidence:
   - first on OpenBenchmarks (83);
   - beats native search on the Vals Web Search Index;
   - returns page content, not just titles.
@@ -110,7 +110,7 @@ The implementation plan is written afterwards with `superpowers:writing-plans`.
 1. Run `install` twice: the second run changes nothing.
 2. `claude plugin list --json` shows `exa@claude-plugins-official` and `web@almighty` as active, and `uv tool list` shows trafilatura.
 3. In a new session:
-   - a search with the Exa tool returns results without a key;
+   - a search with the Exa tool returns results (after the Exa sign-in);
    - `trafilatura -u <url>` returns the full text of an article;
    - the `web` skill appears in the skill list.
 4. Repeat `install` with an empty `CLAUDE_CONFIG_DIR`: everything ends up installed from scratch.

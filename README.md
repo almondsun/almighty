@@ -2,7 +2,12 @@
 
 Modular infrastructure that turns a computer running [Omarchy](https://omarchy.org) into a general-purpose AI workstation. With it, Claude Code uses the machine's resources and the state of the art to solve problems in any discipline.
 
-Almighty is the only source of Claude Code's configuration. Everything Claude needs comes from this repository and is applied from here, with no manual tweaks.
+Everything Claude needs comes from this repository and is applied from here. Almighty merges its own keys into `~/.claude/settings.json` and leaves the others alone.
+
+It does not manage:
+- what Omarchy gives every coding agent: `~/.claude/CLAUDE.md`, a link to `~/.agents/AGENTS.md`, and the `omarchy` skills;
+- the skills the claude.ai account syncs, other than the ones it turns off (below);
+- the steps a module lists for the user, such as signing in to Exa and Context7.
 
 ## Installation
 
@@ -25,7 +30,7 @@ It can be run again at any time: it installs whatever is missing and re-applies 
 - **Claude Code bypass mode.** It does not ask for permissions (`claude/settings.json`, merged into `~/.claude/settings.json` without overwriting it).
 - **claude.ai connectors off in Claude Code** (`disableClaudeAiConnectors`). In terminal and IDE sessions, connectors from the claude.ai account (Gmail, Drive, Context7…) do not reach Claude Code, so its tools come from almighty instead. They keep working on claude.ai, and the desktop app and cloud sessions still receive them.
 - **Synced Office skills off** (`skillOverrides`). The claude.ai account syncs its own copies of the Word, Excel, PowerPoint and PDF skills, plus `docs`, which writes documents to the cloud. They would compete with the official plugin the documents module installs, and Claude picks the synced copy, so `anthropic-skills:docx`, `pdf`, `pptx`, `xlsx` and `docs` are turned off. The sync itself stays on, because Claude starts its `deep-research` skill on its own.
-- **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers), provisionally, as the method for building almighty.
+- **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers), the working method, kept on in every session. Whether it helps or gets in the way on work that is not software is still to be observed.
 - **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with optional lists of what it needs, one item per line: `packages` (Arch packages, `omarchy pkg add`; the missing ones go in one transaction), `aur-packages` (`omarchy pkg aur add`), `mise-tools` (`mise use --global`), `uv-tools` (Python tools, `<tool> [uv tool install options]`, for example `mineru>=4.0,<5 --python 3.12`), `npm-packages` (Node libraries, installed under `~/.local` and found by Node from any directory through `~/.node_modules`) and `plugins` (external Claude plugins). If one item fails to install, the rest still install and the failures are listed at the end. Turn one on or off with `claude plugin enable|disable <module>@almighty`; this does not touch the external plugins the module installed. A module removed from the repo (or renamed) is uninstalled on the next `install` or update; its external plugins and tools stay. The clone that last ran `install` is the source: running it from another checkout installs that checkout's modules and uninstalls the ones it lacks.
   - **web:** search with [Exa](https://exa.ai) (official plugin; the first time you must sign in with a free Exa account: `/mcp` → `exa` → Authenticate) and the full text of pages with [Trafilatura](https://github.com/adbar/trafilatura).
   - **library:** current documentation for libraries, frameworks and APIs with [Context7](https://context7.com) (official plugin; the first time you must sign in with a free Context7 account: `/mcp` → `context7` → Authenticate).
@@ -56,11 +61,13 @@ The update only follows `main`. If the clone is on another branch, or its `main`
 
 | Principle | In practice |
 |---|---|
-| Evidence-based | Each tool is chosen after researching alternatives, with documentary, technical and functional evidence. |
+| Evidence-based | Each tool is chosen against the alternatives, the native one included, with documentary, technical and functional evidence: tests on the user's own tasks decide. |
 | Upstream first | Official tools, native interfaces and procedures maintained by their own developers. No forks, patches or middlemen. |
 | Local first, zero cost | Local processing; the only thing paid for is the Claude Code subscription. |
 | Minimalism | Maximum capability with the least possible redundancy and complexity. |
 | Modularity | Each component is independent and replaceable. |
 | Installable | Works on any machine with Omarchy. |
+
+How a module is chosen and built, step by step: [docs/method.md](docs/method.md).
 
 **Almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. No reconcilers, registries or state machines of its own; versions are managed by their owners (pacman, mise, uv, the Claude Code plugin system). If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.

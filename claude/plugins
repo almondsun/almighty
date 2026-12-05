@@ -1,5 +1,6 @@
 # Claude Code plugins that almighty installs, one per line: <plugin> <marketplace>
 # The marketplace is a GitHub owner/repo; it is added if missing.
 
-# Provisional: the working method used to build almighty.
+# The working method, on in every session; still to be observed on work that
+# is not software.
 superpowers anthropics/claude-plugins-official

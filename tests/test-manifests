@@ -111,6 +111,11 @@ grep -q 'web_search_advanced_exa' "$skill" &&
 grep -qi 'missing' "$skill" ||
   fail "the skill does not cover the Exa tools being missing"
 
+# The method for choosing and building a module is written down, and the
+# README's principles point to it.
+[[ -f $repo/docs/method.md ]] || fail "docs/method.md is missing"
+grep -qF '(docs/method.md)' "$repo/README.md" || fail "the README does not link docs/method.md"
+
 # The documents skill says which tool fits each job, how to read long PDFs
 # within memory, and what to do when a tool is missing.
 docs_skill="$docs/skills/documents/SKILL.md"
