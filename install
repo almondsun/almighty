@@ -22,15 +22,53 @@ merged=$(jq -s '.[0] * .[1]' "$CLAUDE_SETTINGS" "$ALMIGHTY_PATH/claude/settings.
 printf '%s\n' "$merged" >"$CLAUDE_SETTINGS"
 echo "Combinado con $CLAUDE_SETTINGS"
 
+# Instala los plugins de una lista: líneas "<plugin> <owner/repo del marketplace>".
+install_plugins() {
+  local list=$1 plugin marketplace installed
+  [[ -f $list ]] || return 0
+  installed=$(claude plugin list --json | jq -r '.[].id')
+  while read -r plugin marketplace; do
+    [[ -z $plugin || $plugin == \#* ]] && continue
+    if grep -q "^${plugin}@" <<<"$installed"; then
+      echo "$plugin: ya instalado."
+    else
+      claude plugin install "$plugin" --marketplace "$marketplace" --scope user
+    fi
+  done <"$list"
+}
+
+# Instala las herramientas Python de una lista, una por línea.
+install_uv_tools() {
+  local list=$1 tool installed
+  [[ -f $list ]] || return 0
+  installed=$(uv tool list)
+  while read -r tool; do
+    [[ -z $tool || $tool == \#* ]] && continue
+    if grep -q "^${tool} " <<<"$installed"; then
+      echo "$tool: ya instalado."
+    else
+      uv tool install "$tool"
+    fi
+  done <"$list"
+}
+
 step "Plugins de Claude Code"
-installed=$(claude plugin list --json | jq -r '.[].id')
-while read -r plugin marketplace; do
-  [[ -z $plugin || $plugin == \#* ]] && continue
-  if grep -q "^${plugin}@" <<<"$installed"; then
-    echo "$plugin: ya instalado."
+install_plugins "$ALMIGHTY_PATH/claude/plugins"
+
+step "Marketplace de almighty"
+claude plugin marketplace add "$ALMIGHTY_PATH"
+
+step "Módulos"
+for module in "$ALMIGHTY_PATH"/modules/*/; do
+  [[ -f $module/.claude-plugin/plugin.json ]] || continue
+  install_plugins "$module/plugins"
+  install_uv_tools "$module/uv-tools"
+  name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
+  if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
+    echo "$name: ya instalado."
   else
-    claude plugin install "$plugin" --marketplace "$marketplace" --scope user
+    claude plugin install "$name@almighty" --scope user
   fi
-done <"$ALMIGHTY_PATH/claude/plugins"
+done
 
 printf '\nListo. Abre una sesión nueva de Claude Code para que cargue la configuración.\n'

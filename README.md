@@ -24,6 +24,16 @@ Se puede volver a ejecutar en cualquier momento: solo cambia lo que falta.
 - **Sudo sin contraseña**, con el comando oficial `omarchy sudo passwordless permanent`.
 - **Modo bypass de Claude Code.** No pide permisos (`claude/settings.json`, que se combina con `~/.claude/settings.json` sin sobrescribirlo).
 - **Plugins de Claude Code** listados en `claude/plugins`. Por ahora solo [superpowers](https://github.com/obra/superpowers), de forma provisional, como método para construir almighty.
+- **Módulos** de `modules/`. Cada uno es un plugin de Claude dentro del marketplace `almighty` (este repo), con dos listas opcionales: `plugins` (plugins externos que necesita) y `uv-tools` (herramientas Python). Se activa o desactiva con `claude plugin enable|disable <módulo>@almighty`.
+  - **web:** búsqueda con [Exa](https://exa.ai) (plugin oficial, sin clave) y texto completo de páginas con [Trafilatura](https://github.com/adbar/trafilatura).
+
+## Actualizar
+
+```bash
+git -C ~/.local/share/almighty pull && ~/.local/share/almighty/install
+```
+
+Claude carga los módulos directamente desde el clon, así que los cambios llegan con el `git pull`. `install` añade lo que falte.
 
 ## Principios
 

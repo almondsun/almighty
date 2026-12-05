@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Ejecuta install dos veces desde una copia del repo, con una configuración de
+# Claude y de uv vacías, y comprueba que instala los módulos y que la segunda
+# ejecución no cambia nada.
+set -euo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+
+fail() { echo "FALLO: $*" >&2; exit 1; }
+
+# Copia del repo en otra ruta, con un módulo de prueba sin listas.
+mkdir -p "$tmp/repo"
+(cd "$repo" && git ls-files -z | xargs -0 cp --parents -t "$tmp/repo")
+mkdir -p "$tmp/repo/modules/empty/.claude-plugin"
+echo '{"name":"empty"}' >"$tmp/repo/modules/empty/.claude-plugin/plugin.json"
+jq '.plugins += [{"name":"empty","source":"./modules/empty"}]' \
+  "$repo/.claude-plugin/marketplace.json" >"$tmp/repo/.claude-plugin/marketplace.json"
+
+export CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
+
+"$tmp/repo/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "la primera ejecución falló"; }
+
+plugins=$(claude plugin list --json)
+for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty empty@almighty; do
+  jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
+    fail "$id no está instalado y activo"
+done
+uv tool list | grep -q '^trafilatura ' || fail "trafilatura no está instalado"
+claude plugin marketplace list --json |
+  jq -e --arg p "$tmp/repo" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
+  fail "el marketplace almighty no apunta a $tmp/repo"
+
+cp "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/settings.first"
+"$tmp/repo/install" </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "la segunda ejecución falló"; }
+for line in 'web: ya instalado.' 'exa: ya instalado.' 'trafilatura: ya instalado.'; do
+  grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "la segunda ejecución no dice '$line'"; }
+done
+cmp -s "$tmp/settings.first" "$CLAUDE_CONFIG_DIR/settings.json" || fail "settings.json cambió en la segunda ejecución"
+
+echo OK
