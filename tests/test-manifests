@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
-# Comprueba que el marketplace de almighty y el plugin del módulo Web son válidos.
+# Checks that the almighty marketplace and the Web module plugin are valid.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 skill="$repo/modules/web/skills/web/SKILL.md"
 
-fail() { echo "FALLO: $*" >&2; exit 1; }
+fail() { echo "FAIL: $*" >&2; exit 1; }
 
-claude plugin validate "$repo" >/dev/null || fail "el marketplace no valida"
-claude plugin validate "$repo/modules/web" >/dev/null || fail "el plugin web no valida"
+claude plugin validate "$repo" >/dev/null || fail "the marketplace does not validate"
+claude plugin validate "$repo/modules/web" >/dev/null || fail "the web plugin does not validate"
 
 jq -e '.name == "almighty"' "$repo/.claude-plugin/marketplace.json" >/dev/null ||
-  fail "el marketplace no se llama almighty"
+  fail "the marketplace is not named almighty"
 jq -e '.plugins | any(.name == "web" and .source == "./modules/web")' \
   "$repo/.claude-plugin/marketplace.json" >/dev/null ||
-  fail "el marketplace no lista web en ./modules/web"
+  fail "the marketplace does not list web at ./modules/web"
 jq -e 'has("version") | not' "$repo/modules/web/.claude-plugin/plugin.json" >/dev/null ||
-  fail "plugin.json de web no debe llevar version"
+  fail "the web plugin.json must not have a version"
 
 frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1' "$skill")
-grep -qx 'name: web' <<<"$frontmatter" || fail "la skill no tiene name: web"
-grep -q '^description: ' <<<"$frontmatter" || fail "la skill no tiene description"
+grep -qx 'name: web' <<<"$frontmatter" || fail "the skill has no name: web"
+grep -q '^description: ' <<<"$frontmatter" || fail "the skill has no description"
 
 for word in trafilatura WebFetch WebSearch; do
-  grep -q "$word" "$skill" || fail "la skill no menciona $word"
+  grep -q "$word" "$skill" || fail "the skill does not mention $word"
 done
 
 grep -q 'web_search_advanced_exa' "$skill" &&
-  fail "la skill nombra web_search_advanced_exa, que no está activada en el plugin"
+  fail "the skill names web_search_advanced_exa, which the plugin does not enable"
 grep -qi 'missing' "$skill" ||
-  fail "la skill no cubre el caso en que faltan las herramientas de Exa"
+  fail "the skill does not cover the Exa tools being missing"
 
 echo OK

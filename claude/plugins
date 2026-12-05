@@ -1,5 +1,5 @@
-# Plugins de Claude Code que almighty instala, uno por línea: <plugin> <marketplace>
-# El marketplace es owner/repo de GitHub; si no está añadido, se añade.
+# Claude Code plugins that almighty installs, one per line: <plugin> <marketplace>
+# The marketplace is a GitHub owner/repo; it is added if missing.
 
-# Provisional: método de trabajo para construir almighty.
+# Provisional: the working method used to build almighty.
 superpowers anthropics/claude-plugins-official

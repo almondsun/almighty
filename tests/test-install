@@ -1,48 +1,48 @@
 #!/usr/bin/env bash
-# Ejecuta install dos veces desde una copia del repo, con una configuración de
-# Claude y de uv vacías, y comprueba que instala los módulos y que la segunda
-# ejecución no cambia nada.
+# Runs install twice from a copy of the repo, with empty Claude and uv
+# configurations, and checks that it installs the modules and that the second
+# run changes nothing.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
-fail() { echo "FALLO: $*" >&2; exit 1; }
+fail() { echo "FAIL: $*" >&2; exit 1; }
 
-# Copia del repo en otra ruta, con un módulo de prueba sin listas.
+# Copy of the repo at another path, with a test module that has no lists.
 mkdir -p "$tmp/repo"
 (cd "$repo" && git ls-files -z | xargs -0 cp --parents -t "$tmp/repo")
 mkdir -p "$tmp/repo/modules/empty/.claude-plugin"
 echo '{"name":"empty"}' >"$tmp/repo/modules/empty/.claude-plugin/plugin.json"
-# Módulo con una lista con comentario, línea vacía y sin salto de línea final.
+# Module whose list has a comment, a blank line and no trailing newline.
 mkdir -p "$tmp/repo/modules/edge/.claude-plugin"
 echo '{"name":"edge"}' >"$tmp/repo/modules/edge/.claude-plugin/plugin.json"
-printf '# comentario\n\ntrafilatura' >"$tmp/repo/modules/edge/uv-tools"
+printf '# comment\n\ntrafilatura' >"$tmp/repo/modules/edge/uv-tools"
 jq '.plugins += [{"name":"empty","source":"./modules/empty"}, {"name":"edge","source":"./modules/edge"}]' \
   "$repo/.claude-plugin/marketplace.json" >"$tmp/repo/.claude-plugin/marketplace.json"
 
 export CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
 
-"$tmp/repo/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "la primera ejecución falló"; }
+"$tmp/repo/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
 for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty empty@almighty; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
-    fail "$id no está instalado y activo"
+    fail "$id is not installed and enabled"
 done
-uv tool list | grep -q '^trafilatura ' || fail "trafilatura no está instalado"
+uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
 claude plugin marketplace list --json |
   jq -e --arg p "$tmp/repo" 'any(.[]; .name == "almighty" and ([.[] | strings] | index($p) != null))' >/dev/null ||
-  fail "el marketplace almighty no apunta a $tmp/repo"
+  fail "the almighty marketplace does not point to $tmp/repo"
 
 cp "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/settings.first"
-"$tmp/repo/install" </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "la segunda ejecución falló"; }
-for line in 'web: ya instalado.' 'exa: ya instalado.' 'trafilatura: ya instalado.'; do
-  grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "la segunda ejecución no dice '$line'"; }
+"$tmp/repo/install" </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the second run failed"; }
+for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.'; do
+  grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the second run does not say '$line'"; }
 done
-[[ $(grep -cF 'trafilatura: ya instalado.' "$tmp/second.log") -eq 2 ]] ||
-  fail "la última línea de una lista sin salto de línea final se ignora"
-cmp -s "$tmp/settings.first" "$CLAUDE_CONFIG_DIR/settings.json" || fail "settings.json cambió en la segunda ejecución"
+[[ $(grep -cF 'trafilatura: already installed.' "$tmp/second.log") -eq 2 ]] ||
+  fail "the last line of a list without a trailing newline is ignored"
+cmp -s "$tmp/settings.first" "$CLAUDE_CONFIG_DIR/settings.json" || fail "settings.json changed on the second run"
 
 echo OK

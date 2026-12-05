@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Configura Claude Code en esta máquina Omarchy desde almighty.
-# Se puede ejecutar las veces que haga falta: solo cambia lo que falta.
+# Configures Claude Code on this Omarchy machine from almighty.
+# Safe to run any number of times: it only changes what is missing.
 set -euo pipefail
 
 ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
@@ -8,21 +8,21 @@ CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 
 step() { printf '\n==> %s\n' "$*"; }
 
-step "Sudo sin contraseña"
+step "Passwordless sudo"
 if sudo -n test -e "/etc/sudoers.d/99-omarchy-permanent-nopasswd-$(id -u)" 2>/dev/null; then
-  echo "Ya está activo."
+  echo "Already active."
 else
   omarchy sudo passwordless permanent
 fi
 
-step "Ajustes de Claude Code"
+step "Claude Code settings"
 mkdir -p -- "$(dirname -- "$CLAUDE_SETTINGS")"
 [[ -s $CLAUDE_SETTINGS ]] || echo '{}' >"$CLAUDE_SETTINGS"
 merged=$(jq -s '.[0] * .[1]' "$CLAUDE_SETTINGS" "$ALMIGHTY_PATH/claude/settings.json")
 printf '%s\n' "$merged" >"$CLAUDE_SETTINGS"
-echo "Combinado con $CLAUDE_SETTINGS"
+echo "Merged into $CLAUDE_SETTINGS"
 
-# Instala los plugins de una lista: líneas "<plugin> <owner/repo del marketplace>".
+# Installs the plugins in a list: lines "<plugin> <marketplace owner/repo>".
 install_plugins() {
   local list=$1 plugin marketplace installed
   [[ -f $list ]] || return 0
@@ -30,14 +30,14 @@ install_plugins() {
   while read -r plugin marketplace || [[ -n $plugin ]]; do
     [[ -z $plugin || $plugin == \#* ]] && continue
     if grep -q "^${plugin}@" <<<"$installed"; then
-      echo "$plugin: ya instalado."
+      echo "$plugin: already installed."
     else
       claude plugin install "$plugin" --marketplace "$marketplace" --scope user
     fi
   done <"$list"
 }
 
-# Instala las herramientas Python de una lista, una por línea.
+# Installs the Python tools in a list, one per line.
 install_uv_tools() {
   local list=$1 tool installed
   [[ -f $list ]] || return 0
@@ -45,30 +45,30 @@ install_uv_tools() {
   while read -r tool || [[ -n $tool ]]; do
     [[ -z $tool || $tool == \#* ]] && continue
     if grep -q "^${tool} " <<<"$installed"; then
-      echo "$tool: ya instalado."
+      echo "$tool: already installed."
     else
       uv tool install "$tool"
     fi
   done <"$list"
 }
 
-step "Plugins de Claude Code"
+step "Claude Code plugins"
 install_plugins "$ALMIGHTY_PATH/claude/plugins"
 
-step "Marketplace de almighty"
+step "almighty marketplace"
 claude plugin marketplace add "$ALMIGHTY_PATH"
 
-step "Módulos"
+step "Modules"
 for module in "$ALMIGHTY_PATH"/modules/*/; do
   [[ -f $module/.claude-plugin/plugin.json ]] || continue
   install_plugins "$module/plugins"
   install_uv_tools "$module/uv-tools"
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
-    echo "$name: ya instalado."
+    echo "$name: already installed."
   else
     claude plugin install "$name@almighty" --scope user
   fi
 done
 
-printf '\nListo. Abre una sesión nueva de Claude Code para que cargue la configuración.\n'
+printf '\nDone. Start a new Claude Code session to load the configuration.\n'

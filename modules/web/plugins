@@ -1,2 +1,2 @@
-# Plugins externos del módulo: <plugin> <owner/repo del marketplace>
+# External plugins the module needs: <plugin> <marketplace owner/repo>
 exa anthropics/claude-plugins-official

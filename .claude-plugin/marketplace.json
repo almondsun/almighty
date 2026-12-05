@@ -7,7 +7,7 @@
     {
       "name": "web",
       "source": "./modules/web",
-      "description": "Búsqueda y lectura web con Exa y Trafilatura"
+      "description": "Web search and reading with Exa and Trafilatura"
     }
   ]
 }

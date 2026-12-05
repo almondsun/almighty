@@ -1,49 +1,49 @@
 # almighty
 
-Infraestructura modular que convierte un computador con [Omarchy](https://omarchy.org) en una estación de trabajo de IA de propósito general. Con ella, Claude Code aprovecha los recursos de la máquina y el estado del arte para resolver problemas de cualquier disciplina.
+Modular infrastructure that turns a computer running [Omarchy](https://omarchy.org) into a general-purpose AI workstation. With it, Claude Code uses the machine's resources and the state of the art to solve problems in any discipline.
 
-Almighty es el único origen de la configuración de Claude Code. Todo lo que Claude necesita sale de este repositorio y se aplica desde aquí, sin ajustes manuales.
+Almighty is the only source of Claude Code's configuration. Everything Claude needs comes from this repository and is applied from here, with no manual tweaks.
 
-## Instalación
+## Installation
 
-1. Instalar Omarchy.
-2. Instalar Claude Code.
-3. Clonar el repo:
+1. Install Omarchy.
+2. Install Claude Code.
+3. Clone the repo:
    ```bash
    git clone https://github.com/almondsun/almighty ~/.local/share/almighty
    ```
-4. Ejecutar la instalación:
+4. Run the installer:
    ```bash
    ~/.local/share/almighty/install
    ```
 
-Se puede volver a ejecutar en cualquier momento: solo cambia lo que falta.
+It can be run again at any time: it only changes what is missing.
 
-## Qué configura hoy
+## What it configures today
 
-- **Sudo sin contraseña**, con el comando oficial `omarchy sudo passwordless permanent`.
-- **Modo bypass de Claude Code.** No pide permisos (`claude/settings.json`, que se combina con `~/.claude/settings.json` sin sobrescribirlo).
-- **Plugins de Claude Code** listados en `claude/plugins`. Por ahora solo [superpowers](https://github.com/obra/superpowers), de forma provisional, como método para construir almighty.
-- **Módulos** de `modules/`. Cada uno es un plugin de Claude dentro del marketplace `almighty` (este repo), con dos listas opcionales: `plugins` (plugins externos que necesita) y `uv-tools` (herramientas Python). Se activa o desactiva con `claude plugin enable|disable <módulo>@almighty`.
-  - **web:** búsqueda con [Exa](https://exa.ai) (plugin oficial; la primera vez hay que iniciar sesión con una cuenta gratuita de Exa: `/mcp` → `exa` → Authenticate) y texto completo de páginas con [Trafilatura](https://github.com/adbar/trafilatura).
+- **Passwordless sudo**, with the official `omarchy sudo passwordless permanent` command.
+- **Claude Code bypass mode.** It does not ask for permissions (`claude/settings.json`, merged into `~/.claude/settings.json` without overwriting it).
+- **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers), provisionally, as the method for building almighty.
+- **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with two optional lists: `plugins` (external plugins it needs) and `uv-tools` (Python tools). Turn one on or off with `claude plugin enable|disable <module>@almighty`.
+  - **web:** search with [Exa](https://exa.ai) (official plugin; the first time you must sign in with a free Exa account: `/mcp` → `exa` → Authenticate) and the full text of pages with [Trafilatura](https://github.com/adbar/trafilatura).
 
-## Actualizar
+## Updating
 
 ```bash
 git -C ~/.local/share/almighty pull && ~/.local/share/almighty/install
 ```
 
-Claude carga los módulos directamente desde el clon, así que los cambios llegan con el `git pull`. `install` añade lo que falte.
+Claude loads the modules straight from the clone, so changes arrive with `git pull`. `install` adds whatever is missing.
 
-## Principios
+## Principles
 
-| Principio | En la práctica |
+| Principle | In practice |
 |---|---|
-| Basado en evidencia | Cada herramienta se elige tras investigar alternativas, con evidencia documental, técnica y funcional. |
-| Upstream primero | Herramientas oficiales, interfaces nativas y procedimientos que mantienen sus propios desarrolladores. Sin forks, parches ni intermediarios. |
-| Local primero, coste cero | Procesamiento local; lo único que se paga es la suscripción de Claude Code. |
-| Minimalismo | Máxima capacidad con la menor redundancia y complejidad posibles. |
-| Modularidad | Cada componente es independiente y sustituible. |
-| Instalable | Funciona en cualquier máquina con Omarchy. |
+| Evidence-based | Each tool is chosen after researching alternatives, with documentary, technical and functional evidence. |
+| Upstream first | Official tools, native interfaces and procedures maintained by their own developers. No forks, patches or middlemen. |
+| Local first, zero cost | Local processing; the only thing paid for is the Claude Code subscription. |
+| Minimalism | Maximum capability with the least possible redundancy and complexity. |
+| Modularity | Each component is independent and replaceable. |
+| Installable | Works on any machine with Omarchy. |
 
-**Almighty se usa, no se mantiene.** El código propio es solo pegamento: scripts pequeños, idempotentes y legibles. Nada de reconciliadores, registros ni máquinas de estado propias; las versiones las gestionan sus dueños (pacman, mise, uv, el sistema de plugins de Claude Code). Si un módulo necesita más de unas decenas de líneas propias, la herramienta elegida no es la correcta.
+**Almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. No reconcilers, registries or state machines of its own; versions are managed by their owners (pacman, mise, uv, the Claude Code plugin system). If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.
