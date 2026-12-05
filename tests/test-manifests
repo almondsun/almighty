@@ -26,7 +26,7 @@ for dir in "$repo"/modules/*/; do
     "$repo/.claude-plugin/marketplace.json" >/dev/null ||
     fail "the marketplace does not list $name at ./modules/${dir##*/}"
 done
-for name in web library-docs; do
+for name in web library; do
   [[ -d $repo/modules/$name ]] || fail "module $name is missing"
 done
 

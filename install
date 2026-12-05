@@ -71,6 +71,12 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   fi
 done
 
+# A module that left the repo (removed or renamed) leaves the machine too.
+listed=$(jq -r '.plugins[].name' "$ALMIGHTY_PATH/.claude-plugin/marketplace.json")
+for id in $(claude plugin list --json | jq -r '.[].id | select(endswith("@almighty"))'); do
+  grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user
+done
+
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
 hook_dir=$(mktemp -d)

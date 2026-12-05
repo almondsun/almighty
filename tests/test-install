@@ -44,7 +44,7 @@ hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
 plugins=$(claude plugin list --json)
 for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty \
-  context7@claude-plugins-official library-docs@almighty empty@almighty; do
+  context7@claude-plugins-official library@almighty empty@almighty; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -61,10 +61,18 @@ grep -qF "$(printf %q "$clone/update")" "$hook" || fail "the hook does not run $
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
 # must restore almighty's value and keep the user's.
-jq '. + {theme: "dark"}' "$CLAUDE_CONFIG_DIR/settings.json" >"$tmp/settings.expected"
+# The rename below also swaps the module's entry in enabledPlugins.
+jq '. + {theme: "dark"} | del(.enabledPlugins["empty@almighty"]) | .enabledPlugins["blank@almighty"] = true' \
+  "$CLAUDE_CONFIG_DIR/settings.json" >"$tmp/settings.expected"
 jq '. + {disableClaudeAiConnectors: false, theme: "dark"}' "$tmp/settings.expected" >"$CLAUDE_CONFIG_DIR/settings.json"
 cp "$hook" "$tmp/hook.first"
 echo "Update mark." >>"$tmp/origin/modules/web/skills/web/SKILL.md"
+# The published change also renames a module: the old one must be uninstalled.
+git -C "$tmp/origin" mv modules/empty modules/blank
+echo '{"name":"blank"}' >"$tmp/origin/modules/blank/.claude-plugin/plugin.json"
+jq '(.plugins[] | select(.name == "empty")) |= {name: "blank", source: "./modules/blank"}' \
+  "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
+mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
 commit "$tmp/origin" "publish a change"
 # An uncommitted change that does not conflict must not stop the update, even
 # with pull.rebase=true, which makes `git pull` refuse any unstaged change.
@@ -74,8 +82,13 @@ omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/secon
 ! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
 [[ $(git -C "$clone" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
   fail "the update did not bring the published commit"
+plugins=$(claude plugin list --json)
+jq -e 'any(.[]; .id == "blank@almighty" and .enabled == true)' <<<"$plugins" >/dev/null ||
+  fail "the renamed module blank@almighty is not installed and enabled"
+! jq -e 'any(.[]; .id == "empty@almighty")' <<<"$plugins" >/dev/null ||
+  fail "the module removed from the repo, empty@almighty, is still installed"
 for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.' \
-  'context7: already installed.' 'library-docs: already installed.'; do
+  'context7: already installed.' 'library: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 [[ $(grep -cF 'trafilatura: already installed.' "$tmp/second.log") -eq 2 ]] ||
