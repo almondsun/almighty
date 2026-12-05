@@ -7,6 +7,8 @@ lua-language-server
 clang
 rust-analyzer
 ruby-lsp
+# ruby-lsp needs bundler, which Arch packages apart from ruby.
+ruby-bundler
 bash-language-server
 # Runtimes for the C# and npm-based servers in mise-tools.
 dotnet-sdk
