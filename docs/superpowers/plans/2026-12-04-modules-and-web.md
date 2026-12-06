@@ -17,7 +17,7 @@
 
 ## Global Constraints
 
-- **Zero cost apart from the Claude subscription.** Exa is used without a key.
+- **Zero cost apart from the Claude subscription.** Exa is used without a key. (Correction: in Claude Code it needs a sign-in with a free Exa account.)
 - **Own code = glue only:** small, idempotent, readable scripts. No registries or state of its own.
 - **The marketplace is named `almighty`** and is registered from the clone path that `install` resolves. Never a fixed path.
 - **almighty's plugins carry no `version`**: the local marketplace loads them from the clone.
@@ -151,7 +151,7 @@
 
 - [ ] **Step 1: Install into the real configuration.** Run `~/.local/share/almighty/install` twice. The second run must only print `already installed`/`already active`.
 
-- [ ] **Step 2: Exa without a key.** Run `claude -p "Use the Exa search tool to search for 'trafilatura python' and tell me the title of the first result. If you have no Exa tools, answer NO-EXA." --output-format text`. It must return a title, not `NO-EXA`.
+- [ ] **Step 2: Exa without a key** (correction: after the Exa sign-in). Run `claude -p "Use the Exa search tool to search for 'trafilatura python' and tell me the title of the first result. If you have no Exa tools, answer NO-EXA." --output-format text`. It must return a title, not `NO-EXA`.
 
 - [ ] **Step 3: Trafilatura.** Run `trafilatura -u https://en.wikipedia.org/wiki/Control_theory | head -20`. It must return text from the article.
 

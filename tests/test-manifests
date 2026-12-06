@@ -111,11 +111,6 @@ grep -q 'web_search_advanced_exa' "$skill" &&
 grep -qi 'missing' "$skill" ||
   fail "the skill does not cover the Exa tools being missing"
 
-# The method for choosing and building a module is written down, and the
-# README's principles point to it.
-[[ -f $repo/docs/method.md ]] || fail "docs/method.md is missing"
-grep -qF '(docs/method.md)' "$repo/README.md" || fail "the README does not link docs/method.md"
-
 # The documents skill says which tool fits each job, how to read long PDFs
 # within memory, and what to do when a tool is missing.
 docs_skill="$docs/skills/documents/SKILL.md"
@@ -128,5 +123,15 @@ for word in mineru-kit '--tier basic' '-f zip' MemoryMax 'timeout: 600000' Read 
 done
 grep -qi 'missing' "$docs_skill" || fail "the documents skill does not cover a missing tool"
 grep -qi 'tectonic' "$docs_skill" && fail "the documents skill names Tectonic, which was rejected"
+
+# The method for choosing and building a module is written down, the README's
+# principles point to it, and every relative link in the docs resolves.
+[[ -f $repo/docs/method.md ]] || fail "docs/method.md is missing"
+grep -qF '(docs/method.md)' "$repo/README.md" || fail "the README does not link docs/method.md"
+while IFS= read -r doc; do
+  while IFS= read -r target; do
+    [[ -e $(dirname -- "$doc")/${target%%#*} ]] || fail "$doc links $target, which does not exist"
+  done < <(grep -oE '\]\([^)#][^)]*\)' "$doc" | sed -E 's/^\]\((.*)\)$/\1/' | grep -vE '^[a-z]+:')
+done < <(find "$repo/README.md" "$repo/docs" -name '*.md')
 
 echo OK

@@ -5,7 +5,7 @@
 Almighty (`almondsun/almighty`, cloned to `~/.local/share/almighty`) is the single source of Claude Code's configuration. Its first commit installs:
 - the bypass;
 - passwordless sudo (via `omarchy sudo passwordless permanent`);
-- superpowers, provisionally, as the working method.
+- superpowers as the working method (first provisional; the user later chose to keep it in every session).
 
 The state-of-the-art research produced a catalog of modules (at the end of this document). The user asked **not to do everything at once**: one module is built per stage, each with its own cycle of design, plan, build and verification, and with the user's approval before moving on to the next.
 
@@ -15,7 +15,7 @@ This first stage fixes **what a module looks like** and builds the first one, **
 
 - **Purpose:** multiply as much as possible what Claude can do.
 - **Selection:** the best proven upstream tool. Popularity is a signal; evidence is the filter. It is used *instead of* the native option, not in addition to it.
-- **The native option competes too:** if a plain Claude Code feature is clearly better, no module is needed. This is the case, for example, with memory and deep research.
+- **The native option competes too:** if a plain Claude Code feature is clearly better, no module is needed. This is the case, for example, with memory and deep research (the latter through the skill synced from the claude.ai account).
 - **Cost:** zero apart from the Claude subscription.
 - **Location:** local first, not local only. Free cloud services are fine.
 - **README principles:** evidence, upstream first, minimalism, modularity, installable, and own code only as glue.

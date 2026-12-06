@@ -39,7 +39,7 @@ The question was the same for each capability: **what is the best upstream tool 
 - **Search:**
   - Exa ranked first on [OpenBenchmarks](https://openbenchmarks.com/web-search-for-coding-agents/best-web-search-mcp-for-claude-code) (83.0).
   - On the [Vals Web Search Index](https://vals.ai/benchmarks/web_search) it beats native search: 48.45 versus 46.94 with Fable 5.
-  - Its hosted MCP was said to work without a key; with a free key it gives $10 of credit per month ([pricing](https://exa.ai/pricing)). In Claude Code the plugin needs a sign-in with a free Exa account (checked 2026-12-04).
+  - The research claimed its hosted MCP works without a key; with a free key it gives $10 of credit per month ([pricing](https://exa.ai/pricing)). In Claude Code the plugin needs a sign-in with a free Exa account (checked 2026-12-04).
   - Native search returns only titles and URLs.
 - **Page text extraction** ([robertz.co](https://robertz.co/knowledge/computer-science/ai-llm-engineering/web-scraper-extraction-quality/)):
 
@@ -49,7 +49,7 @@ The question was the same for each capability: **what is the best upstream tool 
   | Crawl4AI | 0.790 |
   | Firecrawl | 0.785 |
 
-- **Deep research:** Claude Code scored 0.775 versus 0.584 for Exa Agent ([AIMultiple](https://aimultiple.com/ai-deep-research)). Here the native option, with the `deep-research` skill, wins.
+- **Deep research:** Claude Code scored 0.775 versus 0.584 for Exa Agent ([AIMultiple](https://aimultiple.com/ai-deep-research)). Here Claude Code wins, with the `deep-research` skill. That skill is not built into Claude Code: it comes synced from the claude.ai account, and with the sync off Claude does not start it.
 - **Browser:**
   - The tools tie on reliability ([web-agent-bench](https://github.com/nsosio/web-agent-bench)).
   - `playwright-cli` spends 4 to 10 times fewer tokens than Playwright MCP ([Better Stack](https://betterstack.com/community/guides/ai/playwright-cli-vs-mcp-browser/)) and already ships in the Omarchy repo.
@@ -93,11 +93,11 @@ The question was the same for each capability: **what is the best upstream tool 
 
 ## Resulting catalog
 
-**This catalog is a list of hypotheses.** Its evidence is documentary: benchmarks and docs. When `documents` was tested on the user's own files, its row was overturned (Docling and Typst lost to MinerU, native `Read` and TeX Live). Every row goes through [the method](../method.md) before it becomes a module. Modules built so far: `web`, `library`, `code` and `documents`.
+**This catalog is a list of hypotheses.** Its evidence is documentary: benchmarks and docs. The Documents row first read "Docling + Office skills + Typst/pandoc". Tests on the user's own files replaced Docling with MinerU plus native `Read`, and Typst as the main engine with full TeX Live, with Typst kept beside it; the row now shows that tested result. From now on every row goes through [the method](../method.md) before it becomes a module. Of the modules built so far, only `documents` did; `web`, `library` and `code` predate it and rest on documentary and technical evidence.
 
 | Group | Capabilities |
 |---|---|
 | **Default** | Method (superpowers); Web (Exa + Trafilatura); Browser (`playwright-cli`); Documents (MinerU + native Read + Office skills + TeX Live/Typst/pandoc); Data (duckdb-skills + marimo pair); Diagrams (drawio-mcp + mermaid-cli); Code (LSP); Library (Context7); Context (RTK, on trial); Voice (Voxtype/Parakeet + Kokoro); Usage (ccusage + ccstatusline); Engineering (`kicad-cli`, ngspice, PlatformIO, OpenOCD, `python-control`, Octave) |
 | **On demand** | Video, slides, advanced web design, images (Cloudflare), reverse engineering, KiCAD-MCP, Ollama, CLI-Anything |
-| **Native is enough** | Memory, deep research, task scheduling, remote control |
+| **Native is enough** | Memory, deep research (the skill synced from the claude.ai account), task scheduling, remote control |
 | **Discarded** | claude-mem, ruflo, ECC/GSD/BMAD/spec-kit, markitdown (installed only as a dependency of the xlsx skill), Firecrawl/Crawl4AI, Brave, Nano Banana, Hyprland MCP, DesktopCommander |
