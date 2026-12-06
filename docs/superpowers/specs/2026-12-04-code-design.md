@@ -4,7 +4,7 @@
 
 This is the second half of the Code capability; the first, `library` (Context7), is live.
 
-**Goal:** Claude gets diagnostics after every edit, and symbol navigation, in the languages the user works in:
+**Goal:** Claude gets diagnostics after every edit, and symbol navigation, in the languages the user chose:
 - Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust;
 - plus bash.
 
@@ -89,3 +89,13 @@ This is the second half of the Code capability; the first, `library` (Context7),
 3. **Plugins.** The 8 LSP plugins and `code@almighty` are enabled.
 4. **No collateral change.** The system `node` is unchanged.
 5. **Idempotence.** A second `install` only reports `already installed`.
+
+## Results and review (2026-12-05)
+
+- **The usage data the languages were chosen on was wrong.**
+  - It counted 52 PHP files that are saved Moodle pages under `~/sena`, and 84 Go files from a third-party clone (`career-ops`).
+  - The user's own code (their GitHub repos, `~/uni`, `~/self`, tracked files, no clones or virtual environments) is: TypeScript/TSX 103 files, Python 81, MATLAB 14, C 6, Lua 3, bash 2. There is no Go, PHP, Java or Rust.
+- **Decision with the corrected data:** the user keeps Go, PHP, Java and Rust. MATLAB gets nothing: it was one semester's coursework.
+- **Real repositories.** On local clones of `retrofetch` (Python, no virtual environment) and `folio` (TypeScript), a `claude -p` session made a comment edit and then a deliberate type error.
+  - Pyright and the TypeScript server reported only the deliberate error: `reportAssignmentType` and TS2322, plus TS6133 for the unused variable.
+  - There was no unresolved-import noise and no error on the original code. The comment edit got no diagnostic.
