@@ -57,7 +57,7 @@ This round runs both modules through the method: a bake-off of several hundred `
 | You.com | 54 | – | 2/24 | 0.21 | 15 |
 
 - Under the rule this is a tie: no tool's gain is larger than native's noise.
-- Exa is about 2.5 times faster than native at the same cost.
+- Exa is 2 to 3 times faster than native (S: 13 s against 29 s; SH: 14 s against 42 s) at about the same cost.
 
 ### Reading
 
@@ -167,7 +167,7 @@ The `init` offered only `mcp__plugin_web_parallel__web_fetch` from Parallel, and
 | # | Approach | Outcome |
 |---|---|---|
 | 1 | Exa to search, Parallel to read, the synced `deep-research` off, Parallel's search denied, a rewritten skill | **Chosen** |
-| 2 | Native search and reading, as the rule's tie-break says | Rejected by the user: Exa is about 2.5 times faster; native cannot read PDFs |
+| 2 | Native search and reading, as the rule's tie-break says | Rejected by the user: Exa is 2 to 3 times faster; native cannot read PDFs |
 | 3 | Deny `WebSearch` and `WebFetch` so Claude must use the module | Rejected: no routing gain, and it removes the fallback |
 | 4 | Keenable or You.com for search | Rejected: Keenable ties and is slower; You.com finds fewer facts and costs more |
 | 5 | Keep Trafilatura, or add defuddle or Jina, for reading | Rejected: Trafilatura and defuddle score below Parallel inside Claude; Jina was not run inside Claude and is very verbose (92k characters where the others give 4k) |
