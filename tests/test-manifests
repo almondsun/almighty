@@ -115,8 +115,11 @@ frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit 
 grep -qx 'name: web' <<<"$frontmatter" || fail "the skill has no name: web"
 grep -q '^description: ' <<<"$frontmatter" || fail "the skill has no description"
 
-for word in trafilatura WebFetch WebSearch; do
+for word in web_search_exa web_fetch WebSearch WebFetch subagent; do
   grep -q "$word" "$skill" || fail "the skill does not mention $word"
+done
+for word in trafilatura playwright-cli; do
+  grep -qi "$word" "$skill" && fail "the skill names $word, which the bake-off measured out"
 done
 
 grep -q 'web_search_advanced_exa' "$skill" &&
