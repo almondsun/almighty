@@ -50,6 +50,7 @@ The question was the same for each capability: **what is the best upstream tool 
   | Firecrawl | 0.785 |
 
 - **Deep research:** Claude Code scored 0.775 versus 0.584 for Exa Agent ([AIMultiple](https://aimultiple.com/ai-deep-research)). Here Claude Code wins, with the `deep-research` skill. That skill is not built into Claude Code: it comes synced from the claude.ai account, and with the sync off Claude does not start it.
+  - **Tested 2026-12-07** ([spec](../superpowers/specs/2026-12-07-web-library-design.md)): researching directly with Exa and Parallel scored as well as the bundled `/deep-research` at about an eighth of the cost, and the synced skill cost $27–38 a run. The synced skill is now off.
 - **Browser:**
   - The tools tie on reliability ([web-agent-bench](https://github.com/nsosio/web-agent-bench)).
   - `playwright-cli` spends 4 to 10 times fewer tokens than Playwright MCP ([Better Stack](https://betterstack.com/community/guides/ai/playwright-cli-vs-mcp-browser/)) and already ships in the Omarchy repo.
@@ -93,11 +94,11 @@ The question was the same for each capability: **what is the best upstream tool 
 
 ## Resulting catalog
 
-**This catalog is a list of hypotheses.** Its evidence is documentary: benchmarks and docs. The Documents row first read "Docling + Office skills + Typst/pandoc". Tests on the user's own files replaced Docling with MinerU plus native `Read`, and Typst as the main engine with full TeX Live, with Typst kept beside it; the row now shows that tested result. From now on every row goes through [the method](../method.md) before it becomes a module. Of the modules built so far, only `documents` did; `web`, `library` and `code` predate it and rest on documentary and technical evidence.
+**This catalog is a list of hypotheses.** Its evidence is documentary: benchmarks and docs. The Documents row first read "Docling + Office skills + Typst/pandoc". Tests on the user's own files replaced Docling with MinerU plus native `Read`, and Typst as the main engine with full TeX Live, with Typst kept beside it; the row now shows that tested result. From now on every row goes through [the method](../method.md) before it becomes a module. Of the modules built so far, `documents`, `web` and `library` did; `code` predates it and rests on documentary and technical evidence. For `web`, tests replaced Trafilatura with Parallel's reader and kept Exa.
 
 | Group | Capabilities |
 |---|---|
-| **Default** | Method (superpowers); Web (Exa + Trafilatura); Browser (`playwright-cli`); Documents (MinerU + native Read + Office skills + TeX Live/Typst/pandoc); Data (duckdb-skills + marimo pair); Diagrams (drawio-mcp + mermaid-cli); Code (LSP); Library (Context7); Context (RTK, on trial); Voice (Voxtype/Parakeet + Kokoro); Usage (ccusage + ccstatusline); Engineering (`kicad-cli`, ngspice, PlatformIO, OpenOCD, `python-control`, Octave) |
+| **Default** | Method (superpowers); Web (Exa + Parallel); Browser (`playwright-cli`); Documents (MinerU + native Read + Office skills + TeX Live/Typst/pandoc); Data (duckdb-skills + marimo pair); Diagrams (drawio-mcp + mermaid-cli); Code (LSP); Library (Context7); Context (RTK, on trial); Voice (Voxtype/Parakeet + Kokoro); Usage (ccusage + ccstatusline); Engineering (`kicad-cli`, ngspice, PlatformIO, OpenOCD, `python-control`, Octave) |
 | **On demand** | Video, slides, advanced web design, images (Cloudflare), reverse engineering, KiCAD-MCP, Ollama, CLI-Anything |
 | **Native is enough** | Memory, deep research (the skill synced from the claude.ai account), task scheduling, remote control |
 | **Discarded** | claude-mem, ruflo, ECC/GSD/BMAD/spec-kit, markitdown (installed only as a dependency of the xlsx skill), Firecrawl/Crawl4AI, Brave, Nano Banana, Hyprland MCP, DesktopCommander |

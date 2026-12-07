@@ -1,6 +1,8 @@
 # How a module is chosen and built
 
-This method comes from how `documents` was built (`docs/superpowers/specs/2026-12-05-documents-design.md`), plus the lessons of the audit that followed it. Every module from now on follows it. It puts the principles in the README into practice. `web`, `library` and `code` predate it.
+This method comes from how `documents` was built (`docs/superpowers/specs/2026-12-05-documents-design.md`), plus the lessons of the audit that followed it. Every module from now on follows it. It puts the principles in the README into practice. `web` and `library` went through it later (`docs/superpowers/specs/2026-12-07-web-library-design.md`); `code` predates it.
+
+**The goal for every module:** Claude is the best it can be at the module's topic, and that is proven on the user's real tasks, not assumed from benchmarks.
 
 ## What counts as evidence
 
@@ -12,7 +14,7 @@ A tool is chosen on three kinds of evidence, never on one alone:
 | Technical | How it installs and runs on this machine: packages, versions, resources, side effects. |
 | Functional | How it does on the user's own tasks and files, scored against the alternatives. |
 
-**The native option always competes.** Claude Code's own tool (`Read`, `WebSearch`, `WebFetch`, its built-in knowledge) is a candidate and the reference. A module must clearly beat it on the user's tasks; otherwise the capability needs no module.
+**The native option always competes.** Claude Code's own tool (`Read`, `WebSearch`, `WebFetch`, its built-in knowledge) is a candidate and the reference. A module must clearly beat it on the user's tasks; otherwise the capability needs no module. Write the decision rule down before running anything. A tie goes to native unless the user weighs another gain, such as speed, and chooses otherwise; the spec records that choice.
 
 **Research is a hypothesis until it is tried here.** For `documents`, the research doc chose Docling, with Typst as the main engine. Tests on the user's files chose MinerU and native `Read` for reading, and full TeX Live, with Typst beside it.
 
@@ -27,12 +29,19 @@ A tool is chosen on three kinds of evidence, never on one alone:
    - Work in a disposable directory, on the user's own material.
    - Use a countable score, such as facts found or projects compiled.
    - Never touch system packages, the real Claude settings or the repo without asking.
+   - Make every `claude -p` session prove what it had:
+     - no user settings (`--restricted`, or `--setting-sources project`);
+     - an explicit tool list, in `dontAsk`, never in bypass;
+     - `Read` denied on secrets and on the answer keys;
+     - its `init` tool set asserted, so a session with the wrong tools does not count.
+   - A session cut by a rate or usage limit is rerun, not scored.
+   - Never `pkill -f` or `pgrep -f` a string that is also in your own command line: it matches the shell running it.
 4. **Measure resources on this machine.**
    - Memory peaks and disk use.
    - `/tmp` is a RAM disk.
    - Bash calls move to the background after 2 minutes unless given a `timeout` (Claude Code 2.1.337).
    - Say which settings are tuned to this machine, in the spec and in the README.
-5. **Check collisions** with what the claude.ai account syncs (skills, connectors), what Claude Code ships, and what other modules provide. Find which one Claude picks when two overlap.
+5. **Check collisions** with what the claude.ai account syncs (skills, connectors), what Claude Code ships, and what other modules provide. Find which one Claude picks when two overlap. Run the routing prompts with the user's real settings too, since synced skills load only there: that is how the synced `deep-research` was found taking over research.
 6. **Let the user decide the key trade-offs**, with the measurements in front of them.
 7. **Write the spec and the plan.**
    - The spec records what was measured, the approaches rejected and why, and anything the module needs that almighty does not install (accounts, sign-ins, manual steps).

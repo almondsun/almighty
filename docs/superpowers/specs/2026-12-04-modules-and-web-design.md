@@ -1,5 +1,7 @@
 # Design: module structure and the Web module
 
+> **Update 2026-12-07:** a bake-off replaced Trafilatura with Parallel's `web_fetch` for reading and rewrote the `web` skill; Exa stays for search. See [the web and library design](2026-12-07-web-library-design.md).
+
 ## Context
 
 Almighty (`almondsun/almighty`, cloned to `~/.local/share/almighty`) is the single source of Claude Code's configuration. Its first commit installs:

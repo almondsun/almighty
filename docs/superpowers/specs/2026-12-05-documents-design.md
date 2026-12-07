@@ -1,5 +1,7 @@
 # Design: `documents` module
 
+> **Update 2026-12-07:** the synced `anthropic-skills:deep-research` is now turned off too: it cost far more than researching directly, so decision 1's reason for keeping it no longer holds. The sync itself stays on. See [the web and library design](2026-12-07-web-library-design.md).
+
 ## Context
 
 **Goal:** Claude is the best it can be at anything with documents:
