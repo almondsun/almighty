@@ -13,15 +13,15 @@ description: "Use whenever a task needs information from the internet, even as o
 
 Parallel's own search is turned off in settings: search with Exa.
 
-Why (measured on this machine, December 2026, against native WebSearch and WebFetch):
-- Exa found as many facts as native search, with as few errors, in less than half the time.
-- Parallel `web_fetch` read 86 of 90 facts on 15 real pages; WebFetch read 72. WebFetch cannot read PDFs or XLSX: it gets the raw bytes. Official figures (DANE bulletins and annexes, resolutions, product briefs) are often PDFs, so read them with Parallel instead of quoting the press.
+Why, against native WebSearch and WebFetch:
+- Exa finds as many facts as native search, with as few errors, in less than half the time.
+- Parallel `web_fetch` reads more of a page than WebFetch, and it also reads PDFs and spreadsheets, where WebFetch gets raw bytes. Official figures (statistics bulletins, regulations, product briefs) are often PDFs: read them with Parallel instead of quoting the press.
 
 ## Research across many sources
 
 Do it yourself with the tools above: run several Exa searches from different angles in parallel, read the primary sources with Parallel `web_fetch`, check each key figure against a second source, and cite the URLs.
-- Do not use the `exa:search` or `exa:exa-agent` skills, or Exa's `agent_run`: they were not measured, while direct research with Exa scored as well as the multi-agent research that was, at a fraction of the cost.
-- `/deep-research` is the bundled command, started only when the user types it. It cost about 8 times more for about the same facts. The copy synced from claude.ai is turned off: it cost $27–38 a run.
+- Do not use the `exa:search` or `exa:exa-agent` skills, or Exa's `agent_run`: direct research with Exa matched multi-agent research at a fraction of the cost.
+- `/deep-research` is the bundled command, started only when the user types it. It costs several times more for about the same facts.
 
 ## Searching inside a bigger task
 
