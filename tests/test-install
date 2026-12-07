@@ -107,8 +107,8 @@ for id in superpowers@claude-plugins-official exa@claude-plugins-official web@al
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
-uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
-uv tool list | grep -q '^pycowsay ' || fail "a uv-tools line with options did not install its tool"
+grep -q '^trafilatura ' < <(uv tool list) || fail "trafilatura is not installed"
+grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
 [[ -L $HOME/.node_modules ]] || fail "install did not link ~/.node_modules"
 (cd / && node -e 'require("ms")') 2>/dev/null || fail "the npm library ms cannot be required from any directory"
