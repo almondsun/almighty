@@ -11,7 +11,7 @@ description: "Use whenever a task needs information from the internet, even as o
 | Read a page, a PDF or a spreadsheet online | Parallel `web_fetch` |
 | Fallback when both fail | WebSearch to search, WebFetch to read |
 
-Parallel's own search is turned off in settings: search with Exa.
+Parallel's own search and Exa's `agent_run` are turned off in settings: search with Exa.
 
 Why, against native WebSearch and WebFetch:
 - Exa finds as many facts as native search, with as few errors, in less than half the time.
@@ -20,7 +20,7 @@ Why, against native WebSearch and WebFetch:
 ## Research across many sources
 
 Do it yourself with the tools above: run several Exa searches from different angles in parallel, read the primary sources with Parallel `web_fetch`, check each key figure against a second source, and cite the URLs.
-- Do not use the `exa:search` or `exa:exa-agent` skills, or Exa's `agent_run`: direct research with Exa matched multi-agent research at a fraction of the cost.
+- Do not use the `exa:search` or `exa:exa-agent` skills: research directly, which matched multi-agent research at a fraction of the cost.
 - `/deep-research` is the bundled command, started only when the user types it. It costs several times more for about the same facts.
 
 ## Searching inside a bigger task

@@ -19,7 +19,7 @@ date: 2026-12-04
 
 Option 1, chosen by the user. It keeps the user's own menu file untouched, and needs no attention.
 
-- `update` runs `git pull --ff-only`, then execs the new `install`.
+- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also runs `uv tool upgrade` and `npm update` on the modules' uv tools and Node libraries, within the version ranges they were installed with. `omarchy update` already upgrades pacman, the AUR and mise.
 - `install` writes a two-line hook that execs `<clone>/update`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
 
 ## Consequences
@@ -28,7 +28,7 @@ Option 1, chosen by the user. It keeps the user's own menu file untouched, and n
 - **Risk accepted.** Each update runs, with passwordless sudo, whatever `main` holds. Anyone who can push to this repo can run code as root on every machine that installed it. A fork of the repo removes that trust.
 - The update follows `main` only. On another branch, `update` stops with a clear message. If local commits have diverged from the published `main`, `--ff-only` stops it. In both cases nothing changes. Local commits that are only ahead are kept, and `install` runs with them.
 - Each update re-applies almighty's settings: a key changed by hand that almighty owns comes back.
-- Versions of packages, tools and external plugins are left to their owners.
+- almighty never pins or tracks versions itself: it asks each package manager to upgrade.
 
 ## Confirmation
 

@@ -124,7 +124,7 @@ jq -e '.skillOverrides["anthropic-skills:deep-research"] == "off"' "$CLAUDE_CONF
   fail "settings.json does not turn off the synced deep-research"
 # jq's * replaces arrays: almighty's permission rules must be appended to the
 # user's, not replace them, and almighty's defaultMode still applies.
-jq -e '.permissions.deny == ["Read(./user-secret)","mcp__plugin_web_parallel__web_search","mcp__plugin_web_parallel__send_feedback"]
+jq -e --slurpfile a "$repo/claude/settings.json" '.permissions.deny == ["Read(./user-secret)"] + $a[0].permissions.deny
   and .permissions.defaultMode == "bypassPermissions"' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "install did not append almighty's permission rules to the user's: $(jq -c .permissions "$CLAUDE_CONFIG_DIR/settings.json")"
 grep -qx 'sudo passwordless permanent' "$tmp/sudo.log" || fail "install did not turn on passwordless sudo when it was missing"
@@ -159,7 +159,13 @@ commit "$tmp/origin" "publish a change"
 # with pull.rebase=true, which makes `git pull` refuse any unstaged change.
 git -C "$clone" config pull.rebase true
 echo "Uncommitted change." >>"$clone/README.md"
+# The update also upgrades uv tools and Node libraries, which no other updater
+# touches: older versions are put in place behind uv's and npm's backs.
+uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
+npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
 omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the update run failed"; }
+grep -q '^pycowsay v0.0.0.2' < <(uv tool list) || fail "the update did not upgrade a uv tool"
+[[ $(jq -r .version "$HOME/.node_modules/ms/package.json") != 2.0.0 ]] || fail "the update did not upgrade a Node library"
 ! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
 [[ $(git -C "$clone" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
   fail "the update did not bring the published commit"

@@ -18,7 +18,7 @@ almighty is only glue. Each capability is the best proven upstream tool for it, 
 
 ## Updating
 
-Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo and runs `install`. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
+Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools and Node libraries, which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
 
 ## What it configures
 
@@ -27,8 +27,8 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 **Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules are added to the user's own rather than replacing them.
 - Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
 - Connectors from the claude.ai account are off in Claude Code, so its tools come from almighty. They keep working on claude.ai.
-- The skills that claude.ai syncs and that duplicate almighty's are off: the Office ones, `docs`, and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
-- Parallel's own search and feedback tools are denied, so Exa does the searching.
+- The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
+- Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
 
 **Plugins** in `claude/plugins`: [superpowers](https://github.com/obra/superpowers), the working method, on in every session ([Trial](docs/decisions/0009-superpowers.md)).
 
@@ -57,7 +57,7 @@ Beside it go optional lists, one item per line:
 
 If an item fails, the rest still install and the failures are listed at the end.
 
-`claude plugin enable|disable <module>@almighty` turns a module on or off. That does not touch the external plugins it installed. A module removed from the repo is uninstalled on the next `install`; its packages and tools stay.
+`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages and tools stay.
 
 **Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks.
 
@@ -69,7 +69,7 @@ If an item fails, the rest still install and the failures are listed at the end.
 | Upstream first | Official tools and procedures maintained by their own developers. No forks, patches or middlemen. |
 | Zero cost | The only thing paid for is the Claude subscription. Local tools first; free hosted services where they are the best. |
 | Minimalism | The most capability with the least redundancy and complexity. |
-| Modularity | Each module is independent and replaceable. |
+| Modularity | Each module can be replaced on its own. almighty installs them all. |
 | Installable | Works on any machine with Omarchy. |
 
-**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no registries or state machines of its own, and versions are managed by their owners: pacman, mise, uv and the Claude plugin system. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.
+**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no registries or state machines of its own, and versions are managed by their owners: pacman, mise, uv, npm and the Claude plugin system. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.

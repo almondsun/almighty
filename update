@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Updates almighty: pulls published changes and applies whatever is missing.
+# Updates almighty: pulls published changes, applies whatever is missing, and
+# upgrades the uv tools and Node libraries that no other updater touches.
 # Omarchy runs it on every `omarchy update` through the post-update hook that
 # install sets up.
 set -euo pipefail
@@ -15,4 +16,4 @@ if [[ $branch != main ]]; then
 fi
 # Never wait for credentials, and behave the same whatever the user's pull.rebase.
 GIT_TERMINAL_PROMPT=0 git -C "$ALMIGHTY_PATH" -c pull.rebase=false pull --ff-only
-exec "$ALMIGHTY_PATH/install"
+exec "$ALMIGHTY_PATH/install" --upgrade
