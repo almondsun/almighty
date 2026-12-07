@@ -1,4 +1,10 @@
 {
   "name": "web",
-  "description": "Web search and reading: Exa to search, Trafilatura for the full text of pages"
+  "description": "Web search and reading: Exa to search, Parallel to read pages, PDFs and spreadsheets",
+  "mcpServers": {
+    "parallel": {
+      "type": "http",
+      "url": "https://search.parallel.ai/mcp"
+    }
+  }
 }

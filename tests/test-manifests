@@ -26,6 +26,12 @@ for dir in "$repo"/modules/*/; do
     "$repo/.claude-plugin/marketplace.json" >/dev/null ||
     fail "the marketplace does not list $name at ./modules/${dir##*/}"
 done
+# The web module reads with Parallel's keyless server (no headers, no key) and
+# no longer lists Trafilatura, which measured below it (2026-12-07 spec).
+jq -e '.mcpServers == {"parallel":{"type":"http","url":"https://search.parallel.ai/mcp"}}' \
+  "$repo/modules/web/.claude-plugin/plugin.json" >/dev/null ||
+  fail "the web plugin does not declare exactly Parallel's keyless server"
+[[ ! -e $repo/modules/web/uv-tools ]] || fail "the web module still lists uv tools (Trafilatura was measured out)"
 for name in web library code documents; do
   [[ -d $repo/modules/$name ]] || fail "module $name is missing"
 done
