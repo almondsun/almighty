@@ -29,7 +29,7 @@ Option 3, chosen by the user: nothing invented, each step backed by a published 
 
 ## Consequences
 
-- The earlier specs and plans were condensed into these records ([the last commit that had them](https://github.com/almondsun/almighty/tree/322a361/docs/superpowers)).
+- The earlier specs, plans and research were condensed into these records and [the Radar](../radar.md) ([specs and plans](https://github.com/almondsun/almighty/tree/322a361/docs/superpowers), [research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md)).
 - `web`, `documents` and `library` count as proven by the earlier tests.
 - `code` and superpowers stay in Trial until they are evaluated.
 

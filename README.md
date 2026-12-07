@@ -18,9 +18,11 @@ almighty is only glue. Each capability is the best proven upstream tool for it, 
 
 ## Updating
 
-Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo and runs `install`. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only; on another branch, or with local commits, it stops with a clear message and changes nothing.
+Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo and runs `install`. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
 
 ## What it configures
+
+> **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and Claude Code runs without permission prompts. Install it only if you trust whoever can push here; otherwise, use a fork of your own.
 
 **Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules are added to the user's own rather than replacing them.
 - Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
@@ -65,9 +67,9 @@ If an item fails, the rest still install and the failures are listed at the end.
 |---|---|
 | Evidence-based | Each tool is chosen against the alternatives, native Claude Code included, by [the method](docs/method.md). |
 | Upstream first | Official tools and procedures maintained by their own developers. No forks, patches or middlemen. |
-| Local first, zero cost | The only thing paid for is the Claude subscription. |
+| Zero cost | The only thing paid for is the Claude subscription. Local tools first; free hosted services where they are the best. |
 | Minimalism | The most capability with the least redundancy and complexity. |
 | Modularity | Each module is independent and replaceable. |
 | Installable | Works on any machine with Omarchy. |
 
-**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no reconcilers, registries or state machines of its own, and versions are managed by their owners: pacman, mise, uv and the Claude plugin system. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.
+**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no registries or state machines of its own, and versions are managed by their owners: pacman, mise, uv and the Claude plugin system. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.

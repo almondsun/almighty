@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Configures Claude Code on this Omarchy machine from almighty.
-# Safe to run any number of times: it only changes what is missing.
+# Safe to run any number of times: it installs what is missing and re-applies
+# almighty's own settings.
 set -euo pipefail
 
 ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
@@ -12,6 +13,10 @@ cd /
 failed=()
 
 step() { printf '\n==> %s\n' "$*"; }
+
+for cmd in claude jq git; do
+  command -v "$cmd" >/dev/null || { echo "almighty needs $cmd: install it first." >&2; exit 1; }
+done
 
 step "Passwordless sudo"
 if sudo -n test -e "/etc/sudoers.d/99-omarchy-permanent-nopasswd-$(id -u)" 2>/dev/null; then
@@ -105,7 +110,9 @@ install_batch() {
   done
 }
 
-pacman_has() { pacman -Q -- "$1" &>/dev/null; }
+# Only a package of that exact name: pacman -Q also answers for a package that
+# merely provides the name (libpdfium-nojs for libpdfium).
+pacman_has() { [[ $(pacman -Qq -- "$1" 2>/dev/null) == "$1" ]]; }
 # One transaction for all the packages given.
 pacman_add() { omarchy pkg add "$@"; }
 # AUR builds run bare "python": a global Python from mise must not shadow the

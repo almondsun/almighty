@@ -9,14 +9,14 @@ Pick the tool by the job:
 
 | Job | Tool | Why |
 |---|---|---|
-| Read a short PDF (up to 20 pages per call), handwriting, hand-drawn diagrams, figures | `Read` (with `pages`) | Read everything right in tests, handwriting included; about 1,500 tokens per page |
-| Read scans, formulas, tables, or long PDFs | MinerU: `mineru-kit parse`, in chunks (below) | 32 of 39 facts on real scans and slides, formulas as clean LaTeX, about 6 times fewer tokens than `Read`; weak on handwriting |
+| Read a short PDF (up to 20 pages per call), handwriting, hand-drawn diagrams, figures | `Read` (with `pages`) | The most faithful reader, handwriting included; about 1,500 tokens per page |
+| Read scans, formulas, tables, or long PDFs | MinerU: `mineru-kit parse`, in chunks (below) | Formulas as clean LaTeX, tables as HTML, far fewer tokens than `Read`; weak on handwriting |
 | Create or edit Word, Excel or PowerPoint; create PDFs or fill PDF forms | The `document-skills` skills: `docx`, `xlsx`, `pptx`, `pdf` | Anthropic's official procedures; their Python and Node libraries are installed |
 | Write or compile LaTeX | `latexmk` with the project's engine (below); `texdoc` for package manuals | Full TeX Live, every language and biber |
 | Write Typst | `typst compile` | Fast; good for new documents |
 | Convert between markup formats (Markdown, HTML, LaTeX, Word, ODT, EPUB, Typst) | `pandoc` | The reference converter |
 | Office file to PDF, or between Office formats | `soffice --headless --convert-to pdf file.docx` | LibreOffice renders Office files faithfully |
-| Make a scan searchable (text layer in the PDF) | `ocrmypdf -l spa+eng in.pdf out.pdf` | Keeps the PDF; Tesseract has every language installed |
+| Make a scan searchable (text layer in the PDF) | `ocrmypdf -l <languages, such as eng or spa+eng> in.pdf out.pdf` | Keeps the PDF; Tesseract has every language installed |
 | Split, merge, rotate, encrypt or decrypt PDFs | `qpdf` | Lossless and fast |
 | Edit bookmarks or metadata, burst or stamp PDFs | `pdftk` | |
 | Plain text or images from a PDF | `pdftotext -layout`, `pdftoppm -png -r 150`, `pdfimages` | Poppler |
@@ -40,7 +40,7 @@ Rules:
 - **Always pass `-f zip`.** Plain markdown output inlines every image as base64, about 15 times more text.
 - **Stay in the foreground, one chunk per call, with `timeout: 600000`.** A dense chunk of 20 pages takes up to about 3.5 minutes, and the first run also downloads the models. With the default 2-minute timeout the call moves to the background, and Claude Code stops background jobs when memory runs low. Never start a second chunk while one is running.
 - **Never write under `/tmp`.** It is a RAM disk.
-- **Leave `MINERU_PROCESSING_WINDOW_SIZE` at 4 and `MINERU_MODEL_ONNX_DEVICE` at `cpu`,** as almighty's settings set them. With the default window of 64, MinerU needs more than 4 GB. On an integrated GPU its formula model runs about 2.4 times slower than on the CPU.
+- **Leave `MINERU_PROCESSING_WINDOW_SIZE` at 4 and `MINERU_MODEL_ONNX_DEVICE` at `cpu`,** as almighty's settings set them. With the default window of 64, MinerU needs more than 4 GB. On an integrated GPU its formula model is slower than on the CPU.
 - **The first run downloads about 0.8 GB of models** to `~/.mineru/models`.
 
 ## LaTeX

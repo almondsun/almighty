@@ -25,7 +25,8 @@ Option 1, chosen by the user. It keeps the user's own menu file untouched, and n
 ## Consequences
 
 - `omarchy-hook` reports a failing hook and carries on, so almighty can never break an Omarchy update.
-- The update follows `main` only. On another branch, or with local commits, `--ff-only` stops with a clear message and nothing changes.
+- **Risk accepted.** Each update runs, with passwordless sudo, whatever `main` holds. Anyone who can push to this repo can run code as root on every machine that installed it. A fork of the repo removes that trust.
+- The update follows `main` only. On another branch, `update` stops with a clear message. If local commits have diverged from the published `main`, `--ff-only` stops it. In both cases nothing changes. Local commits that are only ahead are kept, and `install` runs with them.
 - Each update re-applies almighty's settings: a key changed by hand that almighty owns comes back.
 - Versions of packages, tools and external plugins are left to their owners.
 

@@ -4,7 +4,7 @@ almighty is the state of the art, well integrated, so that Claude Code does each
 
 ## 1. Lifecycle: the Radar
 
-Every tool sits in one ring of [the Radar](radar.md), after the [Technology Radar](https://www.thoughtworks.com/insights/blog/how-to-create-your-enterprise-technology-radar) by ThoughtWorks:
+Every tool sits in one ring of [the Radar](radar.md), after the [Technology Radar](https://www.thoughtworks.com/insights/blog/build-your-own-technology-radar) by ThoughtWorks:
 
 | Ring | Meaning |
 |---|---|
@@ -15,7 +15,7 @@ Every tool sits in one ring of [the Radar](radar.md), after the [Technology Rada
 
 ## 2. Choose
 
-Component selection methods share one process: prepare, evaluate, select ([Classifying and consolidating software component selection methods](http://www.es.mdu.se/pdf_publications/1158.pdf); [ISO/IEC 20741](https://www.iso.org/standard/68955.html)).
+Component selection methods, from OTSO onwards, share one process: prepare, evaluate, select ([Classifying and consolidating software component selection methods](http://www.es.mdu.se/pdf_publications/1158.pdf); [ISO/IEC 20741](https://www.iso.org/standard/68955.html)).
 
 - **Criteria.** Turn the capability into measurable criteria: what it must do, plus how that is measured ([SEI, COTS evaluation](https://insights.sei.cmu.edu/documents/717/2004_005_001_14252.pdf)). A criterion is kept only if it is assessable, tells the candidates apart, does not overlap another one, and matters.
 - **Candidates and evidence.** Gather documentary evidence: independent benchmarks, the tool's docs and licence, and who maintains it. Keep only candidates that meet the README's principles. Claude Code's native option is always a candidate.
@@ -27,12 +27,12 @@ When the evidence settles the choice, go to step 4.
 
 When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents).
 
-- **Cases.** 20–50 general, realistic tasks that anyone would ask. Include cases that should use the module and cases that should not.
+- **Cases.** About 10–20 general, realistic tasks that anyone would ask, within the budget. Include cases that should use the module and cases that should not.
 - **Graders.** Check the outcome, not the path, and prefer deterministic graders.
-- **Runs.** 3 runs per case, with and without the module. Δ, the difference between the two, is what the module adds over native Claude Code.
+- **Runs.** One run per case, with and without the module; 3 runs on the cases where the two disagree. Δ, the difference between the two, is what the module adds over native Claude Code.
 - **Budget.** About $20 per module. Ask before spending more.
 - **Transcripts.** Read them: a failure must be the agent's, not the grader's.
-- **Reading Δ.** It counts only when it is larger than its paired standard error ([Adding error bars to evals](https://arxiv.org/abs/2411.00640)).
+- **Reading Δ.** It counts only when its 95% interval, Δ ± 1.96 × the paired standard error, leaves out zero ([Adding error bars to evals](https://arxiv.org/abs/2411.00640)).
 
 ## 4. Decide
 
@@ -40,12 +40,12 @@ The user decides, with the evidence in front of them. A tie keeps the native opt
 
 ## 5. Record
 
-One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out; the eval suite and git hold the detail.
+One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out: the eval suite, in the module's `evals/`, and git hold the detail.
 
 ## 6. Build and confirm
 
 - **Build** with [superpowers](https://github.com/obra/superpowers): design, plan, TDD and an independent review. The design becomes the MADR. The plan is a working file and is not committed.
 - **Confirm** on a real machine:
   - `install` runs twice, and the second run changes nothing;
-  - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task and inside a subagent;
+  - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task; a subagent, which does not see skills, gets the right tools when Claude briefs it;
   - the three tests in `tests/` pass.

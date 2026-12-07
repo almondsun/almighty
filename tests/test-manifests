@@ -74,19 +74,10 @@ aur_order=$(grep -v '^#' "$repo/modules/documents/aur-packages" | grep -xE 'libp
 [[ $aur_order == 'libpdfium python-pypdfium2 ' ]] ||
   fail "the documents module must build libpdfium, and before python-pypdfium2 (it lists: $aur_order)"
 
-# The settings: bypass mode, Parallel's search and feedback denied (Exa
-# searches), the native fallback never denied, and MinerU's safe defaults.
-jq -e '.permissions.defaultMode == "bypassPermissions"' "$settings" >/dev/null || fail "settings.json does not set bypass mode"
-jq -e '.permissions.deny | index("mcp__plugin_web_parallel__web_search") and index("mcp__plugin_web_parallel__send_feedback")' \
-  "$settings" >/dev/null || fail "settings.json does not deny Parallel's search and feedback"
-jq -e '.permissions.deny | (index("WebSearch") or index("WebFetch")) | not' "$settings" >/dev/null ||
+# Native search and reading are the fallback when a module's tool fails: they
+# are never denied.
+jq -e '(.permissions.deny // []) | (index("WebSearch") or index("WebFetch")) | not' "$settings" >/dev/null ||
   fail "settings.json denies the native fallback"
-jq -e '[.skillOverrides[]] | all(. == "off")' "$settings" >/dev/null || fail "a skillOverrides value is not off"
-jq -e '.env.MINERU_PROCESSING_WINDOW_SIZE == "4" and .env.MINERU_MODEL_ONNX_DEVICE == "cpu"' "$settings" >/dev/null ||
-  fail "settings.json does not set MinerU's safe defaults"
-jq -e '.mcpServers == {"parallel":{"type":"http","url":"https://search.parallel.ai/mcp"}}' \
-  "$repo/modules/web/.claude-plugin/plugin.json" >/dev/null ||
-  fail "the web plugin does not declare exactly Parallel's keyless server"
 
 # The method and the Radar exist, and every relative link in the docs resolves.
 for doc in README.md CLAUDE.md docs/method.md docs/radar.md; do

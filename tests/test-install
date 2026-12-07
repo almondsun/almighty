@@ -73,9 +73,9 @@ hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 mkdir -p "$tmp/shims"
 # shellcheck disable=SC2016  # the wrappers' own $1, $* and $@ must stay literal
 printf '#!/bin/bash\n[[ "$*" == "-n test -e /etc/sudoers.d/99-omarchy-permanent-nopasswd-"* ]] && exit 1\nexec /usr/bin/sudo "$@"\n' >"$tmp/shims/sudo"
-# It also records package installs, and refuses packages named almighty-test-*.
+# It also records package installs, and refuses packages named almighty-test-* or sh.
 # shellcheck disable=SC2016
-printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nif [[ $1 == pkg && $2 == add ]]; then\n  echo "$*" >>%q\n  for a in "${@:3}"; do [[ $a == almighty-test-* ]] && exit 1; done\nfi\nexec %q "$@"\n' \
+printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nif [[ $1 == pkg && $2 == add ]]; then\n  echo "$*" >>%q\n  for a in "${@:3}"; do [[ $a == almighty-test-* || $a == sh ]] && exit 1; done\nfi\nexec %q "$@"\n' \
   "$tmp/sudo.log" "$tmp/pkg.log" "$(command -v omarchy)" >"$tmp/shims/omarchy"
 chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy"
 export PATH="$tmp/shims:$PATH"
@@ -191,8 +191,9 @@ cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
 mkdir -p "$tmp/origin/modules/broken/.claude-plugin"
 echo '{"name":"broken"}' >"$tmp/origin/modules/broken/.claude-plugin/plugin.json"
 echo 'almighty-no-such-tool-xyz' >"$tmp/origin/modules/broken/uv-tools"
-# Missing packages go in one transaction; when it fails, one at a time.
-printf 'almighty-test-one\nalmighty-test-two\n' >"$tmp/origin/modules/broken/packages"
+# Missing packages go in one transaction; when it fails, one at a time. sh is
+# not a package but is provided by bash: only a package of that exact name counts.
+printf 'almighty-test-one\nalmighty-test-two\nsh\n' >"$tmp/origin/modules/broken/packages"
 jq '.plugins += [{"name":"broken","source":"./modules/broken"}]' \
   "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
@@ -208,8 +209,8 @@ grep -q 'Failed: .*\bms\b' "$tmp/broken.log" || fail "a library blocked by a for
 [[ -z $(ls -A "$HOME/.node_modules") ]] || fail "install wrote into a foreign ~/.node_modules"
 grep -q 'Hook failed' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed item did not fail the hook"; }
 grep -q 'Failed: .*almighty-no-such-tool-xyz' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed item was not reported"; }
-grep -q 'Failed: .*almighty-test-one almighty-test-two' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed packages were not reported"; }
-printf 'pkg add almighty-test-one almighty-test-two\npkg add almighty-test-one\npkg add almighty-test-two\n' >"$tmp/pkg.expected"
+grep -q 'Failed: .*almighty-test-one almighty-test-two sh' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed packages were not reported"; }
+printf 'pkg add almighty-test-one almighty-test-two sh\npkg add almighty-test-one\npkg add almighty-test-two\npkg add sh\n' >"$tmp/pkg.expected"
 cmp -s "$tmp/pkg.expected" "$tmp/pkg.log" ||
   { cat "$tmp/pkg.log"; fail "missing packages were not tried together, then one at a time"; }
 grep -qxF 'web: already installed.' "$tmp/broken.log" || fail "a failed item stopped the modules after it"

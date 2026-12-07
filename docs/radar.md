@@ -1,6 +1,6 @@
 # Radar
 
-Where each tool stands, by the rings in [the method](method.md). Adopt and Trial are what `install` sets up.
+Where each tool stands, by the rings in [the method](method.md). Adopt and Trial are what `install` sets up. Rows with no link come from [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md).
 
 ## Adopt
 
@@ -9,9 +9,8 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Module structure, install and update | Claude plugins in an `almighty` marketplace; Omarchy's post-update hook | [0001](decisions/0001-modules-as-claude-plugins.md), [0002](decisions/0002-update-through-omarchy.md) |
 | Claude Code settings | Bypass mode, passwordless sudo, claude.ai connectors and duplicate synced skills off | [0003](decisions/0003-claude-settings.md) |
 | Web search and reading | Exa to search; Parallel's `web_fetch` to read pages, PDFs and spreadsheets | [0004](decisions/0004-web.md) |
-| Library documentation | Context7 | [0005](decisions/0005-library.md) |
+| Library documentation | Context7, by the user's choice over a tie | [0005](decisions/0005-library.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
-| Method | Technology Radar, component selection, `claude plugin eval`, MADR, superpowers | [0008](decisions/0008-method.md) |
 
 ## Trial
 
@@ -47,7 +46,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | claude-mem | Eats into the quota; one incident launched 641 processes in 5 minutes ([ddewhurst](https://ddewhurst.com/blog/claude-mem-vs-auto-memory/)) | Native memory |
 | ruflo (claude-flow) | A SWE-bench claim that does not reproduce ([issue #600](https://github.com/ruvnet/ruflo/issues/600)), and a CVSS 10 flaw | Native subagents |
 | ECC, GSD, BMAD, Spec Kit | No independent evidence that they beat Claude Code alone; slower and costlier than superpowers ([chaseai.io](https://chaseai.io/blog/gsd-vs-superpowers-vs-claude-code)) | superpowers (Trial) |
-| Brave, Tavily, Firecrawl, Crawl4AI | They need a card or an account, or score lower | Exa and Parallel |
+| Brave, Tavily, Firecrawl, Crawl4AI | A paid plan or a card, or a lower score | Exa and Parallel |
 | Nano Banana | No free tier | Cloudflare Workers AI (Assess) |
 | Hyprland MCP, DesktopCommander | Driving a desktop by clicking performs poorly | Each application's command line |
 

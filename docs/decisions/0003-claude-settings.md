@@ -28,7 +28,7 @@ Claude Code should act without friction. Every tool should come from almighty, w
 - **Undocumented behaviour, checked in Claude Code 2.1.337:**
   - `skillOverrides` also turns off synced skills;
   - `permissions.deny` holds in bypass mode, and a denied MCP tool never reaches the session.
-- **Risk accepted.** Bypass mode and passwordless sudo trade safety for flow. Anthropic recommends bypass mode only in isolated environments.
+- **Risk accepted.** Bypass mode and passwordless sudo trade safety for flow. Anthropic recommends bypass mode only in isolated environments. Every update restores these keys, and the update itself runs code from this repo ([0002](0002-update-through-omarchy.md)).
 
 ## Confirmation
 
