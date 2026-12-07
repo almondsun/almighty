@@ -14,11 +14,15 @@ failed=()
 # --upgrade (from update) also upgrades uv tools and Node libraries: pacman,
 # the AUR and mise are upgraded by `omarchy update` itself.
 upgrade=false
-[[ ${1:-} == --upgrade ]] && upgrade=true
+case ${1:-} in
+  '') ;;
+  --upgrade) upgrade=true ;;
+  *) echo "Usage: install [--upgrade]" >&2; exit 2 ;;
+esac
 
 step() { printf '\n==> %s\n' "$*"; }
 
-for cmd in claude jq git; do
+for cmd in claude jq omarchy; do
   command -v "$cmd" >/dev/null || { echo "almighty needs $cmd: install it first." >&2; exit 1; }
 done
 
@@ -131,11 +135,10 @@ mise_has() { mise where "$1" &>/dev/null && mise ls --global --json | jq -e --ar
 mise_add() { mise use --global "$1"; }
 # A uv-tools line is "<tool spec> [uv tool install options...]", separated by
 # spaces (no quoting); the tool is the spec without extras or version.
-uv_name() { local spec=${1%% *}; echo "${spec%%[^A-Za-z0-9._-]*}"; }
-uv_has() { uv tool list | awk -v n="$(uv_name "$1")" '$1 == n { found = 1 } END { exit !found }'; }
+uv_has() { local spec=${1%% *}; uv tool list | awk -v n="${spec%%[^A-Za-z0-9._-]*}" '$1 == n { found = 1 } END { exit !found }'; }
 uv_add() { local -a words; read -r -a words <<<"$1"; uv tool install "${words[@]}"; }
-# Within the version range the tool was installed with.
-uv_upgrade() { uv tool upgrade "$(uv_name "$1")"; }
+# To the newest version the list line allows; an edited line takes effect too.
+uv_upgrade() { local -a words; read -r -a words <<<"$1"; uv tool install --upgrade "${words[@]}"; }
 # Node libraries that scripts load with require() from any directory: npm puts
 # them under ~/.local, and Node itself looks in ~/.node_modules.
 npm_has() { [[ -f $HOME/.node_modules/$1/package.json ]]; }
@@ -148,7 +151,11 @@ npm_add() {
   fi
   npm install --global --prefix "$HOME/.local" -- "$1" && npm_has "$1"
 }
-npm_upgrade() { npm update --global --prefix "$HOME/.local" -- "$1"; }
+# To the latest version. Never in a ~/.node_modules that is not almighty's link.
+npm_upgrade() {
+  [[ $HOME/.node_modules -ef $HOME/.local/lib/node_modules ]] || return 0
+  npm update --global --prefix "$HOME/.local" -- "$1"
+}
 
 step "Claude Code plugins"
 install_plugins "$ALMIGHTY_PATH/claude/plugins"

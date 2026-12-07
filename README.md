@@ -18,7 +18,7 @@ almighty is only glue. Each capability is the best proven upstream tool for it, 
 
 ## Updating
 
-Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools and Node libraries, which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
+Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools (within the range each list line allows) and Node libraries (to the latest), which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
 
 ## What it configures
 

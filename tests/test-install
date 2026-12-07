@@ -2,8 +2,9 @@
 # Runs install from a clone of a temporary copy of the repo, with empty Claude,
 # uv and Omarchy hook configurations, and checks that it installs the modules
 # and the Omarchy post-update hook. Then it publishes a commit and runs the hook
-# through Omarchy's own runner, and checks that the clone updates and nothing
-# else changes. Finally, it checks that a diverged clone fails cleanly.
+# through Omarchy's own runner, and checks that the clone updates, almighty's
+# settings come back, and uv tools and Node libraries are upgraded. Finally, it
+# checks that a diverged clone fails cleanly.
 set -euo pipefail
 
 # Git must not read the user's or the system's configuration.
@@ -164,8 +165,9 @@ echo "Uncommitted change." >>"$clone/README.md"
 uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
 npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
 omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the update run failed"; }
-grep -q '^pycowsay v0.0.0.2' < <(uv tool list) || fail "the update did not upgrade a uv tool"
-[[ $(jq -r .version "$HOME/.node_modules/ms/package.json") != 2.0.0 ]] || fail "the update did not upgrade a Node library"
+version=$(uv tool list | awk '$1 == "pycowsay" { print $2 }')
+[[ -n $version && $version != v0.0.0.1 ]] || fail "the update did not upgrade a uv tool"
+jq -e '.version != "2.0.0"' "$HOME/.node_modules/ms/package.json" >/dev/null || fail "the update did not upgrade a Node library"
 ! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
 [[ $(git -C "$clone" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
   fail "the update did not bring the published commit"

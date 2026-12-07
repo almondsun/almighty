@@ -19,7 +19,7 @@ date: 2026-12-04
 
 Option 1, chosen by the user. It keeps the user's own menu file untouched, and needs no attention.
 
-- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also runs `uv tool upgrade` and `npm update` on the modules' uv tools and Node libraries, within the version ranges they were installed with. `omarchy update` already upgrades pacman, the AUR and mise.
+- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, and their Node libraries, to the latest version, since those lines name no version. `omarchy update` already upgrades pacman, the AUR and mise.
 - `install` writes a two-line hook that execs `<clone>/update`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
 
 ## Consequences
@@ -32,4 +32,4 @@ Option 1, chosen by the user. It keeps the user's own menu file untouched, and n
 
 ## Confirmation
 
-`tests/test-install` publishes a commit to a test origin, runs `omarchy hook post-update`, and checks that the clone has the commit and that nothing else changed. On the real machine the hook is installed and execs the clone's `update`. [Full design](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-04-omarchy-update-design.md).
+`tests/test-install` publishes a commit to a test origin, runs `omarchy hook post-update`, and checks that the clone has the commit, that almighty's settings come back, and that a downgraded uv tool and Node library are upgraded. On the real machine the hook is installed and execs the clone's `update`. [Full design](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-04-omarchy-update-design.md).
