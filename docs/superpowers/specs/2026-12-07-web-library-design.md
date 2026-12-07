@@ -256,3 +256,28 @@ Unchanged. Its spec gets a results section with the L2 numbers.
    - a research brief is done directly, with Exa and Parallel, at a cost near direct research.
 3. **Idempotence.** A second `install` changes nothing; `test-manifests`, `test-shellcheck` and `test-install` print `OK`.
 4. **Cleanup.** The bake-off directory, `uv` caches from `uv run --with`, Playwright profiles and the scratchpad.
+
+## Results on the real machine (2026-12-07)
+
+1. **`install`.**
+   - Exit 0.
+   - `~/.claude/settings.json` gained only the two deny rules, appended next to `defaultMode`, and the `deep-research` override.
+   - `web@almighty` is enabled.
+   - `uv tool uninstall trafilatura` ran by hand, with the user's go-ahead.
+2. **A fresh session** offers from Parallel only `mcp__plugin_web_parallel__web_fetch`. The skills include `web:web` and the bundled `deep-research`, without the synced one. `exa`, `parallel` and `context7` are connected.
+3. **Functional checks** (`claude -p`, the user's real settings, bypass mode):
+
+   | Prompt | Route | Result | $ | Time |
+   |---|---|---|---|---|
+   | DANE IPP PDF | `web:web` → Exa → Parallel `web_fetch` | −0.46 % monthly, 5.30 % annual: correct | 0.35 | 19 s |
+   | Word and PDF report | `documents`, then `web:web`; 6 Exa searches, 2 Parallel reads | A 3-page `.docx` and `.pdf` | 2.39 | 4 min |
+   | Subagent question | The subagent read nodejs.org's index with `curl` (no sandbox here) | v26.14.0, 30 November 2026: correct | 0.32 | 19 s |
+   | Research brief | `web:web`; 14 Exa searches, 2 Parallel reads, 1 Exa read; no `deep-research` | A sourced Markdown report | 3.22 | 4 min |
+
+   No session called `WebSearch`, `WebFetch` or Parallel's search.
+4. **Idempotence.**
+   - A second `install` left the settings byte-identical and reported only `already installed` / `Already active`.
+   - `test-manifests`, `test-shellcheck` and `test-install` print `OK`.
+5. **Defects found and fixed before the merge:**
+   - `install`'s merge would have replaced a user's permission rules, and the `settings.expected` comparison in `test-install` read the JSON as a glob pattern.
+   - The review found a stale marketplace description, non-list permission values that would abort `install`, and claims in the skill and docs that went beyond the measurements.
