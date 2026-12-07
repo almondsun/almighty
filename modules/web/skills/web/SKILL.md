@@ -1,25 +1,33 @@
 ---
 name: web
-description: Use when searching the internet, researching a topic online, or reading web pages. Says which tool to use for each job, among Exa, Trafilatura, WebFetch and playwright-cli.
+description: "Use whenever a task needs information from the internet, even as one step of a bigger job (a report, a document, code that calls an API, a purchase decision): searching, reading a web page, PDF or spreadsheet online, checking current versions, prices or figures, or researching a topic across sources. Says which tool to use: Exa to search, Parallel web_fetch to read."
 ---
 
 # Web
 
-Pick the tool by the job:
+| Job | Tool |
+|---|---|
+| Search the web | Exa `web_search_exa` |
+| Read a page, a PDF or a spreadsheet online | Parallel `web_fetch` |
+| Fallback when both fail | WebSearch to search, WebFetch to read |
 
-| Job | Tool | Why |
-|---|---|---|
-| Search the web, find sources | Exa: `web_search_exa` | Returns page content, not only titles; beat native search in independent benchmarks |
-| Full text of a known page | `trafilatura -u <URL> --output-format markdown` (Bash) | Local, the most accurate extractor measured, and the whole text without summarizing |
-| Exa's page reading | `web_fetch_exa` | When the page is already in Exa results, or Trafilatura gets an empty result |
-| Quick question about one page | WebFetch | Answers from the page without loading it all into context |
-| Pages that need JavaScript or a login | `playwright-cli` | A real browser |
-| Research across many sources | `deep-research` skill, using Exa to search; prefer it over `exa:search` | Native research scored 0.775 vs Exa Agent's 0.584 (AIMultiple) |
+Parallel's own search is turned off in settings: search with Exa.
 
-When Trafilatura returns nothing (pages that render with JavaScript, anti-bot walls), use `playwright-cli` or `web_fetch_exa`.
+Why (measured on this machine, December 2026, against native WebSearch and WebFetch):
+- Exa found as many facts as native search, with as few errors, in less than half the time.
+- Parallel `web_fetch` read 86 of 90 facts on 15 real pages; WebFetch read 72. WebFetch cannot read PDFs or XLSX: it gets the raw bytes. Official figures (DANE bulletins and annexes, resolutions, product briefs) are often PDFs, so read them with Parallel instead of quoting the press.
 
-## If Exa is missing or fails
+## Research across many sources
 
-If the Exa tools are missing (the `exa` server is not signed in) or fail for any reason (authentication, rate limit, network, server error):
-1. Tell the user, and suggest signing in to the `exa` server in `/mcp`.
-2. Meanwhile, continue with WebSearch to search and WebFetch or Trafilatura to read.
+Do it yourself with the tools above: run several Exa searches from different angles in parallel, read the primary sources with Parallel `web_fetch`, check each key figure against a second source, and cite the URLs.
+- Do not use the `exa:search` or `exa:exa-agent` skills, or Exa's `agent_run`: they were not measured, while direct research with Exa scored as well as the multi-agent research that was, at a fraction of the cost.
+- `/deep-research` is the bundled command, started only when the user types it. It cost about 8 times more for about the same facts. The copy synced from claude.ai is turned off: it cost $27–38 a run.
+
+## Searching inside a bigger task
+
+When you write a report, a document or code that needs current facts, still search and read with these tools, including inside a subagent: tell any subagent you start to use Exa `web_search_exa` and Parallel `web_fetch`.
+
+## If a tool is missing or fails
+
+- If the Exa tools are missing or fail (not signed in, rate limit, network), tell the user, suggest signing in to the `exa` server in `/mcp`, and meanwhile use WebSearch.
+- If Parallel `web_fetch` is missing or fails, use Exa `web_fetch_exa` (it also reads PDFs, but cuts long pages), then WebFetch.

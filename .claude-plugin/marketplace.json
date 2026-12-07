@@ -7,7 +7,7 @@
     {
       "name": "web",
       "source": "./modules/web",
-      "description": "Web search and reading with Exa and Trafilatura"
+      "description": "Web search and reading: Exa to search, Parallel to read pages, PDFs and spreadsheets"
     },
     {
       "name": "library",

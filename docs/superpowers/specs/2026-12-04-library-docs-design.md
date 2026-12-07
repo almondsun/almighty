@@ -70,3 +70,17 @@ The user asked for the Code module and set that **everything must come from almi
    - asking Claude to use Context7 for the current signature of `trafilatura.extract` returns real data;
    - asking the same without naming Context7 shows whether Claude uses it on its own, which decides whether a skill is needed.
 5. **Idempotence.** Running `install` again only reports `already installed` / `Already active`.
+
+## Results (2026-12-07)
+
+The module went through [the method](../../method.md) with the `web` bake-off ([design](2026-12-07-web-library-design.md)). Six post-cutoff library tasks, 3 runs each, checked by running the answer:
+
+| Condition | Passed |
+|---|---|
+| No tools | 0/18 |
+| Local (Bash, reading the installed package) | 17/18 |
+| Local plus web | 18/18 |
+| Local plus Context7 | 18/18 |
+| Local plus DeepWiki | 17/18 |
+
+In 72 runs with tools Claude made 2 Context7 calls and none to DeepWiki or the web: it read `node_modules` and `site-packages`. The user kept the module unchanged.
