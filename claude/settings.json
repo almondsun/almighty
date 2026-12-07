@@ -3,7 +3,9 @@
     "defaultMode": "bypassPermissions",
     "deny": [
       "mcp__plugin_web_parallel__web_search",
-      "mcp__plugin_web_parallel__send_feedback"
+      "mcp__plugin_web_parallel__send_feedback",
+      "mcp__plugin_exa_exa__agent_run",
+      "mcp__plugin_exa_exa__agent_run_status"
     ]
   },
   "skipDangerousModePermissionPrompt": true,
@@ -14,7 +16,8 @@
     "anthropic-skills:pptx": "off",
     "anthropic-skills:xlsx": "off",
     "anthropic-skills:docs": "off",
-    "anthropic-skills:deep-research": "off"
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:google-workspace": "off"
   },
   "env": {
     "MINERU_PROCESSING_WINDOW_SIZE": "4",

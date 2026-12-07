@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Configures Claude Code on this Omarchy machine from almighty.
-# Safe to run any number of times: it only changes what is missing.
+# Safe to run any number of times: it installs what is missing and re-applies
+# almighty's own settings.
 set -euo pipefail
 
 ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
@@ -10,8 +11,20 @@ CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 cd /
 # Items that failed to install; install carries on and reports them at the end.
 failed=()
+# --upgrade (from update) also upgrades uv tools and Node libraries: pacman,
+# the AUR and mise are upgraded by `omarchy update` itself.
+upgrade=false
+case ${1:-} in
+  '') ;;
+  --upgrade) upgrade=true ;;
+  *) echo "Usage: install [--upgrade]" >&2; exit 2 ;;
+esac
 
 step() { printf '\n==> %s\n' "$*"; }
+
+for cmd in claude jq omarchy; do
+  command -v "$cmd" >/dev/null || { echo "almighty needs $cmd: install it first." >&2; exit 1; }
+done
 
 step "Passwordless sudo"
 if sudo -n test -e "/etc/sudoers.d/99-omarchy-permanent-nopasswd-$(id -u)" 2>/dev/null; then
@@ -71,14 +84,18 @@ install_plugins() {
 }
 
 # For each item of a one-item-per-line list, runs "<check> <item>" and, if that
-# fails, "<install> <item>". Blank lines and # comments are skipped.
+# fails, "<install> <item>". Blank lines and # comments are skipped. With
+# --upgrade, an installed item also gets "<upgrade> <item>", if one is given.
 install_each() {
-  local list=$1 check=$2 install=$3 item
+  local list=$1 check=$2 install=$3 upgrade_item=${4:-} item
   [[ -f $list ]] || return 0
   while read -r item || [[ -n $item ]]; do
     [[ -z $item || $item == \#* ]] && continue
     if "$check" "$item"; then
       echo "$item: already installed."
+      if $upgrade && [[ -n $upgrade_item ]]; then
+        "$upgrade_item" "$item" </dev/null || failed+=("upgrade $item")
+      fi
     else
       "$install" "$item" </dev/null || failed+=("$item")
     fi
@@ -105,7 +122,9 @@ install_batch() {
   done
 }
 
-pacman_has() { pacman -Q -- "$1" &>/dev/null; }
+# Only a package of that exact name: pacman -Q also answers for a package that
+# merely provides the name (libpdfium-nojs for libpdfium).
+pacman_has() { [[ $(pacman -Qq -- "$1" 2>/dev/null) == "$1" ]]; }
 # One transaction for all the packages given.
 pacman_add() { omarchy pkg add "$@"; }
 # AUR builds run bare "python": a global Python from mise must not shadow the
@@ -118,6 +137,8 @@ mise_add() { mise use --global "$1"; }
 # spaces (no quoting); the tool is the spec without extras or version.
 uv_has() { local spec=${1%% *}; uv tool list | awk -v n="${spec%%[^A-Za-z0-9._-]*}" '$1 == n { found = 1 } END { exit !found }'; }
 uv_add() { local -a words; read -r -a words <<<"$1"; uv tool install "${words[@]}"; }
+# To the newest version the list line allows; an edited line takes effect too.
+uv_upgrade() { local -a words; read -r -a words <<<"$1"; uv tool install --upgrade "${words[@]}"; }
 # Node libraries that scripts load with require() from any directory: npm puts
 # them under ~/.local, and Node itself looks in ~/.node_modules.
 npm_has() { [[ -f $HOME/.node_modules/$1/package.json ]]; }
@@ -129,6 +150,11 @@ npm_add() {
     return 1
   fi
   npm install --global --prefix "$HOME/.local" -- "$1" && npm_has "$1"
+}
+# To the latest version. Never in a ~/.node_modules that is not almighty's link.
+npm_upgrade() {
+  [[ $HOME/.node_modules -ef $HOME/.local/lib/node_modules ]] || return 0
+  npm update --global --prefix "$HOME/.local" -- "$1"
 }
 
 step "Claude Code plugins"
@@ -143,8 +169,8 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   install_batch "$module/packages" pacman_has pacman_add
   install_each "$module/aur-packages" pacman_has aur_add
   install_each "$module/mise-tools" mise_has mise_add
-  install_each "$module/uv-tools" uv_has uv_add
-  install_each "$module/npm-packages" npm_has npm_add
+  install_each "$module/uv-tools" uv_has uv_add uv_upgrade
+  install_each "$module/npm-packages" npm_has npm_add npm_upgrade
   install_plugins "$module/plugins"
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
   if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then

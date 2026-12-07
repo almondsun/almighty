@@ -1,75 +1,75 @@
 # almighty
 
-Modular infrastructure that turns a computer running [Omarchy](https://omarchy.org) into a general-purpose AI workstation. With it, Claude Code uses the machine's resources and the state of the art to solve problems in any discipline.
+The state of the art, well integrated, so that [Claude Code](https://code.claude.com) works as a general agent that does each thing very well: searching and reading the web, documents, code, and whatever comes next. It runs on any computer with [Omarchy](https://omarchy.org), and after the first install it needs no attention.
 
-Everything almighty adds to Claude Code comes from this repository and is applied from here. Almighty merges its own keys into `~/.claude/settings.json` and leaves the others alone.
-
-It does not manage:
-- what Omarchy adds to Claude Code: among others `~/.claude/CLAUDE.md` (a link to `~/.agents/AGENTS.md`, shared by every coding agent), the `omarchy` skills, its theme and the herdr hook;
-- the skills the claude.ai account syncs, other than the ones it turns off (below);
-- the steps a module lists for the user, such as signing in to Exa and Context7.
+almighty is only glue. Each capability is the best proven upstream tool for it, chosen by [the method](docs/method.md) and listed on [the Radar](docs/radar.md), and almighty installs and configures it.
 
 ## Installation
 
-1. Install Omarchy.
-2. Install Claude Code.
-3. Clone the repo:
+1. Install Omarchy, and Claude Code.
+2. Clone the repo and run the installer:
    ```bash
    git clone https://github.com/almondsun/almighty ~/.local/share/almighty
-   ```
-4. Run the installer:
-   ```bash
    ~/.local/share/almighty/install
    ```
+3. Sign in once to the two services that ask for a free account: in Claude Code, `/mcp` → `exa` → Authenticate, and `/mcp` → `context7` → Authenticate.
 
-It can be run again at any time: it installs whatever is missing and re-applies almighty's configuration (passwordless sudo and the keys in `claude/settings.json`).
-
-## What it configures today
-
-- **Passwordless sudo**, with the official `omarchy sudo passwordless permanent` command.
-- **Claude Code bypass mode.** It does not ask for permissions (`claude/settings.json`, merged into `~/.claude/settings.json` without overwriting it). Permission rules are appended to the user's own, never replace them; a rule almighty stops listing stays until the user removes it.
-- **claude.ai connectors off in Claude Code** (`disableClaudeAiConnectors`). In terminal and IDE sessions, connectors from the claude.ai account (Gmail, Drive, Context7…) do not reach Claude Code, so its tools come from almighty instead. They keep working on claude.ai, and the desktop app and cloud sessions still receive them.
-- **Synced Office skills off** (`skillOverrides`). The claude.ai account syncs its own copies of the Word, Excel, PowerPoint and PDF skills, plus `docs`, which writes documents to the cloud. They would compete with the official plugin the documents module installs, and Claude picks the synced copy, so `anthropic-skills:docx`, `pdf`, `pptx`, `xlsx` and `docs` are turned off.
-- **Synced `deep-research` off** (`skillOverrides`). Claude started it on its own for research, at $27–38 and about 20 minutes a run, against $1.3–5.5 and 2–7 minutes researching directly with the web module ([measurements](docs/superpowers/specs/2026-12-07-web-library-design.md)). The bundled `/deep-research` command stays, for when you type it.
-- **Parallel's search and feedback denied** (`permissions.deny` on `mcp__plugin_web_parallel__web_search` and `mcp__plugin_web_parallel__send_feedback`). Parallel's server tells Claude to search with it first; the user chose Exa for search, and feedback would send reports to Parallel. Native `WebSearch` and `WebFetch` stay as the fallback.
-- **Claude Code plugins** listed in `claude/plugins`. For now only [superpowers](https://github.com/obra/superpowers) (from Anthropic's official marketplace), the working method, kept on in every session. Whether it helps or gets in the way on work that is not software is still to be observed.
-- **Modules** from `modules/`. Each one is a Claude plugin inside the `almighty` marketplace (this repo), with optional lists of what it needs, one item per line: `packages` (Arch packages, `omarchy pkg add`; the missing ones go in one transaction), `aur-packages` (`omarchy pkg aur add`), `mise-tools` (`mise use --global`), `uv-tools` (Python tools, `<tool> [uv tool install options]`, for example `mineru>=4.0,<5 --python 3.12`), `npm-packages` (Node libraries, installed under `~/.local` and found by Node from any directory through `~/.node_modules`) and `plugins` (external Claude plugins). If one item fails to install, the rest still install and the failures are listed at the end. Turn one on or off with `claude plugin enable|disable <module>@almighty`; this does not touch the external plugins the module installed. A module removed from the repo (or renamed) is uninstalled on the next `install` or update; its external plugins and tools stay. The clone that last ran `install` is the source: running it from another checkout installs that checkout's modules and uninstalls the ones it lacks.
-  - **web:** search with [Exa](https://exa.ai) (official plugin; the first time you must sign in with a free Exa account: `/mcp` → `exa` → Authenticate), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch` (its hosted MCP server, with no account or key; Parallel sees every URL read through it). Both were chosen in a bake-off on the user's own kind of questions: Exa ties native search in facts and is 2 to 3 times faster; Parallel read 86 of 90 facts on 15 real pages against 72 for `WebFetch`, which cannot read PDFs. A skill routes to them, also inside bigger tasks.
-  - **library:** current documentation for libraries, frameworks and APIs with [Context7](https://context7.com) (official plugin; the first time you must sign in with a free Context7 account: `/mcp` → `context7` → Authenticate). In the bake-off Claude solved post-cutoff library tasks by reading the installed package, and rarely called Context7; it is kept by the user's decision.
-  - **code:** language server diagnostics after every edit, and navigation by symbol, for Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust and bash: the official LSP plugins for each, plus bash-language-server with shellcheck, each with its server binary. A server starts only when Claude first edits a file of its language. The Node-based servers use the system's Node.js; no language runtime is made global with mise, so nothing else on the machine changes runtime. It downloads under 1 GB, mostly the Java JDK that jdtls needs.
-  - **documents:** everything for documents, chosen by testing on real files.
-    - **Reading PDFs:** native reading for short PDFs and handwriting; [MinerU](https://github.com/opendatalab/MinerU) for scans, formulas and long PDFs, in chunks of 20 pages, each limited to 4 GB of memory (MinerU's processing window is set to 4 in `claude/settings.json`, and it runs on the CPU: its own calibration may pick an integrated GPU, where it is about 2.4 times slower). Both settings, and the 4 GB limit, are tuned to the reference machine: 10 GB of RAM and an integrated AMD GPU. Its models, about 0.8 GB, download on first use. MinerU's licence asks for a commercial licence only above 100 million monthly users.
-    - **Office:** Anthropic's official Word, Excel, PowerPoint and PDF skills (the `document-skills` plugin), with their Python and Node libraries.
-    - **Writing:** full TeX Live, with every language, its documentation and biber, plus Typst. The texlab and tinymist language servers report errors after every edit.
-    - **Conversion and tools:** pandoc, LibreOffice, OCRmyPDF with Tesseract in every language, qpdf, pdftk, Poppler, and fonts (CJK, URW base 35, and stand-ins for Calibri and Cambria).
-    - **Size:** about 10 GB installed (about 5 GB to download), most of it TeX Live and its documentation, plus about 1 GB of Python tools and MinerU's models.
-    - **pdfium:** the module builds the AUR's `libpdfium`. If another package provides it (`libpdfium-nojs`, `pdfium-binaries`), remove that one first: `python-pypdfium2` cannot read its version, and `install` counts it as installed.
-    - **Python:** the skills run on the system Python, so `python` must be `/usr/bin/python`. A global Python from mise (Omarchy's Install → Development → Python) would hide the libraries.
-- **Omarchy update hook** in `~/.config/omarchy/hooks/post-update.d/almighty.hook`, installed with `omarchy hook install`, so **Update → Omarchy** also updates almighty.
+`install` can be run again at any time: it installs whatever is missing and re-applies almighty's configuration.
 
 ## Updating
 
-Almighty updates itself every time Omarchy does: **Update → Omarchy** in the Omarchy menu (or `omarchy update`) runs a `post-update` hook that pulls this repo and runs `install`. To update only almighty:
+Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools (within the range each list line allows) and Node libraries (to the latest), which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
 
-```bash
-~/.local/share/almighty/update
-```
+## What it configures
 
-Claude loads the modules straight from the clone, so changes arrive with the pull. Then `install` runs, so every update also re-applies almighty's configuration: a setting changed by hand that almighty owns comes back.
+> **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and Claude Code runs without permission prompts. Install it only if you trust whoever can push here; otherwise, use a fork of your own.
 
-The update only follows `main`. If the clone is on another branch, or its `main` cannot fast-forward (local commits while the published one moved on), the update stops with a clear error, nothing is changed, and Omarchy's update carries on. Uncommitted changes that do not conflict are kept.
+**Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules are added to the user's own rather than replacing them.
+- Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
+- Connectors from the claude.ai account are off in Claude Code, so its tools come from almighty. They keep working on claude.ai.
+- The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
+- Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
+
+**Plugins** in `claude/plugins`: [superpowers](https://github.com/obra/superpowers), the working method, on in every session ([Trial](docs/decisions/0009-superpowers.md)).
+
+**Modules**, in `modules/`:
+- **web:** search with [Exa](https://exa.ai), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch`. A skill routes to both, inside bigger tasks too. Parallel sees every URL read through it. [Decision](docs/decisions/0004-web.md).
+- **library:** current documentation for libraries and APIs with [Context7](https://context7.com). [Decision](docs/decisions/0005-library.md).
+- **code:** language-server diagnostics after every edit for Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust and bash. [Trial](docs/decisions/0006-code.md).
+- **documents:**
+  - native reading and [MinerU](https://github.com/opendatalab/MinerU) for PDFs;
+  - Anthropic's Word, Excel, PowerPoint and PDF skills;
+  - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
+
+  It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
+
+### How modules work
+
+Each module is a Claude plugin in the `almighty` marketplace, which is this repo ([decision](docs/decisions/0001-modules-as-claude-plugins.md)).
+
+Beside it go optional lists, one item per line:
+- `packages` (`omarchy pkg add`; the missing ones go in one transaction);
+- `aur-packages`;
+- `mise-tools`;
+- `uv-tools` (`<tool> [uv tool install options]`);
+- `npm-packages` (installed under `~/.local`, and found by Node from any directory);
+- `plugins` (`<plugin> <owner/repo>`).
+
+If an item fails, the rest still install and the failures are listed at the end.
+
+`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages and tools stay.
+
+**Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks.
 
 ## Principles
 
 | Principle | In practice |
 |---|---|
-| Evidence-based | Each tool is chosen against the alternatives, the native one included, with documentary, technical and functional evidence: tests on the user's own tasks must decide. `code` predates this rule. |
-| Upstream first | Official tools, native interfaces and procedures maintained by their own developers. No forks, patches or middlemen. |
-| Local first, zero cost | Local processing; the only thing paid for is the Claude Code subscription. |
-| Minimalism | Maximum capability with the least possible redundancy and complexity. |
-| Modularity | Each component is independent and replaceable. |
+| Evidence-based | Each tool is chosen against the alternatives, native Claude Code included, by [the method](docs/method.md). |
+| Upstream first | Official tools and procedures maintained by their own developers. No forks, patches or middlemen. |
+| Zero cost | The only thing paid for is the Claude subscription. Local tools first; free hosted services where they are the best. |
+| Minimalism | The most capability with the least redundancy and complexity. |
+| Modularity | Each module can be replaced on its own. almighty installs them all. |
 | Installable | Works on any machine with Omarchy. |
 
-How a module is chosen and built, step by step: [docs/method.md](docs/method.md).
-
-**Almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. No reconcilers, registries or state machines of its own; versions are managed by their owners (pacman, mise, uv, the Claude Code plugin system). If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.
+**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no registries or state machines of its own, and versions are managed by their owners: pacman, mise, uv, npm and the Claude plugin system. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.

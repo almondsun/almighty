@@ -1,53 +1,51 @@
-# How a module is chosen and built
+# How a tool gets into almighty
 
-This method comes from how `documents` was built (`docs/superpowers/specs/2026-12-05-documents-design.md`), plus the lessons of the audit that followed it. Every module from now on follows it. It puts the principles in the README into practice. `web` and `library` went through it later (`docs/superpowers/specs/2026-12-07-web-library-design.md`); `code` predates it.
+almighty is the state of the art, well integrated, so that Claude Code does each thing very well for anyone. This method decides what "state of the art" means for each capability. Nothing in it is new: each step follows an established, published source, adapted to the lightest form that still gives an answer.
 
-**The goal for every module:** Claude is the best it can be at the module's topic, and that is proven on the user's real tasks, not assumed from benchmarks.
+## 1. Lifecycle: the Radar
 
-## What counts as evidence
+Every tool sits in one ring of [the Radar](radar.md), after the [Technology Radar](https://www.thoughtworks.com/insights/blog/build-your-own-technology-radar) by ThoughtWorks:
 
-A tool is chosen on three kinds of evidence, never on one alone:
-
-| Evidence | What it is |
+| Ring | Meaning |
 |---|---|
-| Documentary | What the tool's own docs, licence and maintainers say, and independent benchmarks. Popularity is a signal, not a filter. |
-| Technical | How it installs and runs on this machine: packages, versions, resources, side effects. |
-| Functional | How it does on the user's own tasks and files, scored against the alternatives. |
+| **Adopt** | In almighty, proven on real tasks. |
+| **Trial** | Installed, still being proven. |
+| **Assess** | A candidate worth exploring. |
+| **Hold** | Rejected; the Radar says what to use instead. |
 
-**The native option always competes.** Claude Code's own tool (`Read`, `WebSearch`, `WebFetch`, its built-in knowledge) is a candidate and the reference. A module must clearly beat it on the user's tasks; otherwise the capability needs no module. Write the decision rule down before running anything. A tie goes to native unless the user weighs another gain, such as speed, and chooses otherwise; the spec records that choice.
+## 2. Choose
 
-**Research is a hypothesis until it is tried here.** For `documents`, the research doc chose Docling, with Typst as the main engine. Tests on the user's files chose MinerU and native `Read` for reading, and full TeX Live, with Typst beside it.
+Component selection methods, from OTSO onwards, share one process: prepare, evaluate, select ([Classifying and consolidating software component selection methods](http://www.es.mdu.se/pdf_publications/1158.pdf); [ISO/IEC 20741](https://www.iso.org/standard/68955.html)).
 
-## Steps
+- **Criteria.** Turn the capability into measurable criteria: what it must do, plus how that is measured ([SEI, COTS evaluation](https://insights.sei.cmu.edu/documents/717/2004_005_001_14252.pdf)). A criterion is kept only if it is assessable, tells the candidates apart, does not overlap another one, and matters.
+- **Candidates and evidence.** Gather documentary evidence: independent benchmarks, the tool's docs and licence, and who maintains it. Keep only candidates that meet the README's principles. Claude Code's native option is always a candidate.
+- **Gap analysis.** For each candidate, compare what the criteria ask with what it gives. Do this instead of weighted scoring, which costs effort out of proportion to what it tells.
 
-1. **Ask what the real jobs are, and look at the real material.**
-   - Ask the user what they will use the capability for.
-   - Inventory the files and projects it applies to.
-   - Before showing usage figures, check whose files they are, and leave out third-party clones, saved web pages, vendored code and virtual environments.
-2. **List candidates** from documentary evidence, with the native option among them. Keep only those that meet the principles: upstream, zero cost, local first, an acceptable licence, and little glue code of almighty's own.
-3. **Run a bake-off.**
-   - Work in a disposable directory, on the user's own material.
-   - Use a countable score, such as facts found or projects compiled.
-   - Never touch system packages, the real Claude settings or the repo without asking.
-   - Make every `claude -p` session prove what it had:
-     - no user settings (`--restricted`, or `--setting-sources project`);
-     - an explicit tool list, in `dontAsk`, never in bypass;
-     - `Read` denied on secrets and on the answer keys;
-     - its `init` tool set asserted, so a session with the wrong tools does not count.
-   - A session cut by a rate or usage limit is rerun, not scored.
-   - Never `pkill -f` or `pgrep -f` a string that is also in your own command line: it matches the shell running it.
-4. **Measure resources on this machine.**
-   - Memory peaks and disk use.
-   - `/tmp` is a RAM disk.
-   - Bash calls move to the background after 2 minutes unless given a `timeout` (Claude Code 2.1.337).
-   - Say which settings are tuned to this machine, in the spec and in the README.
-5. **Check collisions** with what the claude.ai account syncs (skills, connectors), what Claude Code ships, and what other modules provide. Find which one Claude picks when two overlap. Run the routing prompts with the user's real settings too, since synced skills load only there: that is how the synced `deep-research` was found taking over research.
-6. **Let the user decide the key trade-offs**, with the measurements in front of them.
-7. **Write the spec and the plan.**
-   - The spec records what was measured, the approaches rejected and why, and anything the module needs that almighty does not install (accounts, sign-ins, manual steps).
-   - Then build with TDD: `tests/test-manifests` checks the module's lists and settings, and `tests/test-install` installs it in a temporary home. Get an independent review, merge, and install for real.
-8. **Check the real install from fresh `claude -p` sessions.**
-   - Each capability works.
-   - Claude reaches for the tool on its own, including when it is only a sub-task of a bigger request and inside subagents.
-   - A second `install` changes nothing.
-9. **Record the results in the spec**, including the defects the real install found and how they were fixed. Update the README and the research catalog to match. Then clean up the bake-off leftovers.
+When the evidence settles the choice, go to step 4.
+
+## 3. Prove
+
+When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents).
+
+- **Cases.** About 10–20 general, realistic tasks that anyone would ask, within the budget. Include cases that should use the module and cases that should not.
+- **Graders.** Check the outcome, not the path, and prefer deterministic graders.
+- **Runs.** One run per case, with and without the module; 3 runs on the cases where the two disagree. Δ, the difference between the two, is what the module adds over native Claude Code.
+- **Budget.** About $20 per module. Ask before spending more.
+- **Transcripts.** Read them: a failure must be the agent's, not the grader's.
+- **Reading Δ.** It counts only when its 95% interval, Δ ± 1.96 × the paired standard error, leaves out zero ([Adding error bars to evals](https://arxiv.org/abs/2411.00640)).
+
+## 4. Decide
+
+The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed.
+
+## 5. Record
+
+One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out: the eval suite, in the module's `evals/`, and git hold the detail.
+
+## 6. Build and confirm
+
+- **Build** with [superpowers](https://github.com/obra/superpowers): design, plan, TDD and an independent review. The design becomes the MADR. The plan is a working file and is not committed.
+- **Confirm** on a real machine:
+  - `install` runs twice, and the second run changes nothing;
+  - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task; a subagent, which does not see skills, gets the right tools when Claude briefs it;
+  - the three tests in `tests/` pass.

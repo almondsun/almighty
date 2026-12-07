@@ -2,8 +2,9 @@
 # Runs install from a clone of a temporary copy of the repo, with empty Claude,
 # uv and Omarchy hook configurations, and checks that it installs the modules
 # and the Omarchy post-update hook. Then it publishes a commit and runs the hook
-# through Omarchy's own runner, and checks that the clone updates and nothing
-# else changes. Finally, it checks that a diverged clone fails cleanly.
+# through Omarchy's own runner, and checks that the clone updates, almighty's
+# settings come back, and uv tools and Node libraries are upgraded. Finally, it
+# checks that a diverged clone fails cleanly.
 set -euo pipefail
 
 # Git must not read the user's or the system's configuration.
@@ -73,9 +74,9 @@ hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 mkdir -p "$tmp/shims"
 # shellcheck disable=SC2016  # the wrappers' own $1, $* and $@ must stay literal
 printf '#!/bin/bash\n[[ "$*" == "-n test -e /etc/sudoers.d/99-omarchy-permanent-nopasswd-"* ]] && exit 1\nexec /usr/bin/sudo "$@"\n' >"$tmp/shims/sudo"
-# It also records package installs, and refuses packages named almighty-test-*.
+# It also records package installs, and refuses packages named almighty-test-* or sh.
 # shellcheck disable=SC2016
-printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nif [[ $1 == pkg && $2 == add ]]; then\n  echo "$*" >>%q\n  for a in "${@:3}"; do [[ $a == almighty-test-* ]] && exit 1; done\nfi\nexec %q "$@"\n' \
+printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nif [[ $1 == pkg && $2 == add ]]; then\n  echo "$*" >>%q\n  for a in "${@:3}"; do [[ $a == almighty-test-* || $a == sh ]] && exit 1; done\nfi\nexec %q "$@"\n' \
   "$tmp/sudo.log" "$tmp/pkg.log" "$(command -v omarchy)" >"$tmp/shims/omarchy"
 chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy"
 export PATH="$tmp/shims:$PATH"
@@ -107,8 +108,8 @@ for id in superpowers@claude-plugins-official exa@claude-plugins-official web@al
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
-uv tool list | grep -q '^trafilatura ' || fail "trafilatura is not installed"
-uv tool list | grep -q '^pycowsay ' || fail "a uv-tools line with options did not install its tool"
+grep -q '^trafilatura ' < <(uv tool list) || fail "trafilatura is not installed"
+grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
 [[ -L $HOME/.node_modules ]] || fail "install did not link ~/.node_modules"
 (cd / && node -e 'require("ms")') 2>/dev/null || fail "the npm library ms cannot be required from any directory"
@@ -124,7 +125,7 @@ jq -e '.skillOverrides["anthropic-skills:deep-research"] == "off"' "$CLAUDE_CONF
   fail "settings.json does not turn off the synced deep-research"
 # jq's * replaces arrays: almighty's permission rules must be appended to the
 # user's, not replace them, and almighty's defaultMode still applies.
-jq -e '.permissions.deny == ["Read(./user-secret)","mcp__plugin_web_parallel__web_search","mcp__plugin_web_parallel__send_feedback"]
+jq -e --slurpfile a "$repo/claude/settings.json" '.permissions.deny == ["Read(./user-secret)"] + $a[0].permissions.deny
   and .permissions.defaultMode == "bypassPermissions"' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "install did not append almighty's permission rules to the user's: $(jq -c .permissions "$CLAUDE_CONFIG_DIR/settings.json")"
 grep -qx 'sudo passwordless permanent' "$tmp/sudo.log" || fail "install did not turn on passwordless sudo when it was missing"
@@ -159,7 +160,14 @@ commit "$tmp/origin" "publish a change"
 # with pull.rebase=true, which makes `git pull` refuse any unstaged change.
 git -C "$clone" config pull.rebase true
 echo "Uncommitted change." >>"$clone/README.md"
+# The update also upgrades uv tools and Node libraries, which no other updater
+# touches: older versions are put in place behind uv's and npm's backs.
+uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
+npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
 omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the update run failed"; }
+version=$(uv tool list | awk '$1 == "pycowsay" { print $2 }')
+[[ -n $version && $version != v0.0.0.1 ]] || fail "the update did not upgrade a uv tool"
+jq -e '.version != "2.0.0"' "$HOME/.node_modules/ms/package.json" >/dev/null || fail "the update did not upgrade a Node library"
 ! grep -q 'Hook failed' "$tmp/second.log" || { cat "$tmp/second.log"; fail "the hook failed during the update"; }
 [[ $(git -C "$clone" rev-parse HEAD) == $(git -C "$tmp/origin" rev-parse HEAD) ]] ||
   fail "the update did not bring the published commit"
@@ -191,8 +199,9 @@ cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"
 mkdir -p "$tmp/origin/modules/broken/.claude-plugin"
 echo '{"name":"broken"}' >"$tmp/origin/modules/broken/.claude-plugin/plugin.json"
 echo 'almighty-no-such-tool-xyz' >"$tmp/origin/modules/broken/uv-tools"
-# Missing packages go in one transaction; when it fails, one at a time.
-printf 'almighty-test-one\nalmighty-test-two\n' >"$tmp/origin/modules/broken/packages"
+# Missing packages go in one transaction; when it fails, one at a time. sh is
+# not a package but is provided by bash: only a package of that exact name counts.
+printf 'almighty-test-one\nalmighty-test-two\nsh\n' >"$tmp/origin/modules/broken/packages"
 jq '.plugins += [{"name":"broken","source":"./modules/broken"}]' \
   "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
@@ -208,8 +217,8 @@ grep -q 'Failed: .*\bms\b' "$tmp/broken.log" || fail "a library blocked by a for
 [[ -z $(ls -A "$HOME/.node_modules") ]] || fail "install wrote into a foreign ~/.node_modules"
 grep -q 'Hook failed' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed item did not fail the hook"; }
 grep -q 'Failed: .*almighty-no-such-tool-xyz' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed item was not reported"; }
-grep -q 'Failed: .*almighty-test-one almighty-test-two' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed packages were not reported"; }
-printf 'pkg add almighty-test-one almighty-test-two\npkg add almighty-test-one\npkg add almighty-test-two\n' >"$tmp/pkg.expected"
+grep -q 'Failed: .*almighty-test-one almighty-test-two sh' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "the failed packages were not reported"; }
+printf 'pkg add almighty-test-one almighty-test-two sh\npkg add almighty-test-one\npkg add almighty-test-two\npkg add sh\n' >"$tmp/pkg.expected"
 cmp -s "$tmp/pkg.expected" "$tmp/pkg.log" ||
   { cat "$tmp/pkg.log"; fail "missing packages were not tried together, then one at a time"; }
 grep -qxF 'web: already installed.' "$tmp/broken.log" || fail "a failed item stopped the modules after it"
