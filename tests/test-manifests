@@ -83,14 +83,21 @@ if grep -v '^#' "$docs/npm-packages" | grep -qE '^.+@'; then
   fail "npm-packages must name libraries without versions"
 fi
 
-# The synced copies of the Office skills are off; the synced deep-research is
-# not, since Claude starts it on its own. MinerU's window keeps it in memory.
+# The synced copies of the Office skills are off, and so is the synced
+# deep-research: it took over research at about 6 times the cost and time of
+# direct research (2026-12-07 spec). Parallel's own search and feedback are
+# denied, so Exa searches; the native fallback is never denied. MinerU's window
+# keeps it in memory.
 for skill_name in docx pdf pptx xlsx docs; do
   jq -e --arg k "anthropic-skills:$skill_name" '.skillOverrides[$k] == "off"' "$repo/claude/settings.json" >/dev/null ||
     fail "settings.json does not turn off anthropic-skills:$skill_name"
 done
-jq -e '.skillOverrides | keys | any(test("deep-research")) | not' "$repo/claude/settings.json" >/dev/null ||
-  fail "settings.json overrides deep-research"
+jq -e '.skillOverrides["anthropic-skills:deep-research"] == "off"' "$repo/claude/settings.json" >/dev/null ||
+  fail "settings.json does not turn off the synced deep-research"
+jq -e '.permissions.deny | index("mcp__plugin_web_parallel__web_search") and index("mcp__plugin_web_parallel__send_feedback")' \
+  "$repo/claude/settings.json" >/dev/null || fail "settings.json does not deny Parallel's search and feedback"
+jq -e '.permissions.deny | (index("WebSearch") or index("WebFetch")) | not' "$repo/claude/settings.json" >/dev/null ||
+  fail "settings.json denies the native fallback"
 jq -e '.env.MINERU_PROCESSING_WINDOW_SIZE == "4"' "$repo/claude/settings.json" >/dev/null ||
   fail "settings.json does not set MinerU's processing window to 4"
 # MinerU's own CPU-or-GPU calibration is a coin flip on an integrated GPU,

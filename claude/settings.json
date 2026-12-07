@@ -1,6 +1,10 @@
 {
   "permissions": {
-    "defaultMode": "bypassPermissions"
+    "defaultMode": "bypassPermissions",
+    "deny": [
+      "mcp__plugin_web_parallel__web_search",
+      "mcp__plugin_web_parallel__send_feedback"
+    ]
   },
   "skipDangerousModePermissionPrompt": true,
   "disableClaudeAiConnectors": true,
@@ -9,7 +13,8 @@
     "anthropic-skills:pdf": "off",
     "anthropic-skills:pptx": "off",
     "anthropic-skills:xlsx": "off",
-    "anthropic-skills:docs": "off"
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:deep-research": "off"
   },
   "env": {
     "MINERU_PROCESSING_WINDOW_SIZE": "4",
