@@ -12,7 +12,7 @@ cd /
 # Items that failed to install; install carries on and reports them at the end.
 failed=()
 # --upgrade (from update) also upgrades uv tools, Node libraries and the BMad
-# Method: pacman, the AUR and mise are upgraded by `omarchy update` itself.
+# Method: pacman and the AUR are upgraded by `omarchy update` itself.
 upgrade=false
 case ${1:-} in
   '') ;;
@@ -130,9 +130,6 @@ pacman_add() { omarchy pkg add "$@"; }
 # AUR builds run bare "python": a global Python from mise must not shadow the
 # system one that the packages install into.
 aur_add() { PATH="/usr/bin:$PATH" omarchy pkg aur add "$1"; }
-# Installed, and in the global config (an installed tool may be active nowhere).
-mise_has() { mise where "$1" &>/dev/null && mise ls --global --json | jq -e --arg n "$1" 'has($n)' >/dev/null; }
-mise_add() { mise use --global "$1"; }
 # A uv-tools line is "<tool spec> [uv tool install options...]", separated by
 # spaces (no quoting); the tool is the spec without extras or version.
 uv_has() { local spec=${1%% *}; uv tool list | awk -v n="${spec%%[^A-Za-z0-9._-]*}" '$1 == n { found = 1 } END { exit !found }'; }
@@ -165,7 +162,6 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   [[ -f $module/.claude-plugin/plugin.json ]] || continue
   install_batch "$module/packages" pacman_has pacman_add
   install_each "$module/aur-packages" pacman_has aur_add
-  install_each "$module/mise-tools" mise_has mise_add
   install_each "$module/uv-tools" uv_has uv_add uv_upgrade
   install_each "$module/npm-packages" npm_has npm_add npm_upgrade
   install_plugins "$module/plugins"

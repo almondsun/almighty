@@ -20,7 +20,7 @@ almighty adds capabilities to Claude Code one module at a time. Each module need
 
 Option 1. The Claude plugin system already installs, enables, disables and removes plugins, so almighty only lists what each module needs:
 
-- A module is `modules/<name>/`, with `.claude-plugin/plugin.json` and optional lists, one item per line: `packages`, `aur-packages`, `mise-tools`, `uv-tools`, `npm-packages` and `plugins`.
+- A module is `modules/<name>/`, with `.claude-plugin/plugin.json` and optional lists, one item per line: `packages`, `aur-packages`, `uv-tools`, `npm-packages` and `plugins`.
 - `install` reads every list with the same small functions, in that order, so binaries come before the plugins that use them.
 - A failed item is reported at the end, and the rest still install.
 

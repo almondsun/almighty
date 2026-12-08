@@ -19,7 +19,7 @@ date: 2026-12-04
 
 Option 1, chosen by the user. It keeps the user's own menu file untouched, and needs no attention.
 
-- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, and their Node libraries, to the latest version, since those lines name no version. `omarchy update` already upgrades pacman, the AUR and mise.
+- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, and their Node libraries, to the latest version, since those lines name no version. `omarchy update` already upgrades pacman and the AUR.
 - `install` writes a two-line hook that execs `<clone>/update`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
 
 ## Consequences

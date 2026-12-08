@@ -36,9 +36,8 @@ for dir in "$repo"/modules/*/; do
 done
 
 # Lists are well formed: every package exists in the repositories, a plugin line
-# names its marketplace, no mise tool makes a language runtime global (it would
-# shadow the system one other programs need), uv tools pin their Python, and npm
-# libraries carry no version.
+# names its marketplace, uv tools pin their Python, and npm libraries carry no
+# version.
 available=$(pacman -Slq | sort -u)
 for list in "$repo"/modules/*/packages; do
   [[ -f $list ]] || continue
@@ -49,12 +48,6 @@ for list in "$repo"/modules/*/plugins; do
   [[ -f $list ]] || continue
   bad=$(grep -v '^#' "$list" | grep . | grep -vxE '[a-z0-9-]+ [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || true)
   [[ -z $bad ]] || fail "$list has lines that are not <plugin> <owner/repo>: $bad"
-done
-for list in "$repo"/modules/*/mise-tools; do
-  [[ -f $list ]] || continue
-  if grep -qxE '(node|nodejs|dotnet|python|java|ruby|go|rust|bun|deno)(@.*)?' "$list"; then
-    fail "$list makes a language runtime global"
-  fi
 done
 for list in "$repo"/modules/*/uv-tools; do
   [[ -f $list ]] || continue
