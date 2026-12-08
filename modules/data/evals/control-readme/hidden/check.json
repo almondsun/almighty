@@ -1,0 +1,8 @@
+{
+ "files": [
+  "README.md"
+ ],
+ "contains": {
+  "README.md": "backup.sh"
+ }
+}

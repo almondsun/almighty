@@ -1,0 +1,6 @@
+{
+ "auc": {
+  "file": "predicciones.csv",
+  "min": 0.75
+ }
+}

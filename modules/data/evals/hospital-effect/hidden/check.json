@@ -1,0 +1,13 @@
+{
+ "answer": {
+  "efecto_dias": {
+   "range": [
+    -1.5,
+    -0.85
+   ]
+  },
+  "reduce": {
+   "bool": true
+  }
+ }
+}
