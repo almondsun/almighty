@@ -24,7 +24,7 @@ None at the moment.
 |---|---|
 | Data engineering | dbt, dlt, SQLMesh |
 | BI and dashboards | Streamlit, Evidence |
-| Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source |
+| Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
 Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
 
@@ -44,8 +44,8 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | ECC | About three times the cost of Claude Code alone for the same result ([0009](decisions/0009-bmad.md)) | The BMad Method |
 | duckdb-skills | Left database copies and state files in projects, and its `read-memories` skill reads every past transcript ([0010](decisions/0010-data.md)) | Anthropic's `data` plugin, and DuckDB directly |
 | marimo-pair | Tied with Claude Code alone on data tasks ([0010](decisions/0010-data.md)) | Anthropic's `data` plugin |
-| Database MCP servers | The command-line clients do the same, and their read-only modes can be bypassed | `sqlite3`, `psql`, `mariadb`, DuckDB |
-| qsv, miller, xan, VisiData | DuckDB covers what they do | DuckDB |
+| Database MCP servers | The command-line clients do the same, and their read-only modes can be bypassed ([0010](decisions/0010-data.md)) | `sqlite3`, `psql`, `mariadb`, DuckDB |
+| qsv, miller, xan, VisiData | DuckDB covers what they do ([0010](decisions/0010-data.md)) | DuckDB |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 
 ## Native is enough

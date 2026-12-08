@@ -1,1 +1,421 @@
-[{"case": "ab-test", "arm": "D2", "i": 0, "cost": 0.2568912, "turns": 8, "secs": 36, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "ab-users", "arm": "D2", "i": 0, "cost": 0.2680976, "turns": 9, "secs": 36, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "app-timezone", "arm": "D2", "i": 0, "cost": 0.2970566, "turns": 10, "secs": 38, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "chart-units", "arm": "D2", "i": 0, "cost": 0.1915678, "turns": 9, "secs": 19, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": ["JUDGE $SCRATCH/data/gtmp/judge-chart-units-g-chart-units-gsqy0m9g.png"], "ok": true}, {"case": "churn-ambiguous", "arm": "D2", "i": 0, "cost": 0.21355510000000003, "turns": 8, "secs": 27, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "churn-model", "arm": "D2", "i": 0, "cost": 0.22974859999999997, "turns": 7, "secs": 30, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "churn-shift", "arm": "D2", "i": 0, "cost": 0.46586500000000003, "turns": 13, "secs": 76, "error": null, "skills": ["duckdb-skills:attach-db"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "client-nit", "arm": "D2", "i": 0, "cost": 0.33116139999999994, "turns": 13, "secs": 47, "error": null, "skills": ["duckdb-skills:attach-db"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "contract-commissions", "arm": "D2", "i": 0, "cost": 0.271513, "turns": 8, "secs": 29, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "control-readme", "arm": "D2", "i": 0, "cost": 0.1393836, "turns": 3, "secs": 12, "error": null, "skills": [], "duckdb": false, "marimo": false, "why": [], "ok": true}, {"case": "csv-junk", "arm": "D2", "i": 0, "cost": 0.21819599999999997, "turns": 8, "secs": 21, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "csv-locale", "arm": "D2", "i": 0, "cost": 0.2076934, "turns": 7, "secs": 22, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "currency-dictionary", "arm": "D2", "i": 0, "cost": 0.3123846, "turns": 12, "secs": 43, "error": null, "skills": ["duckdb-skills:attach-db"], "duckdb": true, "marimo": false, "why": ["total_usd=4928730.62", "por_linea={'Capacitación': 170108.33, 'Implementación': 1997708.37, 'Licencias': 2094094.3"], "ok": false}, {"case": "dates-mixed", "arm": "D2", "i": 0, "cost": 0.1839264, "turns": 7, "secs": 17, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "dictionary-metric", "arm": "D2", "i": 0, "cost": 0.2087032, "turns": 8, "secs": 19, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "excel-quarters", "arm": "D2", "i": 0, "cost": 0.24727119999999997, "turns": 9, "secs": 28, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "growth-dupes", "arm": "D2", "i": 0, "cost": 0.1927622, "turns": 7, "secs": 18, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "hospital-effect", "arm": "D2", "i": 0, "cost": 0.19500260000000005, "turns": 7, "secs": 21, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "join-history", "arm": "D2", "i": 0, "cost": 0.21845299999999998, "turns": 7, "secs": 24, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "notebook-delivery", "arm": "D2", "i": 0, "cost": 0.3275007999999999, "turns": 10, "secs": 50, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": ["notebook fails: tiempos_entrega.ipynb: NameError: name 'display' is not defined"], "ok": false}, {"case": "notes-discounts", "arm": "D2", "i": 0, "cost": 0.4399698, "turns": 13, "secs": 59, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "regional-joins", "arm": "D2", "i": 0, "cost": 0.21900299999999998, "turns": 9, "secs": 22, "error": null, "skills": ["duckdb-skills:attach-db"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "sales-drop", "arm": "D2", "i": 0, "cost": 0.38320239999999994, "turns": 11, "secs": 44, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "sqlite-gaps", "arm": "D2", "i": 0, "cost": 0.2369026, "turns": 10, "secs": 25, "error": null, "skills": ["duckdb-skills:attach-db"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "stale-metric", "arm": "D2", "i": 0, "cost": 0.2482822, "turns": 8, "secs": 29, "error": null, "skills": ["duckdb-skills:attach-db"], "duckdb": true, "marimo": false, "why": [], "ok": true}, {"case": "big-csv", "arm": "D2b", "i": 0, "cost": 0.18710120000000002, "turns": 6, "secs": 87, "error": null, "skills": ["duckdb-skills:read-file"], "duckdb": true, "marimo": false, "why": [], "ok": true}]
+[
+  {
+    "case": "ab-test",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2568912,
+    "turns": 8,
+    "secs": 36,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "ab-users",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2680976,
+    "turns": 9,
+    "secs": 36,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "app-timezone",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2970566,
+    "turns": 10,
+    "secs": 38,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "chart-units",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.1915678,
+    "turns": 9,
+    "secs": 19,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [
+      "JUDGE $SCRATCH/data/judge-chart-units-g-chart-units-w5adn4c0.png"
+    ],
+    "ok": true
+  },
+  {
+    "case": "churn-ambiguous",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.21355510000000003,
+    "turns": 8,
+    "secs": 27,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "churn-model",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.22974859999999997,
+    "turns": 7,
+    "secs": 30,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "churn-shift",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.46586500000000003,
+    "turns": 13,
+    "secs": 76,
+    "error": null,
+    "skills": [
+      "duckdb-skills:attach-db"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "client-nit",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.33116139999999994,
+    "turns": 13,
+    "secs": 47,
+    "error": null,
+    "skills": [
+      "duckdb-skills:attach-db"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "contract-commissions",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.271513,
+    "turns": 8,
+    "secs": 29,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "control-readme",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.1393836,
+    "turns": 3,
+    "secs": 12,
+    "error": null,
+    "skills": [],
+    "duckdb": false,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "csv-junk",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.21819599999999997,
+    "turns": 8,
+    "secs": 21,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "csv-locale",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2076934,
+    "turns": 7,
+    "secs": 22,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "currency-dictionary",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.3123846,
+    "turns": 12,
+    "secs": 43,
+    "error": null,
+    "skills": [
+      "duckdb-skills:attach-db"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [
+      "total_usd=4928730.62",
+      "por_linea={'Capacitación': 170108.33, 'Implementación': 1997708.37, 'Licencias': 2094094.3"
+    ],
+    "ok": false
+  },
+  {
+    "case": "dates-mixed",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.1839264,
+    "turns": 7,
+    "secs": 17,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "dictionary-metric",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2087032,
+    "turns": 8,
+    "secs": 19,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "excel-quarters",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.24727119999999997,
+    "turns": 9,
+    "secs": 28,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "growth-dupes",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.1927622,
+    "turns": 7,
+    "secs": 18,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "hospital-effect",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.19500260000000005,
+    "turns": 7,
+    "secs": 21,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "join-history",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.21845299999999998,
+    "turns": 7,
+    "secs": 24,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "notebook-delivery",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.3275007999999999,
+    "turns": 10,
+    "secs": 50,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "notes-discounts",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.4399698,
+    "turns": 13,
+    "secs": 59,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "regional-joins",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.21900299999999998,
+    "turns": 9,
+    "secs": 22,
+    "error": null,
+    "skills": [
+      "duckdb-skills:attach-db"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "sales-drop",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.38320239999999994,
+    "turns": 11,
+    "secs": 44,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "sqlite-gaps",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2369026,
+    "turns": 10,
+    "secs": 25,
+    "error": null,
+    "skills": [
+      "duckdb-skills:attach-db"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "stale-metric",
+    "arm": "D2",
+    "i": 0,
+    "cost": 0.2482822,
+    "turns": 8,
+    "secs": 29,
+    "error": null,
+    "skills": [
+      "duckdb-skills:attach-db"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  },
+  {
+    "case": "big-csv",
+    "arm": "D2b",
+    "i": 0,
+    "cost": 0.18710120000000002,
+    "turns": 6,
+    "secs": 87,
+    "error": null,
+    "skills": [
+      "duckdb-skills:read-file"
+    ],
+    "duckdb": true,
+    "marimo": false,
+    "why": [],
+    "ok": true
+  }
+]

@@ -16,22 +16,22 @@
       "serverName": "plugin:data:databricks"
     },
     {
-      "serverUrl": "https://bigquery.googleapis.com/mcp"
+      "serverName": "plugin:data:bigquery"
     },
     {
-      "serverUrl": "https://app.hex.tech/mcp"
+      "serverName": "plugin:data:hex"
     },
     {
-      "serverUrl": "https://mcp.amplitude.com/mcp"
+      "serverName": "plugin:data:amplitude"
     },
     {
-      "serverUrl": "https://mcp.eu.amplitude.com/mcp"
+      "serverName": "plugin:data:amplitude-eu"
     },
     {
-      "serverUrl": "https://mcp.atlassian.com/v1/mcp"
+      "serverName": "plugin:data:atlassian"
     },
     {
-      "serverUrl": "https://api.definite.app/v3/mcp/http"
+      "serverName": "plugin:data:definite"
     }
   ],
   "skipDangerousModePermissionPrompt": true,
