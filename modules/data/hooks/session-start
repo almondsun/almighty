@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Tells every session to use Anthropic's data skills, which never load by themselves.
+jq -n --arg c "Data work on this machine goes through Anthropic's data skills. Before analysing, cleaning, \
+modelling or querying data from files or databases, load the data:analyze skill; when a chart is the \
+deliverable, load data:create-viz. A file over about 500 MB goes through DuckDB or Polars in lazy mode, \
+never pandas.read_csv." \
+  '{hookSpecificOutput: {hookEventName: "SessionStart", additionalContext: $c}}'

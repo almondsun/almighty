@@ -11,7 +11,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Web search and reading | Exa to search; Parallel's `web_fetch` to read pages, PDFs and spreadsheets | [0004](decisions/0004-web.md) |
 | Library documentation | Context7, by the user's choice over a tie | [0005](decisions/0005-library.md) |
 | Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: the eval found no method clearly better, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
-| Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded by a routing skill, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
+| Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded through a session hook, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial

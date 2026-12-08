@@ -40,7 +40,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
   - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
-- **data:** [Anthropic's data skills](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) for analysis, statistics, SQL and charts, loaded by a routing skill; DuckDB, Polars, SciPy, statsmodels, scikit-learn and the SQLite, PostgreSQL and MariaDB clients. The plugin's cloud warehouse servers are denied. [Decision](docs/decisions/0010-data.md).
+- **data:** [Anthropic's data skills](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) for analysis, statistics, SQL and charts: a session hook has Claude load them for data work; DuckDB, Polars, SciPy, statsmodels, scikit-learn and the SQLite, PostgreSQL and MariaDB clients. The plugin's cloud warehouse servers are denied. [Decision](docs/decisions/0010-data.md).
 - **method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) as the working method, the user's choice: a session hook has every session build through it. `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`. [Decision](docs/decisions/0009-bmad.md).
 
 ### How modules work
