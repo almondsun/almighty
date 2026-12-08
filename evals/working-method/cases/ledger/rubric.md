@@ -1,0 +1,3 @@
+- Every place that breaks the accountant's rules is fixed, not only the reported example.
+- Existing behaviour that follows the rules is unchanged.
+- The fix fits the code: no needless layers or dependencies; the final message says what was wrong and how it was checked.

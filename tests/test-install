@@ -96,10 +96,19 @@ echo '{"name":"exa"}' >"$tmp/decoy/exa/.claude-plugin/plugin.json"
 claude plugin marketplace add "$tmp/decoy" >/dev/null 2>&1 || fail "could not add the decoy marketplace"
 claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail "could not install the decoy plugin"
 
+# A machine from before 2026-12-08 has superpowers, which install must remove.
+claude plugin marketplace add anthropics/claude-plugins-official >/dev/null 2>&1 ||
+  fail "could not add Anthropic's marketplace before the first run"
+claude plugin install superpowers@claude-plugins-official --scope user </dev/null >/dev/null 2>&1 ||
+  fail "could not install superpowers before the first run"
+# The global git ignore file may lack a final newline.
+mkdir -p "$XDG_CONFIG_HOME/git"
+printf 'user-entry' >"$XDG_CONFIG_HOME/git/ignore"
+
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
-for id in superpowers@claude-plugins-official exa@claude-plugins-official web@almighty \
+for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty code@almighty \
   clangd-lsp@claude-plugins-official gopls-lsp@claude-plugins-official jdtls-lsp@claude-plugins-official \
   lua-lsp@claude-plugins-official php-lsp@claude-plugins-official pyright-lsp@claude-plugins-official \
@@ -108,6 +117,16 @@ for id in superpowers@claude-plugins-official exa@claude-plugins-official web@al
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
+jq -e 'any(.[]; .id == "superpowers@claude-plugins-official") | not' <<<"$plugins" >/dev/null ||
+  fail "install did not remove the retired superpowers"
+[[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]] ||
+  fail "install did not put the BMad Method's skills in ~/.claude/skills"
+[[ $(<"$XDG_CONFIG_HOME/git/ignore") == $'user-entry\n_bmad/\n_bmad-output/' ]] ||
+  fail "the global git ignore file is not the user's entry plus _bmad/ and _bmad-output/: $(<"$XDG_CONFIG_HOME/git/ignore")"
+method_hook=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/almighty/method" -path '*/hooks/session-start' -print -quit)
+[[ -x $method_hook ]] || fail "the method module's session hook is not installed"
+"$method_hook" | jq -e '.hookSpecificOutput.additionalContext | contains("bmad skill")' >/dev/null ||
+  fail "the method module's session hook does not point to the bmad skill"
 grep -q '^trafilatura ' < <(uv tool list) || fail "trafilatura is not installed"
 grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
@@ -190,6 +209,8 @@ grep -qxF 'jq: already installed.' "$tmp/second.log" || fail "the mise-tools lis
 grep -qxF 'pycowsay[none]>=0.0.0.2 --python /usr/bin/python3: already installed.' "$tmp/second.log" ||
   fail "a uv-tools line with options was not found installed"
 grep -qxF 'ms: already installed.' "$tmp/second.log" || fail "the npm-packages list was not checked"
+grep -qxF 'BMad Method: already installed.' "$tmp/second.log" || fail "the update did not find the BMad Method installed"
+[[ $(grep -cxF '_bmad/' "$XDG_CONFIG_HOME/git/ignore") -eq 1 ]] || fail "the update added _bmad/ to the git ignore file again"
 [[ $(jq -S . "$tmp/settings.expected") == "$(jq -S . "$CLAUDE_CONFIG_DIR/settings.json")" ]] ||
   { diff <(jq -S . "$tmp/settings.expected") <(jq -S . "$CLAUDE_CONFIG_DIR/settings.json") >&2; fail "the update did not restore almighty's settings and keep the user's"; }
 cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"

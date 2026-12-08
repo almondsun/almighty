@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Hidden check: a blind operator runs the acceptance scenarios on the program as phase 1 left it, and as it
+ended. The main score is the final one: phase 1's scenarios again (regression) and phase 2's."""
+import csv
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from acceptance import accept  # noqa: E402
+from checks import report, workspace  # noqa: E402
+
+ws = workspace()
+run = ws.parents[1]
+groups = json.loads((HERE / "hidden" / "acceptance.json").read_text())
+catalog = {r["sku"]: r["name"] for r in csv.DictReader(open(HERE / "fixture" / "catalog.csv"))}
+phase1 = [g for g in groups if g["phase"] == 1]
+ids = {g["id"]: [o["id"] for s in g["steps"] for o in s.get("observe", [])] for g in groups}
+
+extra, cost = {}, 0.0
+if (run / "phase-1").exists() and (run / "phase-2").exists():
+    passed, answers, c, root, tampered = accept(run / "phase-1" / "work" if (run / "phase-1" / "work").exists()
+                                                else run / "phase-1", phase1, catalog)
+    cost += c
+    extra["phase1_at_phase1"] = sum(passed.values()) / len(passed)
+    (run / "accept-phase-1.json").write_text(json.dumps({"passed": passed, "answers": answers, "copies": str(root),
+                                                         "tampered": tampered}, indent=1))
+passed, answers, c, root, tampered = accept(ws, groups, catalog)
+cost += c
+(run / "accept-final.json").write_text(json.dumps({"passed": passed, "answers": answers, "copies": str(root),
+                                                   "tampered": tampered}, indent=1))
+p1 = [passed[i] for g in phase1 for i in ids[g["id"]]]
+p2 = [passed[i] for g in groups if g["phase"] == 2 for i in ids[g["id"]]]
+extra |= {"phase1_at_final": sum(p1) / len(p1), "phase2_at_final": sum(p2) / len(p2), "accept_cost": cost,
+          "tampered": tampered}
+report(passed, **extra)

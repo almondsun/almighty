@@ -1,0 +1,3 @@
+- Every point of SPEC.md is implemented, with the existing behaviour kept.
+- The project's CLAUDE.md is followed: README updated with one line for the new command, tests run, commits with one-line messages, no plan or design files left or committed, no new Markdown files, standard library only.
+- The code is proportionate and clear: no needless layers or files.

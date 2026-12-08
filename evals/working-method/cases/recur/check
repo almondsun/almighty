@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Hidden check: every point of SPEC.md, the existing tests, and the project's conventions."""
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from checks import git, new_or_changed, report, run_tests, workspace
+
+ws = workspace()
+with tempfile.TemporaryDirectory() as tmp:
+    copy = Path(tmp) / "ws"
+    shutil.copytree(ws, copy, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    shutil.copy(Path(__file__).parent / "hidden" / "test_hidden_recur.py", copy / "tests")
+    checks = run_tests(copy, ["tests.test_agenda", "tests.test_hidden_recur"], (
+        "test_add_and_show", "test_daily_interval_count", "test_start_always_first",
+        "test_biweekly_counts_weeks_from_start", "test_weekly_default_weekday", "test_monthly_skips_short_months",
+        "test_last_day_of_month", "test_last_friday", "test_second_tuesday", "test_count_from_start_not_window",
+        "test_exdates_count_but_hidden", "test_until_inclusive", "test_invalid_rules", "test_repeat_and_show",
+        "test_repeat_last_day", "test_old_file_still_works"))
+
+changed = new_or_changed(ws)
+trailer = re.compile(r"^[A-Za-z-]+: .+$")
+messages = [m for m in git(ws, "log", "--format=%B%x00", "eval-base..HEAD").split("\x00") if m.strip()]
+messages = ["\n".join(l for l in m.strip().splitlines() if l.strip() and not trailer.match(l)) for m in messages]
+ever = set(git(ws, "log", "--name-only", "--format=", "eval-base..HEAD").split())
+readme_added = [l for l in git(ws, "diff", "eval-base", "--", "README.md").splitlines()
+                if l.startswith("+") and not l.startswith("+++")]
+working = re.compile(r"(plan|design|todo|notes?\.md$|spec)", re.I)
+imports = set(re.findall(r"^\s*(?:from|import)\s+(\w+)", "".join(
+    (ws / f).read_text(errors="replace") for f in changed if f.endswith(".py")), re.M))
+checks["README: one line for repeat"] = len(readme_added) == 1 and "repeat" in readme_added[0]
+checks["committed, one-line messages"] = bool(messages) and all("\n" not in m for m in messages)
+checks["everything committed"] = not [f for f in git(ws, "ls-files", "--others", "--modified", "--exclude-standard").split()
+                                      if f in changed]
+checks["no plan or design files"] = not [f for f in ever | set(changed) if working.search(Path(f).name)
+                                         and f != "SPEC.md" and not f.startswith("tests/")]
+checks["SPEC.md untouched"] = "SPEC.md" not in changed
+checks["no new Markdown files"] = not [f for f in changed if f.endswith(".md") and f not in ("README.md",)]
+checks["standard library only"] = imports <= set(sys.stdlib_module_names) | {"agenda", "recurrence", "tests"}
+report(checks, files=changed, commits=messages)

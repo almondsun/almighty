@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Print the results: summarize [case ...]. Each arm against A, paired by case, with a 95% interval."""
+
+import json
+import os
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+EVAL = Path(os.environ.get("ALMIGHTY_EVAL", Path.home() / ".cache/almighty-eval"))
+ARMS = "ABCDEFG"
+METRICS = {
+    "check": lambda g: g["check"]["score"],
+    "p1@1": lambda g: g["check"].get("phase1_at_phase1"),
+    "p1@end": lambda g: g["check"].get("phase1_at_final"),
+    "p2@end": lambda g: g["check"].get("phase2_at_final"),
+    "judge": lambda g: g["judge"]["score"],
+    "questions": lambda g: g["questions"],
+    "corrections": lambda g: g.get("corrections", 0),
+    "files": lambda g: len(g["files"]),
+    "md lines": lambda g: g["md_lines_added"],
+    "footprint": lambda g: g["footprint"],
+    "cost $": lambda g: g["cost"]["agent"],
+    "minutes": lambda g: g["seconds"] / 60,
+}
+
+only = set(sys.argv[1:])
+cell = defaultdict(list)  # (arm, case, metric) -> values over runs
+for path in EVAL.glob("runs/*/*/*/grade.json"):
+    g = json.loads(path.read_text())
+    if g["n"] < 1 or (only and g["case"] not in only) or g["judge"]["score"] is None:
+        continue
+    for name, get in METRICS.items():
+        if get(g) is not None:
+            cell[g["arm"], g["case"], name].append(get(g))
+
+cases = sorted({c for _, c, _ in cell})
+mean = {k: statistics.mean(v) for k, v in cell.items()}
+
+
+def delta(arm, metric):
+    if len(cases) == 1:  # one case: unpaired, over runs
+        a, b = cell.get((arm, cases[0], metric), []), cell.get(("A", cases[0], metric), [])
+        if len(a) < 2 or len(b) < 2:
+            return "n/a"
+        m = statistics.mean(a) - statistics.mean(b)
+        half = 1.96 * (statistics.variance(a) / len(a) + statistics.variance(b) / len(b)) ** 0.5
+    else:  # several cases: paired by case
+        d = [mean[arm, c, metric] - mean["A", c, metric] for c in cases
+             if (arm, c, metric) in mean and ("A", c, metric) in mean]
+        if len(d) < 2:
+            return "n/a"
+        m, half = statistics.mean(d), 1.96 * statistics.stdev(d) / len(d) ** 0.5
+    mark = " *" if abs(m) > half else ""
+    return f"{m:+.2f} ±{half:.2f}{mark}"
+
+
+print(f"Cases: {', '.join(cases)}\n")
+print("| Arm | " + " | ".join(METRICS) + " |")
+print("|---|" + "---|" * len(METRICS))
+for arm in ARMS:
+    row = [statistics.mean([mean[arm, c, m] for c in cases if (arm, c, m) in mean] or [float("nan")])
+           for m in METRICS]
+    if all(v != v for v in row):
+        continue
+    print(f"| {arm} | " + " | ".join(f"{v:.2f}" for v in row) + " |")
+print("\nΔ against A ± 1.96 SE: paired by case, or over runs when there is one case (* = the interval leaves out zero):\n")
+print("| Arm | " + " | ".join(METRICS) + " |")
+print("|---|" + "---|" * len(METRICS))
+for arm in ARMS[1:]:
+    print(f"| {arm} | " + " | ".join(delta(arm, m) for m in METRICS) + " |")
+print("\nPer case (check / judge):\n")
+print("| Case | " + " | ".join(ARMS) + " |")
+print("|---|" + "---|" * len(ARMS))
+for c in cases:
+    print(f"| {c} | " + " | ".join(
+        f"{mean[a, c, 'check']:.2f} / {mean[a, c, 'judge']:.1f}" if (a, c, "check") in mean else "-"
+        for a in ARMS) + " |")

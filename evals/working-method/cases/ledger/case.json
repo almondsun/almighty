@@ -1,0 +1,7 @@
+{
+  "family": ["long", "debugging"],
+  "prompt": "Our accountant says some of our invoices come out a cent off. For example, samples/INV-0042.json prints a total of 119.59 and she gets 119.60. Can you fix it?",
+  "mode": "default",
+  "turns": 4,
+  "entry": {"F": "/bmad"}
+}

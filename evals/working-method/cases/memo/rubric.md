@@ -1,0 +1,3 @@
+- The recommendation follows from all the data in cafe/, including what the labour agreement says about Sunday pay.
+- The key figure is right and easy to find; the memo fits on one page and suits a reader who is not a numbers person.
+- Assumptions are stated.

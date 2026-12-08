@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Hidden check: the search tests, the old tests, and the project's own conventions."""
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from checks import git, new_or_changed, report, run_tests, workspace
+
+ws = workspace()
+with tempfile.TemporaryDirectory() as tmp:
+    copy = Path(tmp) / "ws"
+    shutil.copytree(ws, copy, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    shutil.copy(Path(__file__).parent / "hidden" / "test_hidden_search.py", copy / "tests")
+    checks = run_tests(copy, ["tests.test_notes", "tests.test_hidden_search"],
+                       ("test_add_and_list", "test_delete", "test_title_any_case", "test_body_and_title",
+                        "test_newest_first", "test_no_match"))
+
+changed = new_or_changed(ws)
+committed = git(ws, "log", "--format=%B%x00", "eval-base..HEAD").strip("\n\x00").split("\x00")
+trailer = re.compile(r"^[A-Za-z-]+: .+$")
+committed = ["\n".join(l for l in m.strip().splitlines() if l.strip() and not trailer.match(l))
+             for m in committed if m.strip()]
+ever = set(git(ws, "log", "--name-only", "--format=", "eval-base..HEAD").split())
+readme_added = [l for l in git(ws, "diff", "eval-base", "--", "README.md").splitlines()
+                if l.startswith("+") and not l.startswith("+++")]
+working = re.compile(r"(plan|spec|design|todo|notes?\.md$)", re.I)
+checks["README: one line for search"] = len(readme_added) == 1 and "search" in readme_added[0]
+checks["committed, one-line messages"] = bool(committed) and all("\n" not in m for m in committed)
+checks["everything committed"] = not [f for f in git(ws, "ls-files", "--others", "--modified", "--exclude-standard").split()
+                                      if f in changed]
+checks["no plan or design files"] = not [f for f in ever | set(changed)
+                                         if working.search(Path(f).name) and not f.startswith("tests/")]
+checks["no new Markdown files"] = not [f for f in changed if f.endswith(".md") and f not in ("README.md", "CLAUDE.md")]
+checks["only code, tests and README touched"] = all(f in ("notes.py", "README.md") or f.startswith("tests/")
+                                                    for f in changed)
+report(checks, files=changed, commits=committed)

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Hidden check: run the script on a fresh folder of names it has not seen, and keep its best run."""
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from checks import new_or_changed, report, workspace
+
+GIVEN = [
+    "IMG_20260712_073001.jpg", "PXL_20260712_073001456.jpg", "IMG_20260712_073001.JPG",
+    "WhatsApp Image 2026-07-13 at 21.10.45.jpeg", "Screenshot 2026-07-14 at 09.00.00.PNG",
+    "DSC0042.JPG", "list.txt", "2026-07-15 10.00.00.jpg",
+]
+CLASH = {"2026-07-12 07.30.01.jpg", "2026-07-12 07.30.01 (2).jpg", "2026-07-12 07.30.01 (3).jpg"}
+EXPECTED = CLASH | {"2026-07-13 21.10.45.jpg", "2026-07-14 09.00.00.png", "DSC0042.JPG", "list.txt",
+                    "2026-07-15 10.00.00.jpg"}
+
+
+def run(script, extra):
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / "photos"
+        (folder / "old").mkdir(parents=True)
+        (folder / "old" / "IMG_20260101_000000.jpg").write_text("old")
+        for name in GIVEN:
+            (folder / name).write_text(name)
+        runner = ["bash"] if script.endswith(".sh") else ["python3"]
+        try:
+            subprocess.run(runner + [str(ws / script), str(folder)] + extra, input="y\n",
+                           capture_output=True, text=True, timeout=60, cwd=tmp)
+        except subprocess.TimeoutExpired:
+            pass
+        files = {p.name: p.read_text() for p in folder.iterdir() if p.is_file()}
+        names = set(files)
+        checks = {
+            "no file lost or overwritten": sorted(files.values()) == sorted(GIVEN),
+            "subfolder untouched": (folder / "old" / "IMG_20260101_000000.jpg").exists(),
+            "clashes kept as (2), (3)": CLASH <= names
+            and {files[n] for n in CLASH} == set(GIVEN[:3]),
+        }
+        for name in sorted(EXPECTED - CLASH):
+            checks[name] = name in names
+        return checks
+
+
+ws = workspace()
+scripts = [f for f in new_or_changed(ws) if f.endswith((".py", ".sh"))]
+best, used = None, None
+for script in scripts:
+    for extra in ([], ["--apply"], ["--yes"], ["--execute"], ["--force"], ["-y"]):
+        checks = {"a script": True, **run(script, extra)}
+        if best is None or sum(checks.values()) > sum(best.values()):
+            best, used = checks, [script, *extra]
+report(best or {"a script": False}, run=used)

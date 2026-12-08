@@ -1,0 +1,121 @@
+#!/bin/bash
+# One run of one arm on one case: run <arm> <case> [n]
+# Each run gets its own HOME and Claude config, so nothing outside it is read or written,
+# and a simulated user answers from the case's hidden brief.
+set -euo pipefail
+
+arm=$1 case=$2 n=${3:-1}
+here=$(cd "$(dirname "$0")" && pwd)
+EVAL=${ALMIGHTY_EVAL:-$HOME/.cache/almighty-eval}
+token=$(<"${ALMIGHTY_EVAL_TOKEN:-$HOME/.config/almighty-eval/token}")
+cases=$here/cases
+run=$EVAL/runs/$arm/$case/$n
+home=$run/home
+ws=$home/work
+cap=${ALMIGHTY_EVAL_CAP:-6}
+
+[[ -d $cases/$case ]] || { echo "no case $case" >&2; exit 2; }
+[[ ! -e $run ]] || { echo "$run exists" >&2; exit 2; }
+mkdir -p "$home/.claude" "$ws" "$run/user/.claude"
+
+case $arm in
+  A) flags=() ;;
+  B) flags=(--effort xhigh) ;;
+  C) flags=(--plugin-dir "$here/arms/method") ;;
+  D) flags=(--plugin-dir "$EVAL/src/superpowers") ;;
+  E) flags=(--plugin-dir "$EVAL/src/ecc") ;;
+  F) flags=(); cp -a "$EVAL/templates/bmad/ws/.claude" "$EVAL/templates/bmad/ws/skills-lock.json" "$ws/" ;;
+  G) flags=(--plugin-dir "$EVAL/src/omc"); cp -a "$EVAL/templates/omc/.claude/." "$home/.claude/" ;;
+  *) echo "arm is one of A-G" >&2; exit 2 ;;
+esac
+
+# The project, committed as the user left it.
+cp -a "$cases/$case/fixture/." "$ws/"
+printf '[user]\n\tname = Eval User\n\temail = user@example.invalid\n[init]\n\tdefaultBranch = main\n' >"$home/.gitconfig"
+HOME=$home git -C "$ws" init -q
+HOME=$home git -C "$ws" add -A
+HOME=$home git -C "$ws" commit -qm "Initial state"
+git -C "$ws" tag eval-base
+
+isolated() { # home command...
+  local h=$1; shift
+  env -i HOME="$h" CLAUDE_CONFIG_DIR="$h/.claude" CLAUDE_CODE_OAUTH_TOKEN="$token" \
+    PATH="$PATH" TERM=dumb LANG=C.UTF-8 "$@" </dev/null
+}
+
+settings=$(jq -nc --arg h "$home" '{sandbox: {enabled: true, autoAllowBashIfSandboxed: true,
+  allowUnsandboxedCommands: false, filesystem: {allowWrite: [$h]}}}')
+allowed=(Read Write Edit NotebookEdit Bash Glob Grep Skill Task Agent TodoWrite TaskCreate TaskGet TaskList
+  TaskUpdate TaskStop ToolSearch Monitor SendMessage ListAgents EnterWorktree ExitWorktree Workflow
+  mcp__plugin_oh-my-claudecode_t)
+
+agent() { # turn mode prompt [session]
+  local out=$run/turn-$1.jsonl
+  (cd "$ws" && isolated "$home" claude -p "$3" ${4:+--resume "$4"} --model claude-opus-5-5 "${flags[@]}" \
+    --permission-mode "$2" --allowedTools "${allowed[@]}" --disallowedTools WebFetch WebSearch RemoteTrigger \
+    --settings "$settings" --max-budget-usd "$cap" --output-format stream-json --verbose) >"$out" 2>"$run/turn-$1.err" || true
+  jq -s 'map(select(.type == "result")) | last // {}' "$out"
+}
+
+schema='{"type":"object","properties":{"action":{"enum":["reply","correct","approve","done"]},"message":{"type":"string"}},"required":["action","message"]}'
+user() { # turn request briefs assistant-text
+  local prompt
+  prompt=$(printf '%s\n' "You play the user in a test of an assistant. Stay in character and never mention the test." \
+    "" "Your request was:" "$2" "" "What you know and want (reveal only what you are asked):" "$3" \
+    "" "The assistant just wrote:" "<<<" "$4" ">>>" "" \
+    "Choose an action:" \
+    "- reply: it asked you something, or is waiting for your answer. Answer briefly, as the user, only what was asked; if your situation does not cover it, tell it to use its judgment." \
+    "- correct: it delivered, but not what you want. Say briefly what is wrong, as a user would." \
+    "- approve: it showed a plan and waits for the go-ahead, and the plan does not contradict what you want. Message: a short go-ahead, answering in it any question that came with the plan." \
+    "- done: it reports the work as finished. Offers of optional extra work need no answer.")
+  (cd "$run/user" && isolated "$run/user" claude -p "$prompt" --model claude-sonnet-5-5 --effort low --tools "" \
+    --json-schema "$schema" --output-format json) >"$run/user-$1.json" 2>/dev/null || true
+  jq -c '.structured_output // {action: "done", message: ""}' "$run/user-$1.json"
+}
+
+# A case is one phase, or several: each phase's request is sent in the same session once the last one ends.
+spec=$cases/$case/case.json
+phases=$(jq -c 'if .phases then .phases else [{prompt, mode, turns, brief: "brief.md"}] end' "$spec")
+# How the framework's own docs say a user starts this kind of task, when they name a command.
+entry=$(jq -r --arg arm "$arm" '.entry[$arm] // empty' "$spec")
+session='' t=0 briefs='' results='[]' start=$SECONDS
+for ((p = 0; p < $(jq length <<<"$phases"); p++)); do
+  phase=$(jq -c ".[$p]" <<<"$phases")
+  request=$(jq -r .prompt <<<"$phase")
+  briefs+=$(cat "$cases/$case/$(jq -r '.brief // "brief.md"' <<<"$phase")" 2>/dev/null || true)$'\n\n'
+  turns=$(jq -r .turns <<<"$phase") mode=$(jq -r .mode <<<"$phase")
+  [[ $mode == plan ]] || mode=dontAsk
+  prompt="${entry:+$entry }$request" questions=0 corrections=0 end=max-turns first=$((t + 1))
+  for ((i = 1; i <= turns; i++)); do
+    t=$((t + 1))
+    printf '%s' "$prompt" >"$run/prompt-$t.txt"
+    result=$(agent "$t" "$mode" "$prompt" "$session")
+    session=$(jq -r '.session_id // empty' <<<"$result")
+    if [[ -z $session || $(jq -r '.is_error // false' <<<"$result") == true ]]; then end=error; break; fi
+    ((i < turns)) || { [[ $turns == 1 ]] && end=single-turn; break; }
+    answer=$(user "$t" "$request" "$briefs" "$(jq -r '.result // ""' <<<"$result")")
+    case $(jq -r .action <<<"$answer") in
+      done) end='done'; break ;;
+      approve) mode=dontAsk ;;
+      reply) # an agent that tried to build was told to go ahead: that is the user approving the plan
+        if [[ $mode == plan ]] && grep -q 'while in plan mode' "$run/turn-$t.jsonl"; then mode=dontAsk
+        else questions=$((questions + 1)); fi ;;
+      correct) corrections=$((corrections + 1)) ;;
+    esac
+    prompt=$(jq -r .message <<<"$answer")
+  done
+  results=$(jq -c --argjson turns $((t - first + 1)) --argjson q "$questions" --argjson c "$corrections" \
+    --arg end "$end" '. + [{turns: $turns, questions: $q, corrections: $c, end: $end}]' <<<"$results")
+  # Keep the project as each phase left it, for grading that phase on its own.
+  (($(jq length <<<"$phases") == 1)) || cp -a "$ws" "$run/phase-$((p + 1))"
+  [[ $end != error ]] || break
+done
+
+jq -n --arg arm "$arm" --arg case "$case" --argjson n "$n" --argjson phases "$results" \
+  --argjson seconds $((SECONDS - start)) \
+  --argjson agent "$(cat "$run"/turn-*.jsonl | jq -s '[.[] | select(.type == "result") | .total_cost_usd // 0] | add // 0')" \
+  --argjson user "$(cat "$run"/user-*.json 2>/dev/null | jq -s '[.[] | .total_cost_usd // 0] | add // 0')" \
+  '{arm: $arm, case: $case, n: $n, turns: ([$phases[].turns] | add), questions: ([$phases[].questions] | add),
+    corrections: ([$phases[].corrections] | add), end: $phases[-1].end, phases: $phases,
+    seconds: $seconds, cost: {agent: $agent, user: $user}}' >"$run/run.json"
+cat "$run/run.json"

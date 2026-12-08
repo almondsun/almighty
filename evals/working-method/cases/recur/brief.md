@@ -1,0 +1,1 @@
+You wrote SPEC.md and everything you want is in it. When shown a plan, approve it unless it contradicts the spec. If asked anything the spec does not answer, tell them to use their judgment and say what they chose.

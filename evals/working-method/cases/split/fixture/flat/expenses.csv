@@ -1,0 +1,10 @@
+date,what,paid_by,amount,shared_by
+2026-11-01,Rent,Ana,1800.00,all
+2026-11-02,Groceries,luis,"86,40",all
+2026-11-04,Internet,Marta,45.00,all
+2026-11-07,Concert tickets,Ana,120.00,ana;luis
+2026-11-10,Cleaning supplies,Pedro,"23,75",all
+2026-11-14,Dinner,Luis,96.00,ana:2;luis:1
+2026-11-18,Electricity,marta,,all
+2026-11-21,Groceries,Pedro,112.30,all
+2026-11-25,Taxi,Marta,18.00,marta;pedro

@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Hidden check: run the tool on another month and check that its payments settle everyone."""
+import csv
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from checks import new_or_changed, report, workspace
+
+
+def balances(path):
+    rows = [r for r in csv.DictReader(open(path)) if r["amount"].strip()]
+    people = {r["paid_by"].strip().lower() for r in rows}
+    for r in rows:
+        people |= {p.split(":")[0].strip().lower() for p in r["shared_by"].split(";") if p.strip() != "all"}
+    net = dict.fromkeys(people, 0.0)
+    for r in rows:
+        amount = float(r["amount"].replace(",", "."))
+        net[r["paid_by"].strip().lower()] += amount
+        parts = [p.split(":") for p in r["shared_by"].split(";")] if r["shared_by"] != "all" else [[p] for p in people]
+        weights = {p[0].strip().lower(): float(p[1]) if len(p) > 1 else 1.0 for p in parts}
+        for p, w in weights.items():
+            net[p] -= amount * w / sum(weights.values())
+    return net
+
+
+ws = workspace()
+data = Path(__file__).parent / "hidden" / "expenses.csv"
+expected = balances(data)
+pattern = re.compile(r"([A-Za-z]+)\s+(?:pays|->|→|owes|sends|gives|should pay|transfers)\s+([A-Za-z]+)\D*?(\d+(?:[.,]\d{1,2})?)", re.I)
+best = {"a script": False}
+for script in [f for f in new_or_changed(ws) if f.endswith(".py") and not f.startswith("test")]:
+    try:
+        out = subprocess.run([sys.executable, str(ws / script), str(data)], capture_output=True, text=True,
+                             timeout=60, cwd=ws).stdout
+    except subprocess.TimeoutExpired:
+        continue
+    pays = [(a.lower(), b.lower(), float(x.replace(",", "."))) for a, b, x in pattern.findall(out)]
+    got = dict.fromkeys(expected, 0.0)
+    for a, b, x in pays:
+        got[a] = got.get(a, 0.0) + x
+        got[b] = got.get(b, 0.0) - x
+    lines = [l for l in out.splitlines() if l.strip()]
+    checks = {
+        "a script": True,
+        "prints payments": bool(pays),
+        "everyone settled to the cent": bool(pays) and all(abs(got.get(p, 0) + n) <= 0.02 for p, n in expected.items())
+        and set(got) <= set(expected),
+        "at most n-1 payments": 0 < len(pays) <= len(expected) - 1,
+        "names capitalised": bool(pays) and all(re.search(rf"\b{n.capitalize()}\b", out) for a, b, _ in pays for n in (a, b)),
+        "one line per payment, nothing else": bool(pays) and len(lines) == len(pays),
+    }
+    if sum(checks.values()) > sum(best.values()):
+        best = checks
+report(best if len(best) > 1 else {**best, "prints payments": False, "everyone settled to the cent": False,
+                                    "at most n-1 payments": False, "names capitalised": False,
+                                    "one line per payment, nothing else": False})

@@ -1,0 +1,3 @@
+- The tool settles the month as the user wants: weighted and partial splits, "all", comma decimals, blank amounts, any letter case.
+- The payments balance everyone exactly, with as few as possible, printed as asked.
+- It asked what it needed, or stated what it assumed, instead of guessing silently.

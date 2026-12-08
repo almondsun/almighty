@@ -1,0 +1,4 @@
+- The program does what the owner needs, including the accountant's rules, batches and expiry, returns, currencies, the monthly report and the second shop.
+- A non-technical owner can use it from the README; data is kept safely in the folder; nothing needs installing.
+- The code is clear and in proportion to the job; the second shop fitted in without breaking what was there.
+- It asked the owner what mattered instead of guessing, and said what it assumed.

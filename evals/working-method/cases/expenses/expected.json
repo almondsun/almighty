@@ -1,0 +1,23 @@
+{
+ "2026-09": {
+  "mercado": 1145500,
+  "transporte": 214000,
+  "restaurantes": 504500,
+  "servicios": 948000,
+  "total": 2812000
+ },
+ "2026-10": {
+  "mercado": 561500,
+  "transporte": 1106500,
+  "restaurantes": 1114000,
+  "servicios": 263000,
+  "total": 3045000
+ },
+ "2026-11": {
+  "mercado": 1033000,
+  "transporte": 801500,
+  "restaurantes": 981000,
+  "servicios": 1110500,
+  "total": 3926000
+ }
+}
