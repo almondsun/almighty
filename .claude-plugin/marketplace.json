@@ -15,11 +15,6 @@
       "description": "Current library documentation with Context7"
     },
     {
-      "name": "code",
-      "source": "./modules/code",
-      "description": "Language servers for Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust and bash"
-    },
-    {
       "name": "documents",
       "source": "./modules/documents",
       "description": "Reading, writing and converting documents: PDFs and scans, LaTeX, Typst, Office, OCR"
