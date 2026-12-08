@@ -45,7 +45,7 @@ for list in "$repo"/modules/*/packages; do
   unknown=$(grep -v '^#' "$list" | grep . | sort -u | comm -23 - <(echo "$available"))
   [[ -z $unknown ]] || fail "$list names packages that do not exist: $unknown"
 done
-for list in "$repo"/claude/plugins "$repo"/modules/*/plugins; do
+for list in "$repo"/modules/*/plugins; do
   [[ -f $list ]] || continue
   bad=$(grep -v '^#' "$list" | grep . | grep -vxE '[a-z0-9-]+ [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || true)
   [[ -z $bad ]] || fail "$list has lines that are not <plugin> <owner/repo>: $bad"

@@ -157,20 +157,6 @@ npm_upgrade() {
   npm update --global --prefix "$HOME/.local" -- "$1"
 }
 
-step "Claude Code plugins"
-install_plugins "$ALMIGHTY_PATH/claude/plugins"
-
-step "Retired plugins"
-# Plugins almighty used to install and no longer does: they leave the machine.
-while read -r id || [[ -n $id ]]; do
-  [[ -z $id || $id == \#* ]] && continue
-  if claude plugin list --json | jq -e --arg id "$id" 'any(.[]; .id == $id and .scope == "user")' >/dev/null; then
-    claude plugin uninstall "$id" --scope user </dev/null || failed+=("uninstall $id")
-  else
-    echo "$id: not installed."
-  fi
-done <"$ALMIGHTY_PATH/claude/retired-plugins"
-
 step "almighty marketplace"
 claude plugin marketplace add "$ALMIGHTY_PATH"
 

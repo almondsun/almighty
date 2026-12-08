@@ -32,8 +32,6 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 
 **Working method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), the user's choice, in every session ([Trial](docs/decisions/0009-bmad.md)). `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`, and the `method` module tells each session to build through it. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`.
 
-**Retired plugins:** `install` uninstalls the plugins listed in `claude/retired-plugins`, which almighty used to install.
-
 **Modules**, in `modules/`:
 - **web:** search with [Exa](https://exa.ai), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch`. A skill routes to both, inside bigger tasks too. Parallel sees every URL read through it. [Decision](docs/decisions/0004-web.md).
 - **library:** current documentation for libraries and APIs with [Context7](https://context7.com). [Decision](docs/decisions/0005-library.md).

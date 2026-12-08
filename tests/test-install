@@ -46,8 +46,6 @@ rm -f "$tmp/origin/modules/documents/"{uv-tools,npm-packages}
 jq '.plugins += [{"name":"empty","source":"./modules/empty"}, {"name":"edge","source":"./modules/edge"}]' \
   "$repo/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
-# A plugin from a decoy marketplace (added below) that almighty retired.
-printf '\nold@decoy\n' >>"$tmp/origin/claude/retired-plugins"
 git -C "$tmp/origin" init -q -b main
 git -C "$tmp/origin" add -A
 commit "$tmp/origin" initial
@@ -93,16 +91,10 @@ ln -s "$tmp/dotfiles/settings.json" "$CLAUDE_CONFIG_DIR/settings.json"
 
 # A plugin with the same name from another marketplace is not the listed one.
 mkdir -p "$tmp/decoy/.claude-plugin" "$tmp/decoy/exa/.claude-plugin"
-mkdir -p "$tmp/decoy/old/.claude-plugin"
-echo '{"name":"decoy","owner":{"name":"test"},"plugins":[{"name":"exa","source":"./exa"},{"name":"old","source":"./old"}]}' \
-  >"$tmp/decoy/.claude-plugin/marketplace.json"
+echo '{"name":"decoy","owner":{"name":"test"},"plugins":[{"name":"exa","source":"./exa"}]}' >"$tmp/decoy/.claude-plugin/marketplace.json"
 echo '{"name":"exa"}' >"$tmp/decoy/exa/.claude-plugin/plugin.json"
-echo '{"name":"old"}' >"$tmp/decoy/old/.claude-plugin/plugin.json"
 claude plugin marketplace add "$tmp/decoy" >/dev/null 2>&1 || fail "could not add the decoy marketplace"
 claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail "could not install the decoy plugin"
-
-# A plugin that almighty retired must leave the machine.
-claude plugin install old@decoy --scope user </dev/null >/dev/null 2>&1 || fail "could not install the plugin to retire"
 
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
@@ -116,7 +108,6 @@ for id in method@almighty exa@claude-plugins-official web@almighty \
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
-jq -e 'any(.[]; .id == "old@decoy") | not' <<<"$plugins" >/dev/null || fail "install did not remove a retired plugin"
 [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]] ||
   fail "install did not put the BMad Method's skills in ~/.claude/skills"
 method_hook=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/almighty/method" -path '*/hooks/session-start' -print -quit)
