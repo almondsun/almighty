@@ -58,8 +58,8 @@ export XDG_CONFIG_HOME="$tmp/home/.config" XDG_DATA_HOME="$tmp/home/.local/share
   XDG_STATE_HOME="$tmp/home/.local/state" XDG_CACHE_HOME="$tmp/home/.cache"
 export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
 mkdir -p "$HOME"
-# mise also reads config files from the working directory upwards: start
-# outside the user's home so it never finds the real ones.
+# Some tools read config files from the working directory upwards: start
+# outside the user's home so none finds the real ones.
 cd "$tmp"
 hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
