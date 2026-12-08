@@ -17,7 +17,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Capability | Tool | Decision |
 |---|---|---|
 | Code intelligence | Official LSP plugins for 8 languages, plus bash-language-server and shellcheck | [0006](decisions/0006-code.md) |
-| Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice; measured below Claude Code alone in conditions that did not set it up | [0009](decisions/0009-bmad.md) |
+| Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: the eval found no method clearly better, and did not run it set up | [0009](decisions/0009-bmad.md) |
 
 ## Assess
 
@@ -45,9 +45,9 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | MinerU's official skill | A 2.3 GB resident server, and it routes everything to MinerU ([0007](decisions/0007-documents.md)) | `mineru-kit` through the `documents` skill |
 | claude-mem | Eats into the quota; one incident launched 641 processes in 5 minutes ([ddewhurst](https://ddewhurst.com/blog/claude-mem-vs-auto-memory/)) | Native memory |
 | ruflo (claude-flow) | A SWE-bench claim that does not reproduce ([issue #600](https://github.com/ruvnet/ruflo/issues/600)), and a CVSS 10 flaw | Native subagents |
-| superpowers | No better than Claude Code alone; two of its three runs on the extreme case broke the accountant's rules ([0009](decisions/0009-bmad.md)) | The BMad Method |
-| ECC | No better than Claude Code alone, at about three times the cost ([0009](decisions/0009-bmad.md)) | The BMad Method |
-| oh-my-claudecode | About 39 state files left in every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
+| superpowers | Replaced by the user's choice of working method ([0009](decisions/0009-bmad.md)) | The BMad Method |
+| ECC | About three times the cost of Claude Code alone for the same result ([0009](decisions/0009-bmad.md)) | The BMad Method |
+| oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 | GSD, Spec Kit | No independent evidence that they beat Claude Code alone ([chaseai.io](https://chaseai.io/blog/gsd-vs-superpowers-vs-claude-code)) | The BMad Method |
 | Brave, Tavily, Firecrawl, Crawl4AI | A paid plan or a card, or a lower score | Exa and Parallel |
 | Nano Banana | No free tier | Cloudflare Workers AI (Assess) |

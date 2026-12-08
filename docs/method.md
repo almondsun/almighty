@@ -36,16 +36,16 @@ When the evidence does not settle it, measure with [`claude plugin eval`](https:
 
 ## 4. Decide
 
-The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed.
+The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed. A choice against the evidence enters as Trial, and its record says so.
 
 ## 5. Record
 
-One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out: the eval suite, in the module's `evals/`, and git hold the detail.
+One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out: the eval suite, in [`evals/`](../evals/), and git hold the detail.
 
 ## 6. Build and confirm
 
-- **Build** with the working method on [the Radar](radar.md): design, plan, tests first and an independent review. The design becomes the MADR. The plan is a working file and is not committed.
+- **Build** with the working method on [the Radar](radar.md). The design becomes the MADR. The plan is a working file and is not committed.
 - **Confirm** on a real machine:
   - `install` runs twice, and the second run changes nothing;
-  - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task; a subagent, which does not see skills, gets the right tools when Claude briefs it;
+  - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task; a subagent gets the right tools when Claude briefs it;
   - the three tests in `tests/` pass.
