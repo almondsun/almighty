@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: tex-results-column
-context:
-  scaffold_script: scaffold.sh

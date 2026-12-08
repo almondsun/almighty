@@ -51,13 +51,11 @@ Rules:
   - otherwise pdfLaTeX.
 - **Compile:** `latexmk -lualatex -interaction=nonstopmode -halt-on-error main.tex`, or `-xelatex` or `-pdf`. latexmk runs biber and the extra passes by itself. The full log is `main.log`.
 - **Package manuals:** `texdoc -lI <package>` lists the manuals' paths without opening a viewer; read that PDF.
-- **Diagnostics:** texlab reports errors after each edit, sometimes one edit late.
 
 ## Typst
 
 - **Compile:** `typst compile main.typ`, or `typst watch` while iterating.
 - **Fonts:** `typst fonts` lists the ones it can use.
-- **Diagnostics:** tinymist reports errors after each edit.
 
 ## Office files
 

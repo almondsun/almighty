@@ -1,1 +1,0 @@
-{"kind": "typ", "main": "main.typ", "expect": ["Efficiency", "37.5", "35.2", "34.1", "Pump A"], "regex": ["Pump A\\s+120\\s+3\\.2\\s+37\\.5", "Pump B\\s+95\\s+2\\.7\\s+35\\.2", "Pump C\\s+140\\s+4\\.1\\s+34\\.1", "best pump by efficiency is Pump A"]}

@@ -1,1 +1,0 @@
-{"kind": "tex", "main": "main.tex", "expect": ["Vectors", "Projections"], "source_absent": ["\\\\vect\\b"], "source_present": ["\\\\newcommand\\{\\\\vb\\}", "\\\\boldsymbol"]}

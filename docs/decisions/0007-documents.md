@@ -29,7 +29,7 @@ The tools must be free and run locally.
   - MinerU (`--tier basic`) for scans, formulas, tables and long PDFs;
   - a routing skill says which to use.
 - **Office:** `document-skills`, with every dependency, and the synced copies turned off ([0003](0003-claude-settings.md)).
-- **Writing:** full TeX Live, Typst, pandoc and LibreOffice. texlab and tinymist give diagnostics after every edit.
+- **Writing:** full TeX Live, Typst, pandoc and LibreOffice. Claude reads the errors when it compiles.
 - **OCR and PDF tools:** OCRmyPDF with Tesseract in every language, qpdf, pdftk and Poppler. Plus fonts metric-compatible with Office's.
 - **MinerU's memory:**
   - processing window 4 (`MINERU_PROCESSING_WINDOW_SIZE`);
@@ -40,6 +40,7 @@ The tools must be free and run locally.
 - **Rejected:**
   - Docling, markitdown and Tectonic: they measured below the chosen tools.
   - MinerU's official skill: a 2.3 GB resident server, and it sends everything to MinerU, handwriting included, where `Read` is better.
+  - texlab and tinymist, the LaTeX and Typst language servers, removed on 2026-12-08. On six LaTeX and Typst tasks with three runs each, their diagnostics tied with compiling alone on quality, cost and turns, and Claude never cited them ([eval](https://github.com/almondsun/almighty/tree/c9645aa/modules/documents/evals); [0006](0006-code.md) explains why diagnostics arrive late).
 
 ## Consequences
 
@@ -47,6 +48,7 @@ The tools must be free and run locally.
 - **MinerU's models** (about 0.8 GB) download on first use.
 - **Python:** the skills run on the system Python, so `python` must be `/usr/bin/python`.
 - **pdfium:** the module builds the AUR's `libpdfium`. Another pdfium provider must be removed first.
+- **texlab and tinymist:** a machine installed before 2026-12-08 keeps them until `sudo pacman -R texlab tinymist`.
 - **Licence:** MinerU's licence asks for a commercial licence only at very large scale.
 
 ## Confirmation
