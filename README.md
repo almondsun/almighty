@@ -55,7 +55,7 @@ Beside it go optional lists, one item per line:
 
 If an item fails, the rest still install and the failures are listed at the end.
 
-`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages and tools stay.
+`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages, tools and external plugins stay, and its decision record says how to remove them.
 
 **Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks.
 

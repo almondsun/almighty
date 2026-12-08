@@ -31,7 +31,7 @@ None at the moment. Earlier ideas are in [the 2026-12-04 research](https://githu
 | Keenable, You.com | No gain over Exa ([0004](decisions/0004-web.md)) | Exa |
 | Docling, markitdown (for reading), Tectonic | Measured below the chosen tools ([0007](decisions/0007-documents.md)) | MinerU and `Read`; TeX Live |
 | MinerU's official skill | A 2.3 GB resident server, and it routes everything to MinerU ([0007](decisions/0007-documents.md)) | `mineru-kit` through the `documents` skill |
-| Official LSP plugins, bash-language-server | Tied with Claude Code alone on quality, cost and turns, at gigabytes of memory per server ([0006](decisions/0006-code.md)) | Claude Code alone, which runs the compiler and the tests |
+| Official LSP plugins, bash-language-server | Tied with Claude Code alone on quality, cost and turns, while some servers take gigabytes of memory ([0006](decisions/0006-code.md)) | Claude Code alone, which runs the compiler and the tests |
 | Serena, codegraph | No accuracy gain over Claude Code alone in independent measurements ([0006](decisions/0006-code.md)) | Claude Code alone |
 | superpowers | Replaced by the user's choice of working method ([0009](decisions/0009-bmad.md)) | The BMad Method |
 | ECC | About three times the cost of Claude Code alone for the same result ([0009](decisions/0009-bmad.md)) | The BMad Method |
