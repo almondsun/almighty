@@ -20,9 +20,7 @@ texlive-langportuguese
 texlive-langspanish
 texlive-doc
 biber
-# LaTeX language server, and the tools some packages call: latexindent,
-# minted, svg.
-texlab
+# Tools some packages call: latexindent, minted, svg.
 dvisvgm
 perl-yaml-tiny
 perl-file-homedir
@@ -30,9 +28,8 @@ python-pygments
 inkscape
 ghostscript
 
-# Typst, and its language server.
+# Typst.
 typst
-tinymist
 
 # Conversion, Office files and PDF tools.
 pandoc-cli

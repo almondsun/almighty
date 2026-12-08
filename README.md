@@ -48,7 +48,6 @@ Each module is a Claude plugin in the `almighty` marketplace, which is this repo
 Beside it go optional lists, one item per line:
 - `packages` (`omarchy pkg add`; the missing ones go in one transaction);
 - `aur-packages`;
-- `mise-tools`;
 - `uv-tools` (`<tool> [uv tool install options]`);
 - `npm-packages` (installed under `~/.local`, and found by Node from any directory);
 - `plugins` (`<plugin> <owner/repo>`).
@@ -70,4 +69,4 @@ If an item fails, the rest still install and the failures are listed at the end.
 | Modularity | Each module can be replaced on its own. almighty installs them all. |
 | Installable | Works on any machine with Omarchy. |
 
-**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no registries or state machines of its own, and versions are managed by their owners: pacman, mise, uv, npm and the Claude plugin system. The repo holds what almighty is, not how it was decided: git history keeps that. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.
+**almighty is used, not maintained.** Its own code is only glue: small, idempotent, readable scripts. There are no registries or state machines of its own, and versions are managed by their owners: pacman, uv, npm and the Claude plugin system. The repo holds what almighty is, not how it was decided: git history keeps that. If a module needs more than a few dozen lines of its own, the chosen tool is not the right one.

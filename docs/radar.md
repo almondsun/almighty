@@ -30,6 +30,7 @@ None at the moment. Earlier ideas are in [the 2026-12-04 research](https://githu
 | Synced `deep-research` skill | Several times the cost and time of researching directly ([0004](decisions/0004-web.md)) | Direct research with the `web` module; the bundled `/deep-research` when the user types it |
 | Keenable, You.com | No gain over Exa ([0004](decisions/0004-web.md)) | Exa |
 | Docling, markitdown (for reading), Tectonic | Measured below the chosen tools ([0007](decisions/0007-documents.md)) | MinerU and `Read`; TeX Live |
+| texlab, tinymist | Tied with compiling alone on LaTeX and Typst tasks ([0007](decisions/0007-documents.md)) | The compiler's own errors |
 | MinerU's official skill | A 2.3 GB resident server, and it routes everything to MinerU ([0007](decisions/0007-documents.md)) | `mineru-kit` through the `documents` skill |
 | Official LSP plugins, bash-language-server | Tied with Claude Code alone on quality, cost and turns, while some servers take gigabytes of memory ([0006](decisions/0006-code.md)) | Claude Code alone, which runs the compiler and the tests |
 | Serena, codegraph | No accuracy gain over Claude Code alone in independent measurements ([0006](decisions/0006-code.md)) | Claude Code alone |

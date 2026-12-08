@@ -29,7 +29,7 @@ The tools must be free and run locally.
   - MinerU (`--tier basic`) for scans, formulas, tables and long PDFs;
   - a routing skill says which to use.
 - **Office:** `document-skills`, with every dependency, and the synced copies turned off ([0003](0003-claude-settings.md)).
-- **Writing:** full TeX Live, Typst, pandoc and LibreOffice. texlab and tinymist give diagnostics after every edit.
+- **Writing:** full TeX Live, Typst, pandoc and LibreOffice. Claude reads the errors when it compiles.
 - **OCR and PDF tools:** OCRmyPDF with Tesseract in every language, qpdf, pdftk and Poppler. Plus fonts metric-compatible with Office's.
 - **MinerU's memory:**
   - processing window 4 (`MINERU_PROCESSING_WINDOW_SIZE`);
@@ -40,6 +40,7 @@ The tools must be free and run locally.
 - **Rejected:**
   - Docling, markitdown and Tectonic: they measured below the chosen tools.
   - MinerU's official skill: a 2.3 GB resident server, and it sends everything to MinerU, handwriting included, where `Read` is better.
+  - texlab and tinymist, the LaTeX and Typst language servers. A light check of six tasks with three runs each, below the method's 10–20 since the `code` eval ([0006](0006-code.md)) had already shown how diagnostics behave: they tied with compiling alone on quality, cost and turns (every 95% interval held zero), and Claude never cited them ([eval](https://github.com/almondsun/almighty/tree/c9645aa/modules/documents/evals)).
 
 ## Consequences
 
@@ -47,6 +48,7 @@ The tools must be free and run locally.
 - **MinerU's models** (about 0.8 GB) download on first use.
 - **Python:** the skills run on the system Python, so `python` must be `/usr/bin/python`.
 - **pdfium:** the module builds the AUR's `libpdfium`. Another pdfium provider must be removed first.
+- **texlab and tinymist** were removed on 2026-12-08; a machine that had them keeps them until `omarchy pkg drop texlab tinymist`.
 - **Licence:** MinerU's licence asks for a commercial licence only at very large scale.
 
 ## Confirmation
@@ -58,3 +60,5 @@ The tools were tested on real files:
 - Office files created and edited.
 
 Fresh sessions then routed reading, Office and report tasks through the skill. [Full design](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-05-documents-design.md).
+
+After texlab and tinymist left, a fresh session loads the `documents` plugin with no language servers.

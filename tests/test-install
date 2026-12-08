@@ -29,16 +29,15 @@ echo '{"name":"edge"}' >"$tmp/origin/modules/edge/.claude-plugin/plugin.json"
 # A uv-tools line may carry uv's options after the tool, whose spec may have
 # extras and a version.
 printf '# comment\n\npycowsay[none]>=0.0.0.2 --python /usr/bin/python3\npyfiglet' >"$tmp/origin/modules/edge/uv-tools"
-# System packages that are already installed (so neither pacman nor the AUR is
-# called) and a small mise tool that is installed into the temporary mise.
+# System packages that are already installed, so neither pacman nor the AUR is
+# called.
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/packages"
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/aur-packages"
-printf '# comment\n\njq' >"$tmp/origin/modules/edge/mise-tools"
 # A small Node library, installed under the temporary home.
 printf '# comment\n\nms' >"$tmp/origin/modules/edge/npm-packages"
-# The real modules' system and mise lists are heavy and system-wide: not here.
+# The real modules' system lists are heavy and system-wide: not here.
 for module in "$tmp"/origin/modules/*/; do
-  [[ $module == */edge/ ]] || rm -f "$module"{packages,aur-packages,mise-tools}
+  [[ $module == */edge/ ]] || rm -f "$module"{packages,aur-packages}
 done
 # The documents module's uv tools and Node libraries take about 1 GB, and the
 # temporary directory may be a RAM disk.
@@ -55,17 +54,13 @@ git clone -q "$tmp/origin" "$clone"
 UV_CACHE_DIR=$(uv cache dir)
 UV_PYTHON_INSTALL_DIR=$(uv python dir)
 export UV_CACHE_DIR UV_PYTHON_INSTALL_DIR
-real_mise_config="${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml"
-real_mise_sum=$(sha256sum "$real_mise_config" 2>/dev/null || true)
 export XDG_CONFIG_HOME="$tmp/home/.config" XDG_DATA_HOME="$tmp/home/.local/share" \
   XDG_STATE_HOME="$tmp/home/.local/state" XDG_CACHE_HOME="$tmp/home/.cache"
 export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude" UV_TOOL_DIR="$tmp/uv-tools" UV_TOOL_BIN_DIR="$tmp/bin"
 mkdir -p "$HOME"
-# mise also reads config files from the working directory upwards: start
-# outside the user's home so it never finds the real ones.
+# Some tools read config files from the working directory upwards: start
+# outside the user's home so none finds the real ones.
 cd "$tmp"
-# A mise tool that is installed but not in the global config must be added to it.
-mise install jq >/dev/null 2>&1
 hook="$HOME/.config/omarchy/hooks/post-update.d/almighty.hook"
 
 # Passwordless sudo is machine-wide: the test must never turn it on for real.
@@ -116,10 +111,6 @@ grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
 [[ -L $HOME/.node_modules ]] || fail "install did not link ~/.node_modules"
 (cd / && node -e 'require("ms")') 2>/dev/null || fail "the npm library ms cannot be required from any directory"
-mise where jq >/dev/null 2>&1 || fail "the mise tool jq is not installed"
-mise ls --global --json | jq -e 'has("jq")' >/dev/null || fail "jq is installed but not in the global mise config"
-[[ $(sha256sum "$real_mise_config" 2>/dev/null || true) == "$real_mise_sum" ]] ||
-  fail "the test changed the real mise config"
 jq -e '.disableClaudeAiConnectors == true' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "settings.json does not turn claude.ai connectors off"
 jq -e '.skillOverrides["anthropic-skills:docx"] == "off" and .env.MINERU_PROCESSING_WINDOW_SIZE == "4" and .env.MINERU_MODEL_ONNX_DEVICE == "cpu"' \
@@ -189,7 +180,6 @@ done
   fail "the last line of a list without a trailing newline is ignored"
 [[ $(grep -cxF 'bash: already installed.' "$tmp/second.log") -eq 2 ]] ||
   { cat "$tmp/second.log"; fail "the packages and aur-packages lists were not both checked"; }
-grep -qxF 'jq: already installed.' "$tmp/second.log" || fail "the mise-tools list was not checked"
 grep -qxF 'pycowsay[none]>=0.0.0.2 --python /usr/bin/python3: already installed.' "$tmp/second.log" ||
   fail "a uv-tools line with options was not found installed"
 grep -qxF 'ms: already installed.' "$tmp/second.log" || fail "the npm-packages list was not checked"
