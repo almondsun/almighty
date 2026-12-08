@@ -30,8 +30,6 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 - The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
 - Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
 
-**Working method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), the user's choice, in every session ([Trial](docs/decisions/0009-bmad.md)). `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`, and the `method` module tells each session to build through it. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`.
-
 **Modules**, in `modules/`:
 - **web:** search with [Exa](https://exa.ai), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch`. A skill routes to both, inside bigger tasks too. Parallel sees every URL read through it. [Decision](docs/decisions/0004-web.md).
 - **library:** current documentation for libraries and APIs with [Context7](https://context7.com). [Decision](docs/decisions/0005-library.md).
@@ -42,6 +40,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
   - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
+- **method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) as the working method, the user's choice: a session hook has every session build through it. `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`. [Trial](docs/decisions/0009-bmad.md).
 
 ### How modules work
 

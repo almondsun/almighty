@@ -25,7 +25,7 @@ When the evidence settles the choice, go to step 4.
 
 ## 3. Prove
 
-When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents).
+When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents). When it cannot express the task (effort, plan mode, several turns), a harness of the decision's own does the same job, and leaves the repo for git history once the decision is recorded.
 
 - **Cases.** About 10–20 general, realistic tasks that anyone would ask, within the budget. Include cases that should use the module and cases that should not.
 - **Graders.** Check the outcome, not the path, and prefer deterministic graders.
@@ -36,7 +36,7 @@ When the evidence does not settle it, measure with [`claude plugin eval`](https:
 
 ## 4. Decide
 
-The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed.
+The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed. A choice against the evidence enters as Trial, and its record says so.
 
 ## 5. Record
 

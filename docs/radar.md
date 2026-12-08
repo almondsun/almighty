@@ -21,7 +21,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 
 ## Assess
 
-Candidates still to look at are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), with the tools it set aside.
+None at the moment. Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
 
 ## Hold
 
