@@ -8,6 +8,32 @@
       "mcp__plugin_exa_exa__agent_run_status"
     ]
   },
+  "deniedMcpServers": [
+    {
+      "serverName": "plugin:data:snowflake"
+    },
+    {
+      "serverName": "plugin:data:databricks"
+    },
+    {
+      "serverUrl": "https://bigquery.googleapis.com/mcp"
+    },
+    {
+      "serverUrl": "https://app.hex.tech/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.amplitude.com/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.eu.amplitude.com/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.atlassian.com/v1/mcp"
+    },
+    {
+      "serverUrl": "https://api.definite.app/v3/mcp/http"
+    }
+  ],
   "skipDangerousModePermissionPrompt": true,
   "disableClaudeAiConnectors": true,
   "skillOverrides": {

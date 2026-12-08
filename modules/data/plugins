@@ -1,0 +1,3 @@
+# External plugins the module needs: <plugin> <marketplace owner/repo>
+# Anthropic's data skills: analyze, explore, validate, statistics, SQL and charts.
+data anthropics/knowledge-work-plugins

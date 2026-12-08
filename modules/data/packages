@@ -1,0 +1,18 @@
+# Engines: DuckDB queries files of any size in SQL, streaming what does not fit
+# in memory; Polars and Arrow for dataframes and Parquet.
+duckdb
+python-duckdb
+python-polars
+python-pyarrow
+python-pandas
+python-numpy
+# Statistics, models and charts.
+python-scipy
+python-statsmodels
+python-scikit-learn
+python-matplotlib
+python-seaborn
+# Database clients: SQLite, PostgreSQL (psql) and MySQL/MariaDB.
+sqlite
+postgresql-libs
+mariadb-clients

@@ -11,6 +11,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Web search and reading | Exa to search; Parallel's `web_fetch` to read pages, PDFs and spreadsheets | [0004](decisions/0004-web.md) |
 | Library documentation | Context7, by the user's choice over a tie | [0005](decisions/0005-library.md) |
 | Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: the eval found no method clearly better, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
+| Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded by a routing skill, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
@@ -19,7 +20,13 @@ None at the moment.
 
 ## Assess
 
-None at the moment. Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
+| Capability | Candidates |
+|---|---|
+| Data engineering | dbt, dlt, SQLMesh |
+| BI and dashboards | Streamlit, Evidence |
+| Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source |
+
+Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
 
 ## Hold
 
@@ -35,6 +42,10 @@ None at the moment. Earlier ideas are in [the 2026-12-04 research](https://githu
 | Serena, codegraph | No accuracy gain over Claude Code alone in independent measurements ([0006](decisions/0006-code.md)) | Claude Code alone |
 | superpowers | Replaced by the user's choice of working method ([0009](decisions/0009-bmad.md)) | The BMad Method |
 | ECC | About three times the cost of Claude Code alone for the same result ([0009](decisions/0009-bmad.md)) | The BMad Method |
+| duckdb-skills | Left database copies and state files in projects, and its `read-memories` skill reads every past transcript ([0010](decisions/0010-data.md)) | Anthropic's `data` plugin, and DuckDB directly |
+| marimo-pair | Tied with Claude Code alone on data tasks ([0010](decisions/0010-data.md)) | Anthropic's `data` plugin |
+| Database MCP servers | The command-line clients do the same, and their read-only modes can be bypassed | `sqlite3`, `psql`, `mariadb`, DuckDB |
+| qsv, miller, xan, VisiData | DuckDB covers what they do | DuckDB |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 
 ## Native is enough
