@@ -30,7 +30,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 - The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
 - Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
 
-**Working method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), the user's choice, in every session ([Trial](docs/decisions/0009-bmad.md)). `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`), and the `method` module tells each session to build through it. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`.
+**Working method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), the user's choice, in every session ([Trial](docs/decisions/0009-bmad.md)). `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`, and the `method` module tells each session to build through it. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`.
 
 **Retired plugins:** `install` uninstalls the plugins listed in `claude/retired-plugins`, which almighty used to install.
 

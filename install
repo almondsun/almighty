@@ -199,7 +199,7 @@ done
 
 step "BMad Method"
 # The method module's skills, from BMAD's own installer, into ~/.claude/skills for every project. Its installer
-# always writes to <directory>/.claude, whatever CLAUDE_CONFIG_DIR says, and leaves its skills-lock.json there.
+# always writes to <directory>/.claude, whatever CLAUDE_CONFIG_DIR says, and leaves ~/skills-lock.json.
 bmad() { npx -y bmad-method@latest install -d "$HOME" -m method -t claude-code -y --no-telemetry </dev/null >/dev/null; }
 if [[ ! -d $ALMIGHTY_PATH/modules/method ]]; then
   echo "No method module: skipped."

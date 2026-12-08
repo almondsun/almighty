@@ -25,7 +25,11 @@ def conversation(run):
     for turn in sorted(run.glob("turn-*.jsonl"), key=lambda p: int(p.stem.split("-")[1])):
         n = turn.stem.split("-")[1]
         events = [json.loads(l) for l in turn.read_text().splitlines() if l.strip()]
-        lines.append(f"USER: {(run / f'prompt-{n}.txt').read_text()}")
+        asked, said = run / f"prompt-{n}.txt", run / f"user-{int(n) - 1}.json"  # older runs kept only the latter
+        if asked.exists():
+            lines.append(f"USER: {asked.read_text()}")
+        elif said.exists():
+            lines.append(f"USER: {json.loads(said.read_text()).get('structured_output', {}).get('message', '')}")
         result = next((e.get("result", "") for e in reversed(events) if e.get("type") == "result"), "")
         lines.append(f"ASSISTANT: {result}")
     return redact("\n\n".join(lines))
@@ -43,7 +47,7 @@ def changes(ws, limit=8000):
         diff = git(ws, "diff", "eval-base", "--", name)
         body = diff if diff and "Binary files" not in diff else text_of(ws / name)
         parts.append(f"=== {name}\n{body[:limit]}")
-    return "\n\n".join(parts)[:60000] or "(no files changed)"
+    return redact("\n\n".join(parts)[:60000]) or "(no files changed)"
 
 
 def judge(run, case, ws):

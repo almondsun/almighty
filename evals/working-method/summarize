@@ -13,7 +13,7 @@ T975 = [12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18,
 
 
 def t975(df):
-    return T975[max(1, min(round(df), len(T975))) - 1] if df < len(T975) + 0.5 else 1.96
+    return T975[max(1, int(df)) - 1] if df < len(T975) + 1 else 2.0  # degrees of freedom rounded down
 
 
 EVAL = Path(os.environ.get("ALMIGHTY_EVAL", Path.home() / ".cache/almighty-eval"))

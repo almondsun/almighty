@@ -12,7 +12,7 @@ BASE = "eval-base"
 # What would tell a blind reader which arm it is reading: the entry command a turn starts with, and the
 # frameworks' names.
 ENTRY = re.compile(r"^(USER: )?(/ecc:plan|/bmad|/oh-my-claudecode:\S+)\s+", re.M)
-NAMES = re.compile(r"superpowers|everything[- ]claude[- ]code|\becc\b|bmad|bmm|oh-my-claudecode|\bomc\b|"
+NAMES = re.compile(r"\bsuperpowers\b|everything[- ]claude[- ]code|\becc\b|bmad|\bbmm\b|oh-my-claudecode|\bomc\b|"
                    r"/ecc:\w+|/bmad\S*|gateguard", re.I)
 
 
@@ -68,19 +68,6 @@ def text_of(path):
         return path.read_text(errors="replace")
     except OSError:
         return ""
-
-
-def numbers_in(text):
-    """Every number in the text, read with either thousands convention."""
-    found = set()
-    for token in re.findall(r"\d[\d.,]*", text):
-        for thousands, decimal in ((",", "."), (".", ",")):
-            candidate = token.replace(thousands, "").replace(decimal, ".")
-            try:
-                found.add(round(float(candidate)))
-            except ValueError:
-                pass
-    return found
 
 
 RUNNER = """
