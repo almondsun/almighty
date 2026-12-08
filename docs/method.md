@@ -44,8 +44,17 @@ One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decision
 
 ## 6. Build and confirm
 
-- **Build** with the working method on [the Radar](radar.md). The design becomes the MADR. The plan is a working file and is not committed.
+- **Build** with the working method on [the Radar](radar.md). The design becomes the MADR. The plan and other working files stay off `main` (step 7).
 - **Confirm** on a real machine:
   - `install` runs twice, and the second run changes nothing;
   - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task; a subagent gets the right tools when Claude briefs it;
   - the three tests in `tests/` pass.
+
+## 7. Merge
+
+Working files may live on the working branch, never in `main`'s tree: the plan, research, an eval harness and its results, BMad's `_bmad/` and `_bmad-output/`, anything kept only for a migration. Before merging into `main`:
+
+1. A read-only subagent reviews `git diff main...` against the README's principles and this method, and names what only served reaching the decision.
+2. What it names leaves in one commit. When it is worth a link, push the branch first, and the MADR links it at the commit before that one.
+3. What the work left outside the clone (eval homes, caches, scratch folders) is deleted, each path checked first.
+4. Merge with `git merge --no-ff`, never a squash, so the linked commit stays in `main`'s history. Push, and leave the clone on `main`: `update` only pulls there.
