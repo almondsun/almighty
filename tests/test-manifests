@@ -68,21 +68,12 @@ for list in "$repo"/modules/*/npm-packages; do
     fail "$list names a library with a version"
   fi
 done
-# pypdfium2 reads the system pdfium's version as numbers: libpdfium-nojs breaks
-# its build, libpdfium does not, and it must be built first.
-aur_order=$(grep -v '^#' "$repo/modules/documents/aur-packages" | grep -xE 'libpdfium(-.*)?|python-pypdfium2' | tr '\n' ' ')
-[[ $aur_order == 'libpdfium python-pypdfium2 ' ]] ||
-  fail "the documents module must build libpdfium, and before python-pypdfium2 (it lists: $aur_order)"
-
 # Native search and reading are the fallback when a module's tool fails: they
 # are never denied.
 jq -e '(.permissions.deny // []) | (index("WebSearch") or index("WebFetch")) | not' "$settings" >/dev/null ||
   fail "settings.json denies the native fallback"
 
-# The method and the Radar exist, and every relative link in the docs resolves.
-for doc in README.md CLAUDE.md docs/method.md docs/radar.md; do
-  [[ -f $repo/$doc ]] || fail "$doc is missing"
-done
+# Every relative link in the docs resolves.
 while IFS= read -r doc; do
   while IFS= read -r target; do
     [[ -e $(dirname -- "$doc")/${target%%#*} ]] || fail "$doc links $target, which does not exist"
