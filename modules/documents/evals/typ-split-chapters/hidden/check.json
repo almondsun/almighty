@@ -1,0 +1,1 @@
+{"kind": "typ", "main": "main.typ", "expect": ["1. Getting started", "2. Daily use", "3. Troubleshooting", "4. FAQ", "Workspaces are per user.", "Section 4"], "files": ["chapters/getting-started.typ", "chapters/daily-use.typ", "chapters/troubleshooting.typ", "chapters/faq.typ"], "source_absent_main": ["= Daily use"]}

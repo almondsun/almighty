@@ -1,0 +1,20 @@
+{
+ "kind": "tex",
+ "main": "main.tex",
+ "expect": [
+  "Poeplau",
+  "Don",
+  "2015",
+  "Lal",
+  "2004",
+  "Science"
+ ],
+ "regex": [
+  "\\([^)]*Poeplau and Don,? 2015[^)]*\\)",
+  "\\([^)]*Lal,? 2004[^)]*\\)"
+ ],
+ "forbid": [
+  "Lal\\s*2004a",
+  "\\?\\?"
+ ]
+}

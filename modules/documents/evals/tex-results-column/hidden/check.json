@@ -1,0 +1,1 @@
+{"kind": "tex", "main": "main.tex", "expect": ["Cost", "0.00", "4.20", "Final moisture, drying time and cost"], "regex": ["sun\\s+11\\.8\\s+96\\s+0\\.00", "solar\\s+10\\.9\\s+52\\s+4\\.20", "shade\\s+12\\.4\\s+130\\s+0\\.00"]}
