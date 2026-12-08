@@ -25,7 +25,7 @@ When the evidence settles the choice, go to step 4.
 
 ## 3. Prove
 
-When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents). A capability that `claude plugin eval` cannot express, such as effort, plan mode or a conversation over several turns, gets its own harness in [`evals/`](../evals/), following the same guidance.
+When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents).
 
 - **Cases.** About 10–20 general, realistic tasks that anyone would ask, within the budget. Include cases that should use the module and cases that should not.
 - **Graders.** Check the outcome, not the path, and prefer deterministic graders.
@@ -40,7 +40,7 @@ The user decides, with the evidence in front of them. A tie keeps the native opt
 
 ## 5. Record
 
-One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out: the eval suite, in [`evals/`](../evals/), and git hold the detail.
+One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decisions/): the context, the options considered, the outcome and why, and how it was confirmed. Result tables stay out: git holds the detail.
 
 ## 6. Build and confirm
 
