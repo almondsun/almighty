@@ -25,7 +25,7 @@ The first method was home-made. Its bake-offs ran hundreds of sessions per modul
 Option 3, chosen by the user: nothing invented, each step backed by a published source. The text is [method.md](../method.md).
 - Evidence first. An eval runs only when the evidence does not settle the choice, on general cases, for about $20 per module.
 - Results live in git, not in the docs.
-- Plans are working files and are not committed.
+- Plans and other working files stay off `main`.
 
 ## Consequences
 
