@@ -33,7 +33,6 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 **Modules**, in `modules/`:
 - **web:** search with [Exa](https://exa.ai), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch`. A skill routes to both, inside bigger tasks too. Parallel sees every URL read through it. [Decision](docs/decisions/0004-web.md).
 - **library:** current documentation for libraries and APIs with [Context7](https://context7.com). [Decision](docs/decisions/0005-library.md).
-- **code:** language-server diagnostics after every edit for Python, TypeScript/JavaScript, Go, PHP, Lua, C/C++, Java, Rust and bash. [Trial](docs/decisions/0006-code.md).
 - **documents:**
   - native reading and [MinerU](https://github.com/opendatalab/MinerU) for PDFs;
   - Anthropic's Word, Excel, PowerPoint and PDF skills;
@@ -56,7 +55,7 @@ Beside it go optional lists, one item per line:
 
 If an item fails, the rest still install and the failures are listed at the end.
 
-`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages and tools stay.
+`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages, tools and external plugins stay, and its decision record says how to remove them.
 
 **Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks.
 

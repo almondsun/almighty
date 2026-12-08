@@ -1,4 +1,0 @@
-# mise tools, one per line, installed with `mise use --global`. Never a language
-# runtime: a global one would shadow the system's, which other programs need.
-# PHP language server, installed with the system npm and run by the system Node.js.
-npm:intelephense

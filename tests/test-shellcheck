@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Lints almighty's own scripts with shellcheck. They have no extension, so the
-# bash language server never sees them; this test does.
+# Lints almighty's own scripts with shellcheck.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-command -v shellcheck >/dev/null || fail "shellcheck is not installed (the code module installs it)"
+command -v shellcheck >/dev/null || fail "shellcheck is not installed: omarchy pkg add shellcheck"
 # The scripts at the top, the tests, and the modules' hook scripts.
 mapfile -t hooks < <(find "$repo/modules" -path '*/hooks/*' -type f ! -name '*.json')
 shellcheck --shell=bash "$repo/install" "$repo/update" "$repo"/tests/* "${hooks[@]}" || fail "shellcheck found problems"

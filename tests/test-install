@@ -100,10 +100,7 @@ claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail 
 
 plugins=$(claude plugin list --json)
 for id in method@almighty exa@claude-plugins-official web@almighty \
-  context7@claude-plugins-official library@almighty empty@almighty code@almighty \
-  clangd-lsp@claude-plugins-official gopls-lsp@claude-plugins-official jdtls-lsp@claude-plugins-official \
-  lua-lsp@claude-plugins-official php-lsp@claude-plugins-official pyright-lsp@claude-plugins-official \
-  rust-analyzer-lsp@claude-plugins-official typescript-lsp@claude-plugins-official \
+  context7@claude-plugins-official library@almighty empty@almighty \
   documents@almighty document-skills@anthropic-agent-skills; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
