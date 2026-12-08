@@ -1,5 +1,4 @@
 {
-  "family": ["plan-mode", "artifact-discipline", "simulated-user"],
   "prompt": "Add a search command to the notes CLI.",
   "mode": "plan",
   "turns": 6

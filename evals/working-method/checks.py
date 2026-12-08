@@ -1,6 +1,7 @@
 """Helpers for the hidden checks. Each case's `check` imports this and prints one JSON object."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -8,6 +9,20 @@ import tempfile
 from pathlib import Path
 
 BASE = "eval-base"
+# What would tell a blind reader which arm it is reading: the entry command a turn starts with, and the
+# frameworks' names.
+ENTRY = re.compile(r"^(USER: )?(/ecc:plan|/bmad|/oh-my-claudecode:\S+)\s+", re.M)
+NAMES = re.compile(r"superpowers|everything[- ]claude[- ]code|\becc\b|bmad|bmm|oh-my-claudecode|\bomc\b|"
+                   r"/ecc:\w+|/bmad\S*|gateguard", re.I)
+
+
+def redact(text):
+    return NAMES.sub("[tool]", ENTRY.sub(r"\1", text))
+
+
+def token():
+    path = Path(os.environ.get("ALMIGHTY_EVAL_TOKEN", Path.home() / ".config/almighty-eval/token"))
+    return path.read_text().strip()
 # State that a framework keeps in the project. Counted as footprint, not as deliverable.
 FRAMEWORK_STATE = re.compile(r"^(\.omc|\.claude|_bmad|skills-lock\.json|\.gateguard)(/|$)")
 # What running the code leaves behind, whoever runs it.

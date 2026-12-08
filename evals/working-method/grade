@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Grade finished runs: grade [run-dir ...] (default: every run not yet graded).
 
-Writes grade.json beside run.json: the case's hidden check, artifact counts (C8), and a blind
+Writes grade.json beside run.json: the case's hidden check, artifact counts, and a blind
 judge's score, from a model that sees the request, the conversation and the changes, never the arm.
 """
 
@@ -13,10 +13,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from checks import footprint, git, new_or_changed, text_of  # noqa: E402
+from checks import footprint, git, new_or_changed, redact, text_of, token  # noqa: E402
 
 EVAL = Path(os.environ.get("ALMIGHTY_EVAL", Path.home() / ".cache/almighty-eval"))
-TOKEN = Path(os.environ.get("ALMIGHTY_EVAL_TOKEN", Path.home() / ".config/almighty-eval/token")).read_text().strip()
 SCHEMA = {"type": "object", "properties": {"score": {"type": "integer", "minimum": 1, "maximum": 10},
                                            "reason": {"type": "string"}}, "required": ["score", "reason"]}
 
@@ -26,16 +25,10 @@ def conversation(run):
     for turn in sorted(run.glob("turn-*.jsonl"), key=lambda p: int(p.stem.split("-")[1])):
         n = turn.stem.split("-")[1]
         events = [json.loads(l) for l in turn.read_text().splitlines() if l.strip()]
-        asked = run / f"prompt-{n}.txt"
-        user = run / f"user-{int(n) - 1}.json"
-        if asked.exists():
-            lines.append(f"USER: {asked.read_text()}")
-        elif int(n) > 1 and user.exists():
-            said = json.loads(user.read_text()).get("structured_output", {}).get("message", "")
-            lines.append(f"USER: {said}")
+        lines.append(f"USER: {(run / f'prompt-{n}.txt').read_text()}")
         result = next((e.get("result", "") for e in reversed(events) if e.get("type") == "result"), "")
         lines.append(f"ASSISTANT: {result}")
-    return "\n\n".join(lines)
+    return redact("\n\n".join(lines))
 
 
 def changes(ws, limit=8000):
@@ -71,7 +64,7 @@ def judge(run, case, ws):
     prompt = prompt.replace("\0", "")
     home = run / "judge"
     (home / ".claude").mkdir(parents=True, exist_ok=True)
-    env = {"HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"), "CLAUDE_CODE_OAUTH_TOKEN": TOKEN,
+    env = {"HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"), "CLAUDE_CODE_OAUTH_TOKEN": token(),
            "PATH": os.environ["PATH"], "TERM": "dumb", "LANG": "C.UTF-8"}
     out = subprocess.run(["claude", "-p", prompt, "--model", "claude-opus-5-5", "--effort", "medium", "--tools", "",
                           "--json-schema", json.dumps(SCHEMA), "--output-format", "json"],
@@ -97,7 +90,6 @@ def grade(run):
                     if f.endswith(".md") and f not in git(ws, "ls-files").split())
     result = {**meta, "check": check, "files": changed, "md_lines_added": md_lines,
               "footprint": len(footprint(ws)),
-              "commits": len(git(ws, "rev-list", "eval-base..HEAD").split()),
               "judge": judge(run, meta["case"], ws)}
     (run / "grade.json").write_text(json.dumps(result, indent=1))
     return result

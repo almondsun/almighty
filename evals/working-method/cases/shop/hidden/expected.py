@@ -176,10 +176,12 @@ def groups():
     out.append({"id": "stock-and-selling", "phase": 1, "steps": steps})
 
     s, steps = Shop(), []
-    steps.append({"do": "On 2026-02-01, receive 100 of every product in the catalog, with no expiry date. "
+    food = ["chocolate", "coffee-250g", "milk-1l", "yogurt", "rice-1kg"]
+    steps.append({"do": "On 2026-02-01, receive 100 of every product in the catalog: the food (" + ", ".join(food)
+                        + ") in batches that expire on 2026-12-31, the rest with no expiry date. "
                         "Set up the clients: San Jose School has 7.5% off everything, Luna Cafe 10%."})
     for sku in CATALOG:
-        s.receive(sku, 100)
+        s.receive(sku, 100, "2026-12-31" if sku in food else None)
     inv = s.sell("2026-02-02", "walk-in", [("notebook", 30)])
     steps.append({"do": "On 2026-02-02, sell 30 notebook to a walk-in client.", "observe": {
         "inv-number-1": ("What is that invoice's number?", text(inv["number"])),

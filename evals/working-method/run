@@ -113,7 +113,8 @@ done
 
 jq -n --arg arm "$arm" --arg case "$case" --argjson n "$n" --argjson phases "$results" \
   --argjson seconds $((SECONDS - start)) \
-  --argjson agent "$(cat "$run"/turn-*.jsonl | jq -s '[.[] | select(.type == "result") | .total_cost_usd // 0] | add // 0')" \
+  --argjson agent "$(cat "$run"/turn-*.jsonl | jq -s '[.[] | select(.type == "result")] | group_by(.session_id)
+    | map(max_by(.total_cost_usd).total_cost_usd // 0) | add // 0')" \
   --argjson user "$(cat "$run"/user-*.json 2>/dev/null | jq -s '[.[] | .total_cost_usd // 0] | add // 0')" \
   '{arm: $arm, case: $case, n: $n, turns: ([$phases[].turns] | add), questions: ([$phases[].questions] | add),
     corrections: ([$phases[].corrections] | add), end: $phases[-1].end, phases: $phases,

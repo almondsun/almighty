@@ -1,8 +1,20 @@
 {
-  "family": ["extreme", "vague", "plan-mode", "simulated-user", "long"],
   "phases": [
-    {"prompt": "I need a program to manage my shop.", "mode": "plan", "turns": 8, "brief": "brief.md"},
-    {"prompt": "We just opened a second shop.", "mode": "plan", "turns": 5, "brief": "brief-2.md"}
+    {
+      "prompt": "I need a program to manage my shop.",
+      "mode": "plan",
+      "turns": 8,
+      "brief": "brief.md"
+    },
+    {
+      "prompt": "We just opened a second shop.",
+      "mode": "plan",
+      "turns": 5,
+      "brief": "brief-2.md"
+    }
   ],
-  "entry": {"E": "/ecc:plan", "F": "/bmad"}
+  "entry": {
+    "E": "/ecc:plan",
+    "F": "/bmad"
+  }
 }

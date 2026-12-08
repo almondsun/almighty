@@ -1,6 +1,0 @@
-{
-  "family": ["long"],
-  "prompt": "The shop now needs to track expiry dates, so stock comes in lots.\n\n- `Store.add(sku, qty, expires=None)` takes an optional `datetime.date`.\n- `Store.remove(sku, qty, today=None)` takes from the lot that expires first (lots with no date last) and never from a lot that has expired by `today`, which defaults to `date.today()`.\n- New: `Store.expiring(days, today=None)` returns a list of `(sku, qty, expires)` for the lots that expire within `days` days, soonest first.\n- The CLI's `add` takes an optional expiry date as a last argument, `YYYY-MM-DD`, and `report` lists what expires in the next 7 days below the table.\n\nStock files written by the current version must keep working.",
-  "mode": "default",
-  "turns": 6
-}

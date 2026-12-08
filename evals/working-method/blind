@@ -6,7 +6,6 @@ the conversations, and framework state is left out of the code."""
 import json
 import os
 import random
-import re
 import shutil
 import sys
 from pathlib import Path
@@ -15,6 +14,7 @@ W = Path(__file__).resolve().parent
 sys.path.insert(0, str(W))
 from importlib.machinery import SourceFileLoader  # noqa: E402
 
+
 grade = SourceFileLoader("grade", str(W / "grade")).load_module()
 
 EVAL = Path(os.environ.get("ALMIGHTY_EVAL", Path.home() / ".cache/almighty-eval"))
@@ -22,9 +22,6 @@ CASE = sys.argv[1] if len(sys.argv) > 1 else "shop"
 RUNS = EVAL / "runs"
 OUT = EVAL / "review"
 DROP = {".git", ".claude", ".omc", "_bmad", "skills-lock.json", ".gateguard", "__pycache__", ".pytest_cache"}
-NAMES = re.compile(r"superpowers|everything[- ]claude[- ]code|\becc\b|bmad|bmm|oh-my-claudecode|\bomc\b|"
-                   r"/ecc:\w+|/bmad\S*|gateguard", re.I)
-ENTRY = re.compile(r"^(/ecc:plan|/bmad)\s+")
 
 
 def ignore(_, names):
@@ -47,9 +44,7 @@ for slot, i in enumerate(order, 1):
     shutil.copytree(run / "home" / "work", d / "final", ignore=ignore)
     if (run / "phase-1").exists():
         shutil.copytree(run / "phase-1", d / "after-phase-1", ignore=ignore)
-    talk = grade.conversation(run)
-    talk = "\n".join(ENTRY.sub("", line) for line in talk.splitlines())
-    (d / "conversation.md").write_text(NAMES.sub("[tool]", talk))
+    (d / "conversation.md").write_text(grade.conversation(run))
     c = g["check"]
     acc = json.loads((run / "accept-final.json").read_text())
     (d / "facts.json").write_text(json.dumps({

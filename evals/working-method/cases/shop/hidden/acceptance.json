@@ -75,7 +75,7 @@
   "phase": 1,
   "steps": [
    {
-    "do": "On 2026-02-01, receive 100 of every product in the catalog, with no expiry date. Set up the clients: San Jose School has 7.5% off everything, Luna Cafe 10%."
+    "do": "On 2026-02-01, receive 100 of every product in the catalog: the food (chocolate, coffee-250g, milk-1l, yogurt, rice-1kg) in batches that expire on 2026-12-31, the rest with no expiry date. Set up the clients: San Jose School has 7.5% off everything, Luna Cafe 10%."
    },
    {
     "do": "On 2026-02-02, sell 30 notebook to a walk-in client.",

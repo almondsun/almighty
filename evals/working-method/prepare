@@ -13,10 +13,11 @@ fetch superpowers obra/superpowers v7.0.2
 fetch ecc affaan-m/everything-claude-code v2.2.3
 fetch omc Yeachan-Heo/oh-my-claudecode v5.8.10
 
-# Runs a command with the whole system read-only except one directory, which is also HOME.
+# Runs a command with the system read-only, the real home folders hidden, and one directory writable, which is
+# also HOME.
 contained() { # dir command...
   local dir=$1; shift
-  bwrap --ro-bind / / --tmpfs /tmp --bind "$dir" "$dir" --ro-bind "$EVAL/src" "$EVAL/src" \
+  bwrap --ro-bind / / --tmpfs /tmp --tmpfs /home --bind "$dir" "$dir" --ro-bind "$EVAL/src" "$EVAL/src" \
     --dev /dev --proc /proc --share-net --chdir "$dir/ws" \
     env -i HOME="$dir" CLAUDE_CONFIG_DIR="$dir/.claude" PATH="$PATH" TERM=dumb LANG=C.UTF-8 "$@" </dev/null
 }

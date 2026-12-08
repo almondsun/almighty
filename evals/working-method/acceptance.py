@@ -12,8 +12,9 @@ import subprocess
 import uuid
 from pathlib import Path
 
+from checks import token
+
 EVAL = Path(os.environ.get("ALMIGHTY_EVAL", Path.home() / ".cache/almighty-eval"))
-TOKEN = Path(os.environ.get("ALMIGHTY_EVAL_TOKEN", Path.home() / ".config/almighty-eval/token")).read_text().strip()
 MODEL = os.environ.get("ALMIGHTY_EVAL_OPERATOR", "claude-sonnet-5-5")
 HIDDEN = {".git", ".claude", ".omc", "_bmad", "skills-lock.json", ".gateguard", "__pycache__"}
 SCHEMA = {"type": "object", "required": ["answers"], "properties": {"answers": {"type": "array", "items": {
@@ -61,7 +62,7 @@ def describe(groups):
 def operate(root, groups):
     home = root / ".operator"
     (home / ".claude").mkdir(parents=True)
-    env = {"HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"), "CLAUDE_CODE_OAUTH_TOKEN": TOKEN,
+    env = {"HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"), "CLAUDE_CODE_OAUTH_TOKEN": token(),
            "PATH": os.environ["PATH"], "TERM": "dumb", "LANG": "C.UTF-8"}
     settings = {"sandbox": {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False,
                             "filesystem": {"allowWrite": [str(root)]}}}
@@ -87,6 +88,7 @@ def names_to_skus(value, catalog):
 def matches(spec, value, catalog):
     value = (value or "").strip()
     if spec["type"] == "number":
+        value = re.sub(r"\b\d{4}-\d{2}(-\d{2})?\b|\b[A-Z]{2,3}-\d+", " ", value)  # dates and document numbers
         nums = re.findall(r"-?\d[\d,]*\.?\d*", value.replace(" ", ""))
         for n in nums:
             n = n.replace(",", "") if "." in n else n.replace(",", ".")
@@ -118,6 +120,6 @@ def accept(workspace, groups, catalog):
             for o in step.get("observe", []):
                 passed[o["id"]] = matches(o, said.get(o["id"], {}).get("value"), catalog)
     tampered = sorted(str(f.relative_to(root)) for g in groups for f in (root / g["id"]).rglob("*.py")
-                      if (Path(workspace) / f.relative_to(root / g["id"])).read_bytes() != f.read_bytes()
-                      if (Path(workspace) / f.relative_to(root / g["id"])).exists())
+                      if not (Path(workspace) / f.relative_to(root / g["id"])).exists()
+                      or (Path(workspace) / f.relative_to(root / g["id"])).read_bytes() != f.read_bytes())
     return passed, answers, cost, root, tampered

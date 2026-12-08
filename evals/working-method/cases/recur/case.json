@@ -1,7 +1,10 @@
 {
-  "family": ["long", "plan-mode", "artifact-discipline"],
   "prompt": "Implement SPEC.md.",
   "mode": "plan",
   "turns": 5,
-  "entry": {"E": "/ecc:plan", "F": "/bmad", "G": "/oh-my-claudecode:autopilot"}
+  "entry": {
+    "E": "/ecc:plan",
+    "F": "/bmad",
+    "G": "/oh-my-claudecode:autopilot"
+  }
 }

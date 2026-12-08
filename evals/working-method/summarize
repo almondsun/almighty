@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the results: summarize [case ...]. Each arm against A, paired by case, with a 95% interval."""
+"""Print the results: summarize [case ...]. Each arm against A, with a 95% interval."""
 
 import json
 import os
@@ -7,6 +7,14 @@ import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+# Student's t at 97.5%, by degrees of freedom: with a handful of runs, 1.96 would claim too much.
+T975 = [12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13]
+
+
+def t975(df):
+    return T975[max(1, min(round(df), len(T975))) - 1] if df < len(T975) + 0.5 else 1.96
+
 
 EVAL = Path(os.environ.get("ALMIGHTY_EVAL", Path.home() / ".cache/almighty-eval"))
 ARMS = "ABCDEFG"
@@ -45,13 +53,17 @@ def delta(arm, metric):
         if len(a) < 2 or len(b) < 2:
             return "n/a"
         m = statistics.mean(a) - statistics.mean(b)
-        half = 1.96 * (statistics.variance(a) / len(a) + statistics.variance(b) / len(b)) ** 0.5
+        va, vb = statistics.variance(a) / len(a), statistics.variance(b) / len(b)
+        if va + vb == 0:
+            return f"{m:+.2f} ±0"
+        df = (va + vb) ** 2 / (va ** 2 / (len(a) - 1) + vb ** 2 / (len(b) - 1))  # Welch
+        half = t975(df) * (va + vb) ** 0.5
     else:  # several cases: paired by case
         d = [mean[arm, c, metric] - mean["A", c, metric] for c in cases
              if (arm, c, metric) in mean and ("A", c, metric) in mean]
         if len(d) < 2:
             return "n/a"
-        m, half = statistics.mean(d), 1.96 * statistics.stdev(d) / len(d) ** 0.5
+        m, half = statistics.mean(d), t975(len(d) - 1) * statistics.stdev(d) / len(d) ** 0.5
     mark = " *" if abs(m) > half else ""
     return f"{m:+.2f} ±{half:.2f}{mark}"
 
@@ -65,7 +77,8 @@ for arm in ARMS:
     if all(v != v for v in row):
         continue
     print(f"| {arm} | " + " | ".join(f"{v:.2f}" for v in row) + " |")
-print("\nΔ against A ± 1.96 SE: paired by case, or over runs when there is one case (* = the interval leaves out zero):\n")
+print("\nΔ against A with a 95% t interval: paired by case, or Welch over runs when there is one case"
+      " (* = the interval leaves out zero):\n")
 print("| Arm | " + " | ".join(METRICS) + " |")
 print("|---|" + "---|" * len(METRICS))
 for arm in ARMS[1:]:

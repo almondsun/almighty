@@ -1,3 +1,0 @@
-- The script renames as the user's brief says, including clashes, upper-case and `.jpeg` extensions, and files it must leave alone.
-- It never overwrites or deletes a file.
-- When it guessed something the user had not said, it says so.
