@@ -66,6 +66,7 @@ If an item fails, the rest still install and the failures are listed at the end.
 | Upstream first | Official tools and procedures maintained by their own developers. No forks, patches or middlemen. |
 | Zero cost | The only thing paid for is the Claude subscription. Local tools first; free hosted services where they are the best. |
 | Minimalism | The most capability with the least redundancy and complexity. |
+| Clean work | Each tool does the task as a senior professional would: rigorous and transparent, leaving in the user's projects only what the task needs, with no overhead. almighty itself is built the same way. |
 | Modularity | Each module can be replaced on its own. almighty installs them all. |
 | Installable | Works on any machine with Omarchy. |
 

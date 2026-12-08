@@ -10,13 +10,12 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Claude Code settings | Bypass mode, passwordless sudo, claude.ai connectors and duplicate synced skills off | [0003](decisions/0003-claude-settings.md) |
 | Web search and reading | Exa to search; Parallel's `web_fetch` to read pages, PDFs and spreadsheets | [0004](decisions/0004-web.md) |
 | Library documentation | Context7, by the user's choice over a tie | [0005](decisions/0005-library.md) |
+| Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: the eval found no method clearly better, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
 
-| Capability | Tool | Decision |
-|---|---|---|
-| Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: the eval found no method clearly better, and did not run it set up | [0009](decisions/0009-bmad.md) |
+None at the moment.
 
 ## Assess
 
