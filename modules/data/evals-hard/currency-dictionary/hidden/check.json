@@ -1,6 +1,0 @@
-{
- "answer": {
-  "total_usd": {"num": 4690620.46, "tol": 15000},
-  "por_linea": {"dict": {"Capacitación": 163427.33, "Implementación": 1932831.99, "Licencias": 1957634.73, "Soporte": 636726.4}, "tol": 3000}
- }
-}

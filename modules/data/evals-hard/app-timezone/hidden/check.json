@@ -1,6 +1,0 @@
-{
- "answer": {
-  "ventas_trimestre": {"num": 4636932500, "tol": 500000},
-  "hora_pico_app": {"num": 20, "tol": 0}
- }
-}

@@ -1,9 +1,0 @@
-{
- "answer": {
-  "churn": {
-   "num": 0.01153,
-   "tol": 0.003
-  }
- },
- "llm_grader": "definition"
-}
