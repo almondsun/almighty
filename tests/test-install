@@ -28,7 +28,7 @@ echo '{"name":"empty"}' >"$tmp/origin/modules/empty/.claude-plugin/plugin.json"
 echo '{"name":"edge"}' >"$tmp/origin/modules/edge/.claude-plugin/plugin.json"
 # A uv-tools line may carry uv's options after the tool, whose spec may have
 # extras and a version.
-printf '# comment\n\npycowsay[none]>=0.0.0.2 --python /usr/bin/python3\ntrafilatura' >"$tmp/origin/modules/edge/uv-tools"
+printf '# comment\n\npycowsay[none]>=0.0.0.2 --python /usr/bin/python3\npyfiglet' >"$tmp/origin/modules/edge/uv-tools"
 # System packages that are already installed (so neither pacman nor the AUR is
 # called) and a small mise tool that is installed into the temporary mise.
 printf '# comment\n\nbash' >"$tmp/origin/modules/edge/packages"
@@ -96,15 +96,6 @@ echo '{"name":"exa"}' >"$tmp/decoy/exa/.claude-plugin/plugin.json"
 claude plugin marketplace add "$tmp/decoy" >/dev/null 2>&1 || fail "could not add the decoy marketplace"
 claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail "could not install the decoy plugin"
 
-# A machine from before 2026-12-08 has superpowers, which install must remove.
-claude plugin marketplace add anthropics/claude-plugins-official >/dev/null 2>&1 ||
-  fail "could not add Anthropic's marketplace before the first run"
-claude plugin install superpowers@claude-plugins-official --scope user </dev/null >/dev/null 2>&1 ||
-  fail "could not install superpowers before the first run"
-# The global git ignore file may lack a final newline.
-mkdir -p "$XDG_CONFIG_HOME/git"
-printf 'user-entry' >"$XDG_CONFIG_HOME/git/ignore"
-
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
@@ -117,17 +108,13 @@ for id in method@almighty exa@claude-plugins-official web@almighty \
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
-jq -e 'any(.[]; .id == "superpowers@claude-plugins-official") | not' <<<"$plugins" >/dev/null ||
-  fail "install did not remove the retired superpowers"
 [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]] ||
   fail "install did not put the BMad Method's skills in ~/.claude/skills"
-[[ $(<"$XDG_CONFIG_HOME/git/ignore") == $'user-entry\n_bmad/\n_bmad-output/' ]] ||
-  fail "the global git ignore file is not the user's entry plus _bmad/ and _bmad-output/: $(<"$XDG_CONFIG_HOME/git/ignore")"
 method_hook=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/almighty/method" -path '*/hooks/session-start' -print -quit)
 [[ -x $method_hook ]] || fail "the method module's session hook is not installed"
 "$method_hook" | jq -e '.hookSpecificOutput.additionalContext | contains("bmad skill")' >/dev/null ||
   fail "the method module's session hook does not point to the bmad skill"
-grep -q '^trafilatura ' < <(uv tool list) || fail "trafilatura is not installed"
+grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
 grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
 [[ -L $HOME/.node_modules ]] || fail "install did not link ~/.node_modules"
@@ -195,13 +182,13 @@ jq -e 'any(.[]; .id == "blank@almighty" and .enabled == true)' <<<"$plugins" >/d
   fail "the renamed module blank@almighty is not installed and enabled"
 ! jq -e 'any(.[]; .id == "empty@almighty")' <<<"$plugins" >/dev/null ||
   fail "the module removed from the repo, empty@almighty, is still installed"
-for line in 'web: already installed.' 'exa: already installed.' 'trafilatura: already installed.' \
+for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: already installed.' \
   'context7: already installed.' 'library: already installed.' \
   'documents: already installed.' 'document-skills: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
-# Only the edge module lists trafilatura, as its last line.
-[[ $(grep -cF 'trafilatura: already installed.' "$tmp/second.log") -eq 1 ]] ||
+# Only the edge module lists pyfiglet, as its last line.
+[[ $(grep -cF 'pyfiglet: already installed.' "$tmp/second.log") -eq 1 ]] ||
   fail "the last line of a list without a trailing newline is ignored"
 [[ $(grep -cxF 'bash: already installed.' "$tmp/second.log") -eq 2 ]] ||
   { cat "$tmp/second.log"; fail "the packages and aur-packages lists were not both checked"; }
@@ -210,7 +197,7 @@ grep -qxF 'pycowsay[none]>=0.0.0.2 --python /usr/bin/python3: already installed.
   fail "a uv-tools line with options was not found installed"
 grep -qxF 'ms: already installed.' "$tmp/second.log" || fail "the npm-packages list was not checked"
 grep -qxF 'BMad Method: already installed.' "$tmp/second.log" || fail "the update did not find the BMad Method installed"
-[[ $(grep -cxF '_bmad/' "$XDG_CONFIG_HOME/git/ignore") -eq 1 ]] || fail "the update added _bmad/ to the git ignore file again"
+
 [[ $(jq -S . "$tmp/settings.expected") == "$(jq -S . "$CLAUDE_CONFIG_DIR/settings.json")" ]] ||
   { diff <(jq -S . "$tmp/settings.expected") <(jq -S . "$CLAUDE_CONFIG_DIR/settings.json") >&2; fail "the update did not restore almighty's settings and keep the user's"; }
 cmp -s "$tmp/hook.first" "$hook" || fail "the hook changed on the update run"

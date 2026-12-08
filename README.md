@@ -2,7 +2,7 @@
 
 The state of the art, well integrated, so that [Claude Code](https://code.claude.com) works as a general agent that does each thing very well: searching and reading the web, documents, code, and whatever comes next. It runs on any computer with [Omarchy](https://omarchy.org), and after the first install it needs no attention.
 
-almighty is only glue. Each capability is the best proven upstream tool for it, chosen by [the method](docs/method.md) and listed on [the Radar](docs/radar.md), and almighty installs and configures it.
+almighty is only glue. Each capability is an upstream tool chosen by [the method](docs/method.md) and listed on [the Radar](docs/radar.md), and almighty installs and configures it.
 
 ## Installation
 
@@ -18,19 +18,17 @@ almighty is only glue. Each capability is the best proven upstream tool for it, 
 
 ## Updating
 
-Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools (within the range each list line allows) and Node libraries (to the latest), which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
+Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools (within the range each list line allows), Node libraries and the BMad Method (to the latest), which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
 
 ## What it configures
 
-> **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and Claude Code runs without permission prompts. Install it only if you trust whoever can push here; otherwise, use a fork of your own.
+> **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and installs the latest releases of the tools it lists, the BMad Method among them; Claude Code runs without permission prompts. Install it only if you trust whoever can push here and those tools' publishers; otherwise, use a fork of your own.
 
 **Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules are added to the user's own rather than replacing them.
 - Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
 - Connectors from the claude.ai account are off in Claude Code, so its tools come from almighty. They keep working on claude.ai.
 - The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
 - Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
-
-**Working method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), in every session ([Trial](docs/decisions/0009-bmad.md)). `install` puts its skills in `~/.claude/skills`, and the `method` module tells each session to build through it. The `_bmad/` and `_bmad-output/` folders it creates in a project are ignored by git everywhere.
 
 **Modules**, in `modules/`:
 - **web:** search with [Exa](https://exa.ai), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch`. A skill routes to both, inside bigger tasks too. Parallel sees every URL read through it. [Decision](docs/decisions/0004-web.md).
@@ -42,7 +40,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
   - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
-- **method:** a session hook that makes the BMad Method the working method, described above. [Trial](docs/decisions/0009-bmad.md).
+- **method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) as the working method, the user's choice: a session hook has every session build through it. `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`. [Trial](docs/decisions/0009-bmad.md).
 
 ### How modules work
 
@@ -66,7 +64,7 @@ If an item fails, the rest still install and the failures are listed at the end.
 
 | Principle | In practice |
 |---|---|
-| Evidence-based | Each tool is chosen against the alternatives, native Claude Code included, by [the method](docs/method.md). |
+| Evidence-based | Each tool is chosen against the alternatives, native Claude Code included, by [the method](docs/method.md); where the user chooses against the evidence, the decision record says so. |
 | Upstream first | Official tools and procedures maintained by their own developers. No forks, patches or middlemen. |
 | Zero cost | The only thing paid for is the Claude subscription. Local tools first; free hosted services where they are the best. |
 | Minimalism | The most capability with the least redundancy and complexity. |

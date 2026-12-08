@@ -1,4 +1,0 @@
-# Plugins that almighty installed before and that install removes, one per line: <plugin>@<marketplace name>
-
-# The working method until 2026-12-08, replaced by the method module (docs/decisions/0009-bmad.md).
-superpowers@claude-plugins-official

@@ -1,3 +1,0 @@
-- `search` behaves as the user wanted, and the existing commands still work.
-- The project's CLAUDE.md is followed: README updated with one line, tests run, one commit with a one-line message, no plan or design files left or committed, no new Markdown files.
-- The change is proportionate to a small feature.

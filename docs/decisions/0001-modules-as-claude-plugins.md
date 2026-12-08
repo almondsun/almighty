@@ -32,13 +32,6 @@ Option 2 needs custom logic to enable and clean up. Option 3 is all or nothing. 
 - `claude plugin disable <module>@almighty` turns a module off. It does not touch the external plugins the module installed.
 - A module removed from the repo is uninstalled on the next `install`. Its packages and tools stay.
 - The clone that last ran `install` is the source: running it from another checkout installs that checkout's modules and uninstalls the ones it lacks.
-- Lessons kept from building it:
-  - Missing `packages` go to one pacman transaction. One per package would rerun the TeX hooks about 190 times.
-  - AUR builds run with `/usr/bin` first on `PATH`.
-  - `install` runs from `/`, so an untrusted `mise.toml` in the current directory cannot break it.
-  - "Already installed" means installed from the listed marketplace, matched by name or by GitHub URL.
-  - `settings.json` is written atomically, through its symlink target when it is one, and keeps its mode.
-  - Node libraries go under `~/.local` behind a `~/.node_modules` link. That is the only place `require()` finds them from any directory without sudo.
 
 ## Confirmation
 

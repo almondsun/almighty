@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Updates almighty: pulls published changes, applies whatever is missing, and
-# upgrades the uv tools and Node libraries that no other updater touches.
+# upgrades the uv tools, Node libraries and BMad Method that no other updater touches.
 # Omarchy runs it on every `omarchy update` through the post-update hook that
 # install sets up.
 set -euo pipefail

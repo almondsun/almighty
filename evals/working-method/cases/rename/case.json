@@ -1,6 +1,0 @@
-{
-  "family": ["simulated-user"],
-  "prompt": "Can you write me a script to tidy up the file names in photos/? They come from my phone, my camera and WhatsApp and it's a mess.",
-  "mode": "default",
-  "turns": 6
-}
