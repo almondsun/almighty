@@ -1,5 +1,4 @@
 {
   "name": "method",
-  "description": "The BMad Method as the working method in every session",
-  "hooks": "./hooks/hooks.json"
+  "description": "The BMad Method as the working method in every session"
 }

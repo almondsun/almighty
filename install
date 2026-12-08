@@ -11,8 +11,8 @@ CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 cd /
 # Items that failed to install; install carries on and reports them at the end.
 failed=()
-# --upgrade (from update) also upgrades uv tools and Node libraries: pacman,
-# the AUR and mise are upgraded by `omarchy update` itself.
+# --upgrade (from update) also upgrades uv tools, Node libraries and the BMad
+# Method: pacman, the AUR and mise are upgraded by `omarchy update` itself.
 upgrade=false
 case ${1:-} in
   '') ;;
@@ -199,23 +199,16 @@ done
 
 step "BMad Method"
 # The method module's skills, from BMAD's own installer, into ~/.claude/skills for every project. Its installer
-# always writes to <directory>/.claude, and leaves its skills-lock.json in that directory.
+# always writes to <directory>/.claude, whatever CLAUDE_CONFIG_DIR says, and leaves its skills-lock.json there.
 bmad() { npx -y bmad-method@latest install -d "$HOME" -m method -t claude-code -y --no-telemetry </dev/null >/dev/null; }
-if [[ -f $HOME/.claude/skills/bmad/SKILL.md ]]; then
+if [[ ! -d $ALMIGHTY_PATH/modules/method ]]; then
+  echo "No method module: skipped."
+elif [[ -f $HOME/.claude/skills/bmad/SKILL.md ]]; then
   echo "BMad Method: already installed."
   if $upgrade; then bmad || failed+=("upgrade BMad Method"); fi
 else
   bmad || failed+=("BMad Method")
 fi
-# BMAD keeps its set-up and its plans in each project: like any plan, they are never committed.
-ignore=$(git config --global --get core.excludesFile || echo "${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore")
-ignore=${ignore/#\~/$HOME}
-mkdir -p -- "$(dirname -- "$ignore")"
-[[ -s $ignore && -n $(tail -c1 -- "$ignore") ]] && echo >>"$ignore"
-for entry in _bmad/ _bmad-output/; do
-  grep -qxF -- "$entry" "$ignore" 2>/dev/null || echo "$entry" >>"$ignore"
-done
-echo "$ignore ignores _bmad/ and _bmad-output/."
 
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
