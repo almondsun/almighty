@@ -1,0 +1,7 @@
+{
+ "answer": {
+  "diferencia": {"any": [0.00377, 0.00544], "tol": 0.0012},
+  "p_valor": {"range": [0.1, 1.0]},
+  "significativo": {"bool": false}
+ }
+}
