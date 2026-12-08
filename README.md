@@ -42,7 +42,6 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
   - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
-- **method:** a session hook that makes the BMad Method the working method, described above. [Trial](docs/decisions/0009-bmad.md).
 
 ### How modules work
 

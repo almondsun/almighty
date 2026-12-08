@@ -1,6 +1,6 @@
 # How a tool gets into almighty
 
-almighty is the state of the art, well integrated, so that Claude Code does each thing very well for anyone. This method decides what "state of the art" means for each capability. Nothing in it is new: each step follows an established, published source, adapted to the lightest form that still gives an answer.
+What almighty is for is in [the README](../README.md). This method decides what "state of the art" means for each capability. Nothing in it is new: each step follows an established, published source, adapted to the lightest form that still gives an answer.
 
 ## 1. Lifecycle: the Radar
 
@@ -36,7 +36,7 @@ When the evidence does not settle it, measure with [`claude plugin eval`](https:
 
 ## 4. Decide
 
-The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed. A choice against the evidence enters as Trial, and its record says so.
+The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed.
 
 ## 5. Record
 
