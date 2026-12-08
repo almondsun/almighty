@@ -23,6 +23,11 @@
       "name": "method",
       "source": "./modules/method",
       "description": "The BMad Method as the working method in every session"
+    },
+    {
+      "name": "data",
+      "source": "./modules/data",
+      "description": "Data work: analysis and cleaning, statistics and ML, SQL, large files, charts and notebooks"
     }
   ]
 }

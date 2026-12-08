@@ -24,7 +24,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 
 > **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and installs the latest releases of the tools it lists, the BMad Method among them; Claude Code runs without permission prompts. Install it only if you trust whoever can push here and those tools' publishers; otherwise, use a fork of your own.
 
-**Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules are added to the user's own rather than replacing them.
+**Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules and denied MCP servers are added to the user's own rather than replacing them.
 - Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
 - Connectors from the claude.ai account are off in Claude Code, so its tools come from almighty. They keep working on claude.ai.
 - The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
@@ -39,7 +39,8 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
   - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
-- **method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) as the working method, the user's choice: a session hook has every session build through it. `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`. [Trial](docs/decisions/0009-bmad.md).
+- **data:** [Anthropic's data skills](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) for analysis, statistics, SQL and charts: a session hook has Claude load them for data work; DuckDB, Polars, SciPy, statsmodels, scikit-learn and the SQLite, PostgreSQL and MariaDB clients. The plugin's cloud servers are blocked: its skills work on local files and databases. [Decision](docs/decisions/0010-data.md).
+- **method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) as the working method, the user's choice: a session hook has every session build through it. `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`. [Decision](docs/decisions/0009-bmad.md).
 
 ### How modules work
 
@@ -66,6 +67,7 @@ If an item fails, the rest still install and the failures are listed at the end.
 | Upstream first | Official tools and procedures maintained by their own developers. No forks, patches or middlemen. |
 | Zero cost | The only thing paid for is the Claude subscription. Local tools first; free hosted services where they are the best. |
 | Minimalism | The most capability with the least redundancy and complexity. |
+| Clean work | Each tool does the task as a senior professional would: rigorous and transparent, leaving in the user's projects only what the task needs, with no overhead. almighty itself is built the same way. |
 | Modularity | Each module can be replaced on its own. almighty installs them all. |
 | Installable | Works on any machine with Omarchy. |
 

@@ -8,6 +8,32 @@
       "mcp__plugin_exa_exa__agent_run_status"
     ]
   },
+  "deniedMcpServers": [
+    {
+      "serverName": "plugin:data:snowflake"
+    },
+    {
+      "serverName": "plugin:data:databricks"
+    },
+    {
+      "serverName": "plugin:data:bigquery"
+    },
+    {
+      "serverName": "plugin:data:hex"
+    },
+    {
+      "serverName": "plugin:data:amplitude"
+    },
+    {
+      "serverName": "plugin:data:amplitude-eu"
+    },
+    {
+      "serverName": "plugin:data:atlassian"
+    },
+    {
+      "serverName": "plugin:data:definite"
+    }
+  ],
   "skipDangerousModePermissionPrompt": true,
   "disableClaudeAiConnectors": true,
   "skillOverrides": {

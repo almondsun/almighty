@@ -32,11 +32,12 @@ When the evidence does not settle it, measure with [`claude plugin eval`](https:
 - **Runs.** One run per case, with and without the module; 3 runs on the cases where the two disagree. Δ, the difference between the two, is what the module adds over native Claude Code.
 - **Budget.** About $20 per module. Ask before spending more.
 - **Transcripts.** Read them: a failure must be the agent's, not the grader's.
+- **Way of working.** A blind reviewer compares each run's response and what it left in the project, against criteria fixed before the runs.
 - **Reading Δ.** It counts only when its 95% interval, Δ ± 1.96 × the paired standard error, leaves out zero ([Adding error bars to evals](https://arxiv.org/abs/2411.00640)).
 
 ## 4. Decide
 
-The user decides, with the evidence in front of them. A tie keeps the native option unless the user weighs another gain, such as speed. A choice against the evidence enters as Trial, and its record says so.
+The user decides, with the evidence in front of them. Quality comes first: an option that measures worse than native is out. Among the rest, the one that works most professionally and cleanly wins, native included. A choice against the evidence enters as Trial, and its record says so.
 
 ## 5. Record
 

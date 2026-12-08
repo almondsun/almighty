@@ -80,7 +80,7 @@ export PATH="$tmp/shims:$PATH"
 # write through it, keep its mode, and leave no temporary file behind. It also
 # holds a permission rule of the user's own, which install must keep.
 mkdir -p "$CLAUDE_CONFIG_DIR" "$tmp/dotfiles"
-echo '{"permissions":{"deny":["Read(./user-secret)"]}}' >"$tmp/dotfiles/settings.json"
+echo '{"permissions":{"deny":["Read(./user-secret)"]},"deniedMcpServers":[{"serverName":"user-own"}]}' >"$tmp/dotfiles/settings.json"
 chmod 640 "$tmp/dotfiles/settings.json"
 ln -s "$tmp/dotfiles/settings.json" "$CLAUDE_CONFIG_DIR/settings.json"
 
@@ -122,6 +122,9 @@ jq -e '.skillOverrides["anthropic-skills:deep-research"] == "off"' "$CLAUDE_CONF
 jq -e --slurpfile a "$repo/claude/settings.json" '.permissions.deny == ["Read(./user-secret)"] + $a[0].permissions.deny
   and .permissions.defaultMode == "bypassPermissions"' "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
   fail "install did not append almighty's permission rules to the user's: $(jq -c .permissions "$CLAUDE_CONFIG_DIR/settings.json")"
+jq -e --slurpfile a "$repo/claude/settings.json" '.deniedMcpServers == [{serverName: "user-own"}] + $a[0].deniedMcpServers' \
+  "$CLAUDE_CONFIG_DIR/settings.json" >/dev/null ||
+  fail "install did not append almighty's denied MCP servers to the user's: $(jq -c .deniedMcpServers "$CLAUDE_CONFIG_DIR/settings.json")"
 grep -qx 'sudo passwordless permanent' "$tmp/sudo.log" || fail "install did not turn on passwordless sudo when it was missing"
 [[ -L $CLAUDE_CONFIG_DIR/settings.json ]] || fail "install replaced the settings.json link with a file"
 [[ $(stat -c %a "$tmp/dotfiles/settings.json") == 640 ]] || fail "install changed the mode of settings.json"
