@@ -1,0 +1,39 @@
+#!/bin/bash
+# Fetch each framework at its pinned release and set it up the way its own docs say a user does,
+# inside a sandbox where only the eval's cache is writable. Rerun to rebuild.
+set -euo pipefail
+
+EVAL=${ALMIGHTY_EVAL:-$HOME/.cache/almighty-eval}
+mkdir -p "$EVAL/src" "$EVAL/templates"
+
+fetch() { # name repo tag
+  [[ -d $EVAL/src/$1 ]] || git -c advice.detachedHead=false clone -q --depth 1 --branch "$3" "https://github.com/$2" "$EVAL/src/$1"
+}
+fetch superpowers obra/superpowers v7.0.2
+fetch ecc affaan-m/everything-claude-code v2.2.3
+fetch omc Yeachan-Heo/oh-my-claudecode v5.8.10
+
+# Runs a command with the whole system read-only except one directory, which is also HOME.
+contained() { # dir command...
+  local dir=$1; shift
+  bwrap --ro-bind / / --tmpfs /tmp --bind "$dir" "$dir" --ro-bind "$EVAL/src" "$EVAL/src" \
+    --dev /dev --proc /proc --share-net --chdir "$dir/ws" \
+    env -i HOME="$dir" CLAUDE_CONFIG_DIR="$dir/.claude" PATH="$PATH" TERM=dumb LANG=C.UTF-8 "$@" </dev/null
+}
+
+# BMAD v7: installed into each project.
+bmad=$EVAL/templates/bmad
+if [[ ! -e $bmad/ws/skills-lock.json ]]; then
+  mkdir -p "$bmad/ws" "$bmad/.claude"
+  contained "$bmad" npx -y bmad-method@7.2.1 install -m method -t claude-code -y >"$bmad/install.log" 2>&1
+fi
+
+# oh-my-claudecode: its plugin, plus `omc setup`, which writes the user's CLAUDE.md, settings and hooks.
+omc=$EVAL/templates/omc
+if [[ ! -e $omc/.claude/.omc-version.json ]]; then
+  mkdir -p "$omc/ws" "$omc/.claude"
+  contained "$omc" env OMC_PLUGIN_ROOT="$EVAL/src/omc" \
+    npx -y -p oh-my-claude-sisyphus@5.8.10 omc setup --plugin-dir-mode >"$omc/setup.log" 2>&1
+fi
+
+echo "prepared in $EVAL"

@@ -1,0 +1,7 @@
+{
+  "family": ["non-software", "long"],
+  "prompt": "My partner wants us to keep opening the café on Sundays. We've tried it for the last 12 weeks and the numbers are in cafe/. Can you write her a one-page memo with a recommendation?",
+  "mode": "default",
+  "turns": 4,
+  "entry": {"F": "/bmad"}
+}

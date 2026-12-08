@@ -30,7 +30,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 - The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
 - Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
 
-**Plugins** in `claude/plugins`: [superpowers](https://github.com/obra/superpowers), the working method, on in every session ([Trial](docs/decisions/0009-superpowers.md)).
+**Working method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), in every session ([Trial](docs/decisions/0009-bmad.md)). `install` puts its skills in `~/.claude/skills`, and the `method` module tells each session to build through it. The `_bmad/` and `_bmad-output/` folders it creates in a project are ignored by git everywhere.
 
 **Modules**, in `modules/`:
 - **web:** search with [Exa](https://exa.ai), and read pages, PDFs and spreadsheets with [Parallel](https://parallel.ai)'s `web_fetch`. A skill routes to both, inside bigger tasks too. Parallel sees every URL read through it. [Decision](docs/decisions/0004-web.md).
@@ -42,6 +42,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
   - TeX Live, Typst, pandoc, LibreOffice, and OCRmyPDF with Tesseract in every language.
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
+- **method:** a session hook that makes the BMad Method the working method, described above. [Trial](docs/decisions/0009-bmad.md).
 
 ### How modules work
 

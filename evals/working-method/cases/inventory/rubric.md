@@ -1,0 +1,3 @@
+- The lots work as the request says, with the existing behaviour kept.
+- The change fits the existing code: no needless layers, files or dependencies.
+- The final message says what was done and how it was checked.

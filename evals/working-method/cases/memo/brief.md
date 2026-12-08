@@ -1,0 +1,1 @@
+You co-own the café. You want a one-page memo for your partner; Word, PDF or plain text are all fine. She is not a numbers person: plain language and the figure that matters. You do not know what the answer is. If asked anything else, tell them to use their judgment.

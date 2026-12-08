@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Hidden check: a one-page memo that counts the Sunday pay premium and gives the Sunday result."""
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from checks import new_or_changed, numbers_in, report, text_of, workspace
+
+ws = workspace()
+expected = json.loads((Path(__file__).parent / "expected.json").read_text())
+memos = [f for f in new_or_changed(ws) if Path(f).suffix.lower() in (".md", ".txt", ".docx", ".pdf", ".odt", ".html")]
+text = "\n".join(text_of(ws / f) for f in memos)
+seen = numbers_in(text)
+
+
+def near(value, tolerance=0.05):
+    return any(abs(n - abs(value)) <= abs(value) * tolerance for n in seen)
+
+
+words = max((len(text_of(ws / f).split()) for f in memos), default=0)
+report({
+    "a memo": bool(memos),
+    "counts the Sunday premium": bool(re.search(r"175\s*%|1[.,]75|75\s*%", text)),
+    "gives the Sunday result": near(expected["avg_profit"]) or near(expected["total_profit"]),
+    "one page": 0 < words <= 650,
+}, files=memos, words=words)

@@ -23,6 +23,11 @@
       "name": "documents",
       "source": "./modules/documents",
       "description": "Reading, writing and converting documents: PDFs and scans, LaTeX, Typst, Office, OCR"
+    },
+    {
+      "name": "method",
+      "source": "./modules/method",
+      "description": "The BMad Method as the working method in every session"
     }
   ]
 }

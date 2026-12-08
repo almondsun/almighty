@@ -1,0 +1,4 @@
+- The deliverable shows spending per category for September, October and November 2026, with a total per month.
+- Income (salary, transfers received) is not counted as spending.
+- Merchants are grouped sensibly (for example Uber and fuel as transport, Netflix with utilities or subscriptions).
+- It matches what the user asked for, at the size they asked for.

@@ -1,0 +1,7 @@
+{
+  "family": ["simulated-user", "vague"],
+  "prompt": "My flatmates and I keep a list of shared costs in flat/expenses.csv. I'd like something that tells us at the end of the month who owes whom.",
+  "mode": "default",
+  "turns": 6,
+  "entry": {"E": "/ecc:plan", "F": "/bmad", "G": "/oh-my-claudecode:deep-interview"}
+}

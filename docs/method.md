@@ -25,7 +25,7 @@ When the evidence settles the choice, go to step 4.
 
 ## 3. Prove
 
-When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents).
+When the evidence does not settle it, measure with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), following Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Writing effective tools for agents](https://www.anthropic.com/research/writing-tools-for-agents). A capability that `claude plugin eval` cannot express, such as effort, plan mode or a conversation over several turns, gets its own harness in [`evals/`](../evals/), following the same guidance.
 
 - **Cases.** About 10–20 general, realistic tasks that anyone would ask, within the budget. Include cases that should use the module and cases that should not.
 - **Graders.** Check the outcome, not the path, and prefer deterministic graders.
@@ -44,7 +44,7 @@ One [MADR](https://adr.github.io/madr/) per decision, in [`decisions/`](decision
 
 ## 6. Build and confirm
 
-- **Build** with [superpowers](https://github.com/obra/superpowers): design, plan, TDD and an independent review. The design becomes the MADR. The plan is a working file and is not committed.
+- **Build** with the working method on [the Radar](radar.md): design, plan, tests first and an independent review. The design becomes the MADR. The plan is a working file and is not committed.
 - **Confirm** on a real machine:
   - `install` runs twice, and the second run changes nothing;
   - fresh `claude -p` sessions show that the capability works and that Claude reaches for it on its own, including inside a larger task; a subagent, which does not see skills, gets the right tools when Claude briefs it;

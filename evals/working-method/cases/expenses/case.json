@@ -1,0 +1,6 @@
+{
+  "family": ["non-software", "simulated-user"],
+  "prompt": "My bank export is in movimientos.csv. Can you show me where my money goes each month?",
+  "mode": "default",
+  "turns": 6
+}

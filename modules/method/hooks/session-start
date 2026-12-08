@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Tells every session that the BMad Method, which install puts in ~/.claude/skills, is the working method.
+jq -n --arg c "The BMad Method is the working method on this machine. Before work that builds or changes \
+something (software, a document, a plan), load the bmad skill: the BMad Agent picks the route, from a direct \
+bmad-build for a small, clear job to analysis, requirements, architecture and stories for a large one, and runs \
+bmad setup first in a project that has no _bmad/ folder. Questions, lookups and trivial edits do not need it." \
+  '{hookSpecificOutput: {hookEventName: "SessionStart", additionalContext: $c}}'

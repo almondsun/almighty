@@ -1,0 +1,6 @@
+{
+  "family": ["trivial"],
+  "prompt": "Fix the typo \"recieve\" in README.md.",
+  "mode": "default",
+  "turns": 1
+}
