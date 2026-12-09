@@ -1,0 +1,4 @@
+dagster==1.13.32
+dagster-dg-cli==1.13.32
+duckdb==2.0.1
+pandas
