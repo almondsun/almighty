@@ -23,7 +23,7 @@ The first method was home-made. Its bake-offs ran hundreds of sessions per modul
 ## Decision outcome
 
 Option 3, chosen by the user: nothing invented, each step backed by a published source. The text is [method.md](../method.md).
-- Evidence first. An eval runs only when the evidence does not settle the choice, on general cases, for about $20 per module.
+- Evidence first. An eval runs only when the evidence does not settle the choice, on general cases, within a budget agreed with the user.
 - Results live in git, not in the docs.
 - Plans and other working files stay off `main`.
 
@@ -35,4 +35,4 @@ Option 3, chosen by the user: nothing invented, each step backed by a published 
 
 ## Confirmation
 
-[0006](0006-code.md) was the first module decision to follow method.md end to end.
+[0006](0006-code.md) followed method.md end to end.

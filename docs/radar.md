@@ -32,9 +32,9 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 
 | Tool | Why | Use instead |
 |---|---|---|
-| Trafilatura, defuddle | Below Parallel and native `WebFetch` when Claude reads pages ([0004](decisions/0004-web.md)) | Parallel `web_fetch` |
+| Trafilatura, defuddle | Below Parallel when Claude reads pages ([0004](decisions/0004-web.md)) | Parallel `web_fetch` |
 | Jina's reader | Very verbose ([0004](decisions/0004-web.md)) | Parallel `web_fetch` |
-| DeepWiki | Never called in the eval, and no gain over Context7 ([0005](decisions/0005-library.md)) | Context7 |
+| DeepWiki | Never called in the eval ([0005](decisions/0005-library.md)) | Context7 |
 | Synced `deep-research` skill | Several times the cost and time of researching directly ([0004](decisions/0004-web.md)) | Direct research with the `web` module; the bundled `/deep-research` when the user types it |
 | Keenable, You.com | No gain over Exa ([0004](decisions/0004-web.md)) | Exa |
 | Docling, markitdown (for reading), Tectonic | Measured below the chosen tools ([0007](decisions/0007-documents.md)) | MinerU and `Read`; TeX Live |

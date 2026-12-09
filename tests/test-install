@@ -142,7 +142,7 @@ claude plugin marketplace list --json |
   fail "the almighty marketplace does not point to $clone"
 [[ -f $hook ]] || fail "install did not install $hook"
 bash -n "$hook" || fail "the hook is not valid bash"
-grep -qF "timeout 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
+grep -qF "timeout -k 1m 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update

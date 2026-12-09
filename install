@@ -203,11 +203,12 @@ fi
 
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
-# The update runs before the rest of Omarchy's: past 30 minutes it is stopped,
-# Omarchy reports the hook as failed and carries on.
+# It runs before Omarchy's mise, AUR and boot-check steps: past 30 minutes it is
+# stopped, Omarchy reports the hook as failed and carries on. Under timeout,
+# Ctrl-C does not stop almighty's part of the update.
 hook_dir=$(mktemp -d)
 trap 'rm -rf -- "$hook_dir"' EXIT
-printf '#!/bin/bash\nexec timeout 30m %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
+printf '#!/bin/bash\nexec timeout -k 1m 30m %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
 omarchy hook install post-update "$hook_dir/almighty.hook"
 
 if ((${#failed[@]})); then

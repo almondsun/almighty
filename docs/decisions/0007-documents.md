@@ -63,4 +63,4 @@ Fresh sessions then routed reading, Office and report tasks through the skill. [
 
 After texlab and tinymist left, a fresh session loads the `documents` plugin with no language servers.
 
-Rechecked on 2026-12-09 with every almighty module installed. Fresh sessions loaded the skill to convert a PDF to Word and to make a printable PDF, and read a short PDF with native `Read`.
+Rechecked on 2026-12-09 with every almighty module installed. Fresh sessions loaded the skill to convert a PDF to Word and to make a PDF, and read a short PDF with native `Read`.
