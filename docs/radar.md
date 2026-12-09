@@ -23,7 +23,6 @@ None at the moment.
 | Capability | Candidates |
 |---|---|
 | Data engineering | SQLMesh: not in the eval of [0011](decisions/0011-pipelines.md) |
-| BI and dashboards | Streamlit, Evidence |
 | Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
 Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
@@ -51,6 +50,11 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | dlthub-init | About 30 files added to every project, with no gain ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | Astronomer's agents | Within noise of Claude Code with the `data` module on Airflow, at about a quarter more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | Dagster's skills | No gain over Claude Code with the `data` module on Dagster ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
+| Hook naming `data:build-dashboard` | No gain over Claude Code with the `data` module, which loaded it on most new dashboards anyway, and one missed case ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
+| Streamlit's official skill | No gain over Claude Code with the `data` module, at about two thirds more cost ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
+| Posit's Shiny skills | No gain over Claude Code with the `data` module, at about a quarter more cost, and unrequested test files ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
+| HoloViz's skills | No gain over Claude Code with the `data` module on Panel, at about half more cost ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
+| Evidence, Observable Framework, Rill | Not measured: Evidence's agent tools come only with its hosted Studio, Observable Framework is in maintenance mode, Rill needs its own server ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 
 ## Native is enough
