@@ -30,7 +30,7 @@ Rejected without an eval, on what they offer:
 
 Option 1. No other option improved Claude's work, and every one cost more.
 
-[The eval](https://github.com/almondsun/almighty/tree/6b98bc5/modules/data/evals) has 10 cases at Streamlit 1.68, Shiny 1.9 and Panel 1.11:
+[The eval](https://github.com/almondsun/almighty/tree/febccfd/modules/data/evals) has 10 cases at Streamlit 1.68, Shiny 1.9 and Panel 1.11:
 - three open requests for a new dashboard: sales KPIs with a region filter, last week's KPIs from the project's SQLite database, and a purchase funnel;
 - two Streamlit apps: KPIs that ignore the filter, and a new page in a multipage app;
 - two Shiny apps: a date range with an inclusive end, and broken reactivity;
