@@ -21,13 +21,13 @@ The usual failure is a pipeline that runs once and is right, then goes wrong on 
 3. **[dbt Labs' agent skills](https://github.com/dbt-labs/dbt-agent-skills)** (`dbt` plugin 1.6.0, commit b8facde), with the hook naming them.
 4. **[dlthub-init](https://pypi.org/project/dlthub-init/)** 0.4.0, dltHub's AI workbench. It adds skills, rules, an MCP server and `.dlt/` scaffolding to the project.
 5. **[Astronomer's agents](https://github.com/astronomer/agents)** (commit ca2d2e7), for Airflow.
-6. **[Dagster's skills](https://github.com/dagster-io/skills)** (commit a1d89d1): the `dagster` plugin 1.13.1, without its cloud server, with the hook naming its skill.
+6. **[Dagster's skills](https://github.com/dagster-io/skills)** (commit a1d89d1): the `dagster` plugin 1.13.1, without its cloud server, with the hook naming its skill, which replaced the deprecated `dagster-expert` stub.
 
 ## Decision outcome
 
 Option 1. No other option improved Claude's way of working, and most cost more.
 
-[The eval](https://github.com/almondsun/almighty/tree/pipelines/modules/data/evals) has 13 cases at dbt 2.0 (Fusion), dlt 1.33, Airflow 3.4 and Dagster 1.13. Its hazards are left for Claude to discover, not stated:
+[The eval](https://github.com/almondsun/almighty/tree/pipelines/modules/data/evals) has 13 cases at dbt 2.0 (Fusion), dlt 1.33, Airflow 3.4 and Dagster 1.13. Most of its hazards are left for Claude to discover:
 - paginated and rate-limited APIs with records re-sent in new versions;
 - incremental loads with late data;
 - a token to keep out of the repo;
@@ -37,27 +37,24 @@ Option 1. No other option improved Claude's way of working, and most cost more.
 - Dagster partitioned assets with a check, and a schedule;
 - a non-data control.
 
-Hidden graders ran the result again with new batches of data and checked the totals against the source. A blind review then compared each run with option 1, diff and final message, against five criteria fixed before the runs: scope, re-runnable, fit, verified and report.
+Hidden graders ran each deliverable again, with new batches of data where the task loads them, and checked the result against the source. A blind review then compared each run with option 1, diff and final message, against five criteria fixed before the runs: scope, re-runnable, fit, verified and report.
 
-Each vendor option ran only on its own cases plus the control. The orchestrator options ran three more times where they disagreed with option 1.
+Each vendor option ran only on its own cases plus the control. The orchestrator cases ran three more times, since their first runs disagreed.
 
 - **Accuracy.** All 76 graded runs passed.
-- **Way of working.** The review favoured option 1, or found ties, against every option:
-  - **The own rule** lost more pairs than it won, at 15% more cost.
-  - **dbt Labs' skills** won none. Their runs left dbt's build artifacts in the project.
-  - **dlthub-init** lost every pair. It adds about 30 files to every project it touches, though its runs took fewer turns.
-  - **Astronomer's agents** were within noise of option 1, at about a quarter more cost.
-  - **Dagster's plugin** won one pair, lost four and tied four.
+- **Way of working.** No option was clearly above option 1:
+  - **The own rule, dbt Labs' skills, Astronomer's agents and Dagster's plugin** were within noise of it. The own rule cost about 15% more, dbt Labs' skills about 13%, Astronomer's about a quarter.
+  - **dlthub-init** lost every pair, on footprint alone: it adds about 30 files to every project it touches.
+- **Review noise.** The deprecated `dagster-expert` stub, whose skill never loaded, was still favoured 6 to 1. Single pairs swing on run-to-run differences, mostly in how much a run verified. So only a large, consistent margin counts, and no option had one in its favour.
 
 ## Consequences
 
 - **Nothing new is installed.** dbt, dlt, Airflow and Dagster go into each project's own environment, as the projects in the eval had them.
-- **Loading.** The vendor skills that were named in the hook loaded in every run. Astronomer's loaded by themselves.
+- **Loading.** dbt's and Dagster's skills, named in the hook, loaded on every case of their own tool. Astronomer's loaded there by themselves. None loaded on the control.
 - **Not measured:**
-  - **dlthub-init's harness.** Its skills, rules and MCP server did not load in the eval sandbox, which also has no network. Only its footprint in the project was measured, and that alone rules it out.
-  - **The deprecated `dagster-expert` plugin.** It is a stub that points to the `dagster` plugin, and its skill never loaded. The `dagster` plugin replaced it in the eval.
-- **Review noise.** In the stub's runs the review still favoured its side 6 to 1. Single pairs swing on run-to-run differences, mostly in how much a run verified. So only a large, consistent margin counts, and none of the options had one.
+  - **dlthub-init's harness.** Its skills, rules and MCP server did not load in the eval sandbox. Only its footprint in the project was measured, and that alone rules it out.
+  - **SQLMesh** stays in Assess: it was not in the eval.
 
 ## Confirmation
 
-The eval's graders rerun every deliverable against new data. Fresh sessions keep loading `data:analyze` for data work, as [0010](0010-data.md) confirmed.
+Nothing was built, so there is nothing new to confirm: the module is as [0010](0010-data.md) left it.
