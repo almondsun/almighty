@@ -10,7 +10,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Claude Code settings | Bypass mode, passwordless sudo, claude.ai connectors and duplicate synced skills off | [0003](decisions/0003-claude-settings.md) |
 | Web search and reading | Exa to search; Parallel's `web_fetch` to read pages, PDFs and spreadsheets | [0004](decisions/0004-web.md) |
 | Library documentation | Context7, by the user's choice over a tie | [0005](decisions/0005-library.md) |
-| Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: the eval found no method clearly better, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
+| Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: it scored below Claude Code alone in the eval, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
 | Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded through a session hook, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
@@ -23,6 +23,7 @@ None at the moment.
 | Capability | Candidates |
 |---|---|
 | Data engineering | SQLMesh: not in the eval of [0011](decisions/0011-pipelines.md) |
+| Dashboards | Dash: no case in the eval of [0012](decisions/0012-dashboards.md) |
 | Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
 Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
@@ -31,7 +32,9 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 
 | Tool | Why | Use instead |
 |---|---|---|
-| Trafilatura | Below Parallel and native `WebFetch` when Claude reads pages ([0004](decisions/0004-web.md)) | Parallel `web_fetch` |
+| Trafilatura, defuddle | Below Parallel when Claude reads pages ([0004](decisions/0004-web.md)) | Parallel `web_fetch` |
+| Jina's reader | Very verbose ([0004](decisions/0004-web.md)) | Parallel `web_fetch` |
+| DeepWiki | Never called in the eval ([0005](decisions/0005-library.md)) | Context7 |
 | Synced `deep-research` skill | Several times the cost and time of researching directly ([0004](decisions/0004-web.md)) | Direct research with the `web` module; the bundled `/deep-research` when the user types it |
 | Keenable, You.com | No gain over Exa ([0004](decisions/0004-web.md)) | Exa |
 | Docling, markitdown (for reading), Tectonic | Measured below the chosen tools ([0007](decisions/0007-documents.md)) | MinerU and `Read`; TeX Live |
@@ -45,12 +48,10 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | marimo-pair | Tied with Claude Code alone on data tasks ([0010](decisions/0010-data.md)) | Anthropic's `data` plugin |
 | Database MCP servers | The command-line clients do the same, and their read-only modes can be bypassed ([0010](decisions/0010-data.md)) | `sqlite3`, `psql`, `mariadb`, DuckDB |
 | qsv, miller, xan, VisiData | DuckDB covers what they do ([0010](decisions/0010-data.md)) | DuckDB |
-| Own pipeline rule in the `data` hook | No gain over Claude Code with the `data` module, at about 15% more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | dbt Labs' agent skills | No gain over Claude Code with the `data` module, at about 13% more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | dlthub-init | About 30 files added to every project, with no gain ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | Astronomer's agents | Within noise of Claude Code with the `data` module on Airflow, at about a quarter more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | Dagster's skills | No gain over Claude Code with the `data` module on Dagster ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
-| Hook naming `data:build-dashboard` | No gain over Claude Code with the `data` module, which loaded it on most new dashboards anyway, and one missed case ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
 | Streamlit's official skill | No gain over Claude Code with the `data` module, at about two thirds more cost ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
 | Posit's Shiny skills | No gain over Claude Code with the `data` module, at about a quarter more cost, and unrequested test files ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
 | HoloViz's skills | No gain over Claude Code with the `data` module on Panel, at about half more cost ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |

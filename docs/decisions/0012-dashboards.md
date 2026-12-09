@@ -61,7 +61,7 @@ Hidden graders opened each dashboard in a browser, or through Streamlit's `AppTe
 
 - **Nothing new is installed.** Streamlit, Shiny and Panel go into each project's own environment, as the projects in the eval had them.
 - **Loading.** Each vendor skill, named in the hook, loaded on every case of its framework and on the open requests, and never on the control.
-- **Not measured:** Dash. No case used it.
+- **Not measured:** Dash, since no case used it. It stays in Assess.
 
 ## Confirmation
 

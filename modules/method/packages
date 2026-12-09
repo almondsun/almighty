@@ -1,0 +1,3 @@
+# BMAD's installer runs through npx.
+nodejs
+npm

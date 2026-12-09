@@ -62,3 +62,5 @@ The tools were tested on real files:
 Fresh sessions then routed reading, Office and report tasks through the skill. [Full design](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-05-documents-design.md).
 
 After texlab and tinymist left, a fresh session loads the `documents` plugin with no language servers.
+
+Rechecked on 2026-12-09 with every almighty module installed. Fresh sessions loaded the skill to convert a PDF to Word and to make a PDF, and read a short PDF with native `Read`.
