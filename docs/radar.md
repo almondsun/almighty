@@ -22,7 +22,7 @@ None at the moment.
 
 | Capability | Candidates |
 |---|---|
-| Data engineering | dbt, dlt, SQLMesh |
+| Data engineering | SQLMesh: not in the eval of [0011](decisions/0011-pipelines.md) |
 | BI and dashboards | Streamlit, Evidence |
 | Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
@@ -46,6 +46,11 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | marimo-pair | Tied with Claude Code alone on data tasks ([0010](decisions/0010-data.md)) | Anthropic's `data` plugin |
 | Database MCP servers | The command-line clients do the same, and their read-only modes can be bypassed ([0010](decisions/0010-data.md)) | `sqlite3`, `psql`, `mariadb`, DuckDB |
 | qsv, miller, xan, VisiData | DuckDB covers what they do ([0010](decisions/0010-data.md)) | DuckDB |
+| Own pipeline rule in the `data` hook | No gain over Claude Code with the `data` module, at about 15% more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
+| dbt Labs' agent skills | No gain over Claude Code with the `data` module, at about 13% more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
+| dlthub-init | About 30 files added to every project, with no gain ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
+| Astronomer's agents | Within noise of Claude Code with the `data` module on Airflow, at about a quarter more cost ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
+| Dagster's skills | No gain over Claude Code with the `data` module on Dagster ([0011](decisions/0011-pipelines.md)) | Claude Code with the `data` module |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 
 ## Native is enough
