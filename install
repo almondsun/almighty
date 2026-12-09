@@ -6,8 +6,8 @@ set -euo pipefail
 
 ALMIGHTY_PATH=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
-# Tools such as mise read config files from the working directory upwards: run
-# from a neutral one, whatever project the caller is in.
+# Tools such as Omarchy's mise read config files from the working directory
+# upwards: run from a neutral one, whatever project the caller is in.
 cd /
 # Items that failed to install; install carries on and reports them at the end.
 failed=()
@@ -68,9 +68,8 @@ echo "Merged into $CLAUDE_SETTINGS"
 
 # Installs the plugins in a list: lines "<plugin> <marketplace owner/repo>".
 install_plugins() {
-  local list=$1 plugin marketplace installed marketplaces name
+  local list=$1 plugin marketplace marketplaces name
   [[ -f $list ]] || return 0
-  installed=$(claude plugin list --json | jq -r '.[].id')
   marketplaces=$(claude plugin marketplace list --json)
   while read -r plugin marketplace || [[ -n $plugin ]]; do
     [[ -z $plugin || $plugin == \#* ]] && continue
@@ -133,8 +132,8 @@ install_batch() {
 pacman_has() { [[ $(pacman -Qq -- "$1" 2>/dev/null) == "$1" ]]; }
 # One transaction for all the packages given.
 pacman_add() { omarchy pkg add "$@"; }
-# AUR builds run bare "python": a global Python from mise must not shadow the
-# system one that the packages install into.
+# AUR builds run bare "python": a global Python from Omarchy's mise must not
+# shadow the system one that the packages install into.
 aur_add() { PATH="/usr/bin:$PATH" omarchy pkg aur add "$1"; }
 # A uv-tools line is "<tool spec> [uv tool install options...]", separated by
 # spaces (no quoting); the tool is the spec without extras or version.
@@ -164,6 +163,8 @@ step "almighty marketplace"
 claude plugin marketplace add "$ALMIGHTY_PATH"
 
 step "Modules"
+# The installed plugin ids, read once for every check below.
+installed=$(claude plugin list --json | jq -r '.[].id')
 for module in "$ALMIGHTY_PATH"/modules/*/; do
   [[ -f $module/.claude-plugin/plugin.json ]] || continue
   install_batch "$module/packages" pacman_has pacman_add
@@ -172,7 +173,7 @@ for module in "$ALMIGHTY_PATH"/modules/*/; do
   install_each "$module/npm-packages" npm_has npm_add npm_upgrade
   install_plugins "$module/plugins"
   name=$(jq -r '.name' "$module/.claude-plugin/plugin.json")
-  if claude plugin list --json | jq -e --arg id "$name@almighty" 'any(.[]; .id == $id)' >/dev/null; then
+  if grep -qxF -- "$name@almighty" <<<"$installed"; then
     echo "$name: already installed."
   else
     claude plugin install "$name@almighty" --scope user </dev/null || failed+=("$name@almighty")
@@ -181,7 +182,9 @@ done
 
 # A module that left the repo (removed or renamed) leaves the machine too.
 listed=$(jq -r '.plugins[].name' "$ALMIGHTY_PATH/.claude-plugin/marketplace.json")
-for id in $(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select(endswith("@almighty"))'); do
+# Read into a variable first: a failure inside the for list would escape set -e.
+ours=$(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select(endswith("@almighty"))')
+for id in $ours; do
   grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user </dev/null || failed+=("uninstall $id")
 done
 
@@ -191,7 +194,7 @@ step "BMad Method"
 bmad() { npx -y bmad-method@latest install -d "$HOME" -m method -t claude-code -y --no-telemetry </dev/null >/dev/null; }
 if [[ ! -d $ALMIGHTY_PATH/modules/method ]]; then
   echo "No method module: skipped."
-elif [[ -f $HOME/.claude/skills/bmad/SKILL.md ]]; then
+elif [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]]; then
   echo "BMad Method: already installed."
   if $upgrade; then bmad || failed+=("upgrade BMad Method"); fi
 else
@@ -200,9 +203,11 @@ fi
 
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
+# The update runs before the rest of Omarchy's: past 30 minutes it is stopped,
+# Omarchy reports the hook as failed and carries on.
 hook_dir=$(mktemp -d)
 trap 'rm -rf -- "$hook_dir"' EXIT
-printf '#!/bin/bash\nexec %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
+printf '#!/bin/bash\nexec timeout 30m %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
 omarchy hook install post-update "$hook_dir/almighty.hook"
 
 if ((${#failed[@]})); then

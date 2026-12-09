@@ -96,16 +96,23 @@ claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail 
 plugins=$(claude plugin list --json)
 for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty \
-  documents@almighty document-skills@anthropic-agent-skills; do
+  documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
 [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]] ||
   fail "install did not put the BMad Method's skills in ~/.claude/skills"
-method_hook=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/almighty/method" -path '*/hooks/session-start' -print -quit)
-[[ -x $method_hook ]] || fail "the method module's session hook is not installed"
-"$method_hook" | jq -e '.hookSpecificOutput.additionalContext | contains("bmad skill")' >/dev/null ||
+# Each session hook prints a fixed JSON file; run its command as Claude Code would.
+session_hook() {
+  local root
+  root=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/almighty/$1" -path '*/hooks/hooks.json' -printf '%h\n' -quit) || return 1
+  [[ -n $root ]] || return 1
+  CLAUDE_PLUGIN_ROOT=${root%/hooks} bash -c "$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$root/hooks.json")"
+}
+session_hook method | jq -e '.hookSpecificOutput.additionalContext | contains("bmad skill")' >/dev/null ||
   fail "the method module's session hook does not point to the bmad skill"
+session_hook data | jq -e '.hookSpecificOutput.additionalContext | contains("data:analyze")' >/dev/null ||
+  fail "the data module's session hook does not point to data:analyze"
 grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
 grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
@@ -135,7 +142,7 @@ claude plugin marketplace list --json |
   fail "the almighty marketplace does not point to $clone"
 [[ -f $hook ]] || fail "install did not install $hook"
 bash -n "$hook" || fail "the hook is not valid bash"
-grep -qF "$(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update"
+grep -qF "timeout 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
@@ -175,7 +182,8 @@ jq -e 'any(.[]; .id == "blank@almighty" and .enabled == true)' <<<"$plugins" >/d
   fail "the module removed from the repo, empty@almighty, is still installed"
 for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: already installed.' \
   'context7: already installed.' 'library: already installed.' \
-  'documents: already installed.' 'document-skills: already installed.'; do
+  'documents: already installed.' 'document-skills: already installed.' \
+  'data: already installed.' 'method: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 # Only the edge module lists pyfiglet, as its last line.

@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "Data work on this machine goes through Anthropic's data skills. Before analysing, cleaning, modelling or querying data from files or databases, load the data:analyze skill; when a chart is the deliverable, load data:create-viz."
+  }
+}

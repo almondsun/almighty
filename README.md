@@ -1,6 +1,6 @@
 # almighty
 
-The state of the art, well integrated, so that [Claude Code](https://code.claude.com) works as a general agent that does each thing very well: searching and reading the web, documents, code, and whatever comes next. It runs on any computer with [Omarchy](https://omarchy.org), and after the first install it needs no attention.
+The state of the art, well integrated, so that [Claude Code](https://code.claude.com) works as a general agent that does each thing very well: searching and reading the web, documents, data, and whatever comes next. It runs on any computer with [Omarchy](https://omarchy.org), and after the first install it needs no attention.
 
 almighty is only glue. Each capability is an upstream tool chosen by [the method](docs/method.md) and listed on [the Radar](docs/radar.md), and almighty installs and configures it.
 
@@ -18,7 +18,7 @@ almighty is only glue. Each capability is an upstream tool chosen by [the method
 
 ## Updating
 
-Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools (within the range each list line allows), Node libraries and the BMad Method (to the latest), which Omarchy's update does not touch. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
+Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo, runs `install`, and upgrades the modules' uv tools (within the range each list line allows), Node libraries and the BMad Method (to the latest), which Omarchy's update does not touch. If almighty's part takes over 30 minutes, it is stopped and reported, and Omarchy's update goes on. To update only almighty, run `~/.local/share/almighty/update`. The update follows `main` only: on another branch, or when local commits have diverged from it, it stops with a clear message and changes nothing.
 
 ## What it configures
 

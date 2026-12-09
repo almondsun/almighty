@@ -19,12 +19,12 @@ date: 2026-12-04
 
 Option 1, chosen by the user. It keeps the user's own menu file untouched, and needs no attention.
 
-- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, and their Node libraries, to the latest version, since those lines name no version. `omarchy update` already upgrades pacman and the AUR.
+- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, their Node libraries, to the latest version, since those lines name no version, and the BMad Method ([0009](0009-bmad.md)). `omarchy update` already upgrades pacman and the AUR.
 - `install` writes a two-line hook that execs `<clone>/update`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
 
 ## Consequences
 
-- `omarchy-hook` reports a failing hook and carries on, so almighty can never break an Omarchy update.
+- `omarchy-hook` reports a failing hook and carries on, so a failing update of almighty never breaks Omarchy's. A hanging one could hold it up, since the hook runs before the rest of Omarchy's update: the hook stops it after 30 minutes.
 - **Risk accepted.** Each update runs, with passwordless sudo, whatever `main` holds. Anyone who can push to this repo can run code as root on every machine that installed it. A fork of the repo removes that trust.
 - The update follows `main` only. On another branch, `update` stops with a clear message. If local commits have diverged from the published `main`, `--ff-only` stops it. In both cases nothing changes. Local commits that are only ahead are kept, and `install` runs with them.
 - Each update re-applies almighty's settings: a key changed by hand that almighty owns comes back.

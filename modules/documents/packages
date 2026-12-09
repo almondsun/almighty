@@ -42,6 +42,8 @@ zip
 unzip
 nodejs
 npm
+# What installs the uv-tools list.
+uv
 
 # OCR in every language Tesseract has, and what ocrmypdf uses to clean and
 # shrink its output.

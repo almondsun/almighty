@@ -35,4 +35,4 @@ Option 3, chosen by the user: nothing invented, each step backed by a published 
 
 ## Confirmation
 
-The next module decision follows method.md end to end.
+[0006](0006-code.md) was the first module decision to follow method.md end to end.

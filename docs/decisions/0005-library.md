@@ -17,7 +17,7 @@ Claude's knowledge of libraries stops at its training cutoff. Code against a new
 
 ## Decision outcome
 
-Option 1, kept by the user over a tie. With the package installed, Claude did as well without Context7, and under [the method](../method.md) a tie keeps native. The user weighed another gain: Context7 covers libraries that are not installed yet. Its server tells Claude when to call it, so no almighty skill is needed.
+Option 1, kept by the user over a tie. With the package installed, Claude did as well without Context7, and under [the method](../method.md) a tie keeps native. The user weighed another gain: Context7 covers libraries that are not installed yet. Its server tells Claude when to call it, so no almighty skill is needed. DeepWiki was never called in the eval, and solved one case fewer than Context7.
 
 ## Consequences
 
