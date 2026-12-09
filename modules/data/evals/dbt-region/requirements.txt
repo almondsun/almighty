@@ -1,3 +1,0 @@
-dbt==2.0.14
-duckdb==2.0.1
-pandas

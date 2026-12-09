@@ -27,7 +27,7 @@ The usual failure is a pipeline that runs once and is right, then goes wrong on 
 
 Option 1. No other option improved Claude's way of working, and most cost more.
 
-[The eval](https://github.com/almondsun/almighty/tree/pipelines/modules/data/evals) has 13 cases at dbt 2.0 (Fusion), dlt 1.33, Airflow 3.4 and Dagster 1.13. Most of its hazards are left for Claude to discover:
+[The eval](https://github.com/almondsun/almighty/tree/8b2d1aa/modules/data/evals) has 13 cases at dbt 2.0 (Fusion), dlt 1.33, Airflow 3.4 and Dagster 1.13. Most of its hazards are left for Claude to discover:
 - paginated and rate-limited APIs with records re-sent in new versions;
 - incremental loads with late data;
 - a token to keep out of the repo;

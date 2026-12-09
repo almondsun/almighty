@@ -1,4 +1,0 @@
-apache-airflow==3.4.0
-dbt==2.0.14
-duckdb==2.0.1
-pandas
