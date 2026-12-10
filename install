@@ -204,11 +204,12 @@ fi
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
 # It runs before Omarchy's mise, AUR and boot-check steps: past 30 minutes it is
-# stopped, Omarchy reports the hook as failed and carries on. Under timeout,
-# Ctrl-C does not stop almighty's part of the update.
+# stopped, Omarchy reports the hook as failed and carries on. --foreground keeps
+# it in the terminal's foreground: otherwise the first command that touches the
+# terminal (claude does) is stopped, and Ctrl-C does not reach it.
 hook_dir=$(mktemp -d)
 trap 'rm -rf -- "$hook_dir"' EXIT
-printf '#!/bin/bash\nexec timeout -k 1m 30m %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
+printf '#!/bin/bash\nexec timeout --foreground -k 1m 30m %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
 omarchy hook install post-update "$hook_dir/almighty.hook"
 
 if ((${#failed[@]})); then
