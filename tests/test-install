@@ -2,7 +2,7 @@
 # Runs install from a clone of a temporary copy of the repo, with empty Claude,
 # uv and Omarchy hook configurations, and checks that it installs the modules
 # and the Omarchy post-update hook. Then it publishes a commit and runs the hook
-# through Omarchy's own runner, and checks that the clone updates, almighty's
+# through Omarchy's own runner, inside a terminal, and checks that the clone updates, almighty's
 # settings come back, and uv tools and Node libraries are upgraded. Finally, it
 # checks that a diverged clone fails cleanly.
 set -euo pipefail
@@ -169,7 +169,8 @@ echo "Uncommitted change." >>"$clone/README.md"
 uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
 npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
 # Inside a terminal, as `omarchy update` runs it: a command that touches the
-# terminal from outside its foreground would be stopped there.
+# terminal from outside its foreground would be suspended there. Its input stays
+# open: at end of input, script gives EOF to whatever reads the terminal.
 exec 3< <(sleep 3600)
 sleeper=$!
 timeout 20m script -qefc 'omarchy hook post-update' "$tmp/second.raw" <&3 >/dev/null 2>&1 ||
