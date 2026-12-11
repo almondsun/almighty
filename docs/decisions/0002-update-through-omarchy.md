@@ -20,11 +20,11 @@ date: 2026-12-04
 Option 1, chosen by the user. It keeps the user's own menu file untouched, and needs no attention.
 
 - `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, their Node libraries, to the latest version, since those lines name no version, and the BMad Method ([0009](0009-bmad.md)). `omarchy update` already upgrades pacman and the AUR.
-- `install` writes a two-line hook that runs `<clone>/update` under `timeout 30m`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
+- `install` writes a two-line hook that runs `<clone>/update` under `timeout --foreground 30m`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
 
 ## Consequences
 
-- `omarchy-hook` reports a failing hook and carries on, so a failing update of almighty never breaks Omarchy's. A hanging one could hold it up, since the hook runs before Omarchy's mise, AUR and boot-check steps: the hook stops it after 30 minutes. Under `timeout`, Ctrl-C does not stop almighty's part of the update.
+- `omarchy-hook` reports a failing hook and carries on, so a failing update of almighty never breaks Omarchy's. A hanging one could hold it up, since the hook runs before Omarchy's mise, AUR and boot-check steps: the hook stops it after 30 minutes. Only `update` itself is ended: a command it was running may keep running. `--foreground` matters: without it, `claude` is suspended the first time it touches the terminal. `install` writes the hook before any other step, so a fixed hook takes effect even if a later step hangs.
 - **Risk accepted.** Each update runs, with passwordless sudo, whatever `main` holds. Anyone who can push to this repo can run code as root on every machine that installed it. A fork of the repo removes that trust.
 - The update follows `main` only. On another branch, `update` stops with a clear message. If local commits have diverged from the published `main`, `--ff-only` stops it. In both cases nothing changes. Local commits that are only ahead are kept, and `install` runs with them.
 - Each update re-applies almighty's settings: a key changed by hand that almighty owns comes back.
@@ -32,4 +32,4 @@ Option 1, chosen by the user. It keeps the user's own menu file untouched, and n
 
 ## Confirmation
 
-`tests/test-install` publishes a commit to a test origin, runs `omarchy hook post-update`, and checks that the clone has the commit, that almighty's settings come back, and that a downgraded uv tool and Node library are upgraded. On the real machine the hook is installed and runs the clone's `update`. [Full design](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-04-omarchy-update-design.md).
+`tests/test-install` publishes a commit to a test origin, runs `omarchy hook post-update` inside a terminal, as `omarchy update` does, and checks that the clone has the commit, that almighty's settings come back, and that a downgraded uv tool and Node library are upgraded. On the real machine the hook is installed and runs the clone's `update`. [Full design](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-04-omarchy-update-design.md).

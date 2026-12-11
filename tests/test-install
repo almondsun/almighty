@@ -2,7 +2,7 @@
 # Runs install from a clone of a temporary copy of the repo, with empty Claude,
 # uv and Omarchy hook configurations, and checks that it installs the modules
 # and the Omarchy post-update hook. Then it publishes a commit and runs the hook
-# through Omarchy's own runner, and checks that the clone updates, almighty's
+# through Omarchy's own runner, inside a terminal, and checks that the clone updates, almighty's
 # settings come back, and uv tools and Node libraries are upgraded. Finally, it
 # checks that a diverged clone fails cleanly.
 set -euo pipefail
@@ -142,7 +142,7 @@ claude plugin marketplace list --json |
   fail "the almighty marketplace does not point to $clone"
 [[ -f $hook ]] || fail "install did not install $hook"
 bash -n "$hook" || fail "the hook is not valid bash"
-grep -qF "timeout -k 1m 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
+grep -qF "timeout --foreground -k 1m 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
@@ -168,7 +168,16 @@ echo "Uncommitted change." >>"$clone/README.md"
 # touches: older versions are put in place behind uv's and npm's backs.
 uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
 npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
-omarchy hook post-update </dev/null >"$tmp/second.log" 2>&1 || { cat "$tmp/second.log"; fail "the update run failed"; }
+# Inside a terminal, as `omarchy update` runs it: a command that touches the
+# terminal from outside its foreground would be suspended there. Its input stays
+# open: at end of input, script gives EOF to whatever reads the terminal.
+exec 3< <(sleep 3600)
+sleeper=$!
+timeout 20m script -qefc 'omarchy hook post-update' "$tmp/second.raw" <&3 >/dev/null 2>&1 ||
+  { kill "$sleeper"; tr -d '\r' <"$tmp/second.raw"; fail "the update run failed or hung"; }
+kill "$sleeper"
+exec 3<&-
+tr -d '\r' <"$tmp/second.raw" >"$tmp/second.log"
 version=$(uv tool list | awk '$1 == "pycowsay" { print $2 }')
 [[ -n $version && $version != v0.0.0.1 ]] || fail "the update did not upgrade a uv tool"
 jq -e '.version != "2.0.0"' "$HOME/.node_modules/ms/package.json" >/dev/null || fail "the update did not upgrade a Node library"
