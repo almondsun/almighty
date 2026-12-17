@@ -30,6 +30,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 - Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
 - Connectors from the claude.ai account are off in Claude Code, so its tools come from almighty. They keep working on claude.ai.
 - The skills that claude.ai syncs and that duplicate almighty's, or need the connectors, are off: the Office ones, `docs`, `google-workspace` and `deep-research`. The bundled `/deep-research` command stays, for when you type it.
+- Omarchy's `omarchy-browser` skill is off, so browser tasks go to the `browser` module.
 - Parallel's own search and feedback tools, and Exa's research agent, are denied: Exa searches, and Claude researches directly.
 
 **Modules**, in `modules/`:
@@ -63,7 +64,7 @@ Some modules also have an install step of their own, which puts their tools' ski
 
 `claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, nor the skills it copied, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages, tools and external plugins stay, and so do the skills it copied, which keep loading in every session until their folders in `~/.claude/skills` are deleted.
 
-**Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks.
+**Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks. The one exception is `omarchy-browser`, turned off in settings.
 
 ## Principles
 
