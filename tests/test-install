@@ -252,7 +252,11 @@ for skill in playwright-cli kaggle-cli modal; do
   ! grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the update run did not refresh the $skill skill"
 done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
-grep -qxF 'plugin marketplace update' "$tmp/claude.log" || fail "the update run did not update the marketplaces"
+# Each listed plugin's own marketplace is updated, never every marketplace.
+for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins; do
+  grep -qxF "plugin marketplace update $m" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update the $m marketplace"; }
+done
+! grep -qxF 'plugin marketplace update' "$tmp/claude.log" || fail "the update run updated every marketplace"
 for id in exa@claude-plugins-official context7@claude-plugins-official \
   document-skills@anthropic-agent-skills data@knowledge-work-plugins; do
   grep -qxF "plugin update $id --scope user" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update $id"; }
@@ -292,9 +296,8 @@ mkdir "$HOME/.node_modules"
 # Kaggle's repo cannot be reached: install reports its skill and keeps the copy in place.
 git -C "$HOME/.cache/almighty/kaggle-cli" remote set-url origin "$tmp/no-such-repo"
 # Modal's CLI installs its skill but not its docs, and still exits 0: install
-# reports it and keeps the copy with docs in place. It finds the CLI through uv,
+# reports it. It finds the CLI through uv,
 # whose upgrade would replace a wrapper in its place.
-echo "Kept mark." >>"$HOME/.claude/skills/modal/SKILL.md"
 mkdir "$tmp/modal-bin"
 # shellcheck disable=SC2016
 printf '#!/bin/bash\nexec %q "$@" --no-docs\n' "$UV_TOOL_BIN_DIR/modal" >"$tmp/modal-bin/modal"
@@ -311,9 +314,6 @@ rm "$tmp/shims/uv"
 grep -q 'Failed: .*kaggle-cli skill' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed kaggle-cli skill refresh was not reported"; }
 [[ -f $HOME/.claude/skills/kaggle-cli/SKILL.md ]] || fail "a failed refresh removed the kaggle-cli skill"
 grep -q 'Failed: .*modal skill docs' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a modal skill without its docs was not reported"; }
-{ [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] && grep -qF 'Kept mark.' "$HOME/.claude/skills/modal/SKILL.md"; } ||
-  fail "a modal skill without its docs replaced the copy with them"
-[[ ! -e $HOME/.cache/almighty/modal-skill ]] || fail "install left the modal skill's kept copy behind"
 grep -q 'Failed: .*data@knowledge-work-plugins brings almighty-test' "$tmp/broken.log" ||
   { cat "$tmp/broken.log"; fail "a plugin server that is not denied was not reported"; }
 grep -qF 'ms: ~/.node_modules is not a link' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a foreign ~/.node_modules was not explained"; }

@@ -59,9 +59,9 @@ Beside it go optional lists, one item per line:
 
 If an item fails, the rest still install and the failures are listed at the end.
 
-Some modules also have an install step of their own, for a tool that installs its skills itself: `browser`, `compute` and `method` put theirs in `~/.claude/skills`.
+Some modules also have an install step of their own, which puts their tools' skills in `~/.claude/skills`: `browser` and `method` through their tools' own installers, `compute` by copying Kaggle's from its repo and through Modal's CLI.
 
-`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, nor the skills it copied, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages, tools and external plugins stay, and so do the skills it copied, which keep loading in every session. Its decision record says how to remove them.
+`claude plugin enable|disable <module>@almighty` turns a module on or off in Claude Code. It does not touch the external plugins the module installed, nor the skills it copied, and `install` still installs its lists. A module removed from the repo is uninstalled on the next `install`; its packages, tools and external plugins stay, and so do the skills it copied, which keep loading in every session until their folders in `~/.claude/skills` are deleted.
 
 **Outside almighty.** It does not manage what Omarchy itself adds to Claude Code: `~/.claude/CLAUDE.md`, the `omarchy` skills, its theme and hooks.
 

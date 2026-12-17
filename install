@@ -100,8 +100,10 @@ install_plugins() {
     fi
     if [[ -n $id ]]; then
       echo "$plugin: already installed."
+      # Its marketplace's latest catalog first, then the plugin.
       if $upgrade; then
-        claude plugin update "$id" --scope user </dev/null || failed+=("upgrade $plugin")
+        { claude plugin marketplace update "${id#*@}" && claude plugin update "$id" --scope user; } </dev/null ||
+          failed+=("upgrade $plugin")
       fi
     else
       claude plugin install "$plugin" --marketplace "$marketplace" --scope user </dev/null || failed+=("$plugin")
@@ -184,10 +186,6 @@ step "almighty marketplace"
 claude plugin marketplace add "$ALMIGHTY_PATH"
 
 step "Modules"
-# The external plugins' updates come from their marketplaces' latest catalogs.
-if $upgrade; then
-  claude plugin marketplace update </dev/null || failed+=("marketplace update")
-fi
 # The installed plugin ids, read once for every check below.
 installed=$(claude plugin list --json | jq -r '.[].id')
 for module in "$ALMIGHTY_PATH"/modules/*/; do
@@ -217,7 +215,7 @@ done
 # must bring no server that is not denied: an update could add one. Claude Code
 # reads each installed plugin's servers live from its folder.
 step "Denied MCP servers"
-if undenied=$(claude plugin list --json | jq -r --slurpfile s "$CLAUDE_SETTINGS" '
+if undenied=$(claude plugin list --json | jq -r --slurpfile s "$ALMIGHTY_PATH/claude/settings.json" '
     [($s[0].deniedMcpServers // []) | if type == "array" then .[] else empty end
       | .serverName? // empty | strings] as $denied
     | .[] | select(.mcpServerNamespace and .mcpServers) | .mcpServerNamespace as $ns
@@ -299,29 +297,17 @@ else
   else
     failed+=("kaggle-cli skill")
   fi
-  # Without its docs, which it downloads, Modal's CLI still exits 0: a copy
-  # that lacks them is due too. A copy with them is kept aside, outside the
-  # skills Claude loads, and comes back if the new one lacks them.
-  modal=$HOME/.claude/skills/modal kept=$HOME/.cache/almighty/modal-skill
+  # Without its docs, which it downloads, Modal's CLI still exits 0: install
+  # reports it, and the next run refreshes a copy that lacks them.
+  modal=$HOME/.claude/skills/modal
   if ! refresh_due "$modal" && [[ -f $modal/references/guide/index.md ]]; then
     echo "modal skill: already in place."
+  elif ! "$(uv tool dir --bin)/modal" skills install --claude --global --yes </dev/null >/dev/null; then
+    failed+=("modal skill")
+  elif [[ ! -f $modal/references/guide/index.md ]]; then
+    failed+=("modal skill docs")
   else
-    rm -rf -- "${kept:?}"
-    if [[ -f $modal/references/guide/index.md ]]; then
-      mkdir -p -- "${kept%/*}" && mv -- "$modal" "$kept" || failed+=("modal skill")
-    fi
-    if ! "$(uv tool dir --bin)/modal" skills install --claude --global --yes </dev/null >/dev/null; then
-      failed+=("modal skill")
-    elif [[ ! -f $modal/references/guide/index.md ]]; then
-      failed+=("modal skill docs")
-    else
-      echo "modal skill: copied."
-    fi
-    if [[ -d $kept && -f $modal/references/guide/index.md ]]; then
-      rm -rf -- "${kept:?}"
-    elif [[ -d $kept ]]; then
-      rm -rf -- "${modal:?}" && mv -- "$kept" "$modal" || failed+=("modal skill")
-    fi
+    echo "modal skill: copied."
   fi
 fi
 

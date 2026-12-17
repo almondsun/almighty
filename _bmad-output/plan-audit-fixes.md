@@ -144,3 +144,10 @@ Pass 1 (quick): 0 high, 1 medium, 3 low, 2 false.
 | 4 | `plugin update --scope user` for a plugin installed only at another scope | false | reject | `install` runs from `/`, so `claude plugin list` holds only user-scope plugins there. |
 | 5 | An `--upgrade` run with a failed docs download replaces a good Modal copy | medium | patch | Modal's CLI replaces the folder and exits 0; the step now keeps a copy with docs in `~/.cache/almighty/modal-skill` and restores it, and the broken run asserts it survives. |
 | 6 | 0014's Confirmation says the second run copied the skills again | false | reject | It records what that run did on 2026-12-16, before the gate. |
+
+Essence review (method step 7.1), fixed on the branch:
+- Modal's keep-aside copy (about 20 lines) removed as overhead: a copy without docs is reported and refreshed on the next run.
+- Each listed plugin's own marketplace is updated, not every marketplace on the machine.
+- The denied-server check reads almighty's own deny list, so a user's own denials never fail install.
+- `git` dropped from compute's packages (almighty needs it to exist); README, 0001, 0004, 0010, 0014 and the Radar wording fixed.
+- Rejected: per-call timeouts on `claude plugin` commands (the hook's 30-minute limit bounds them); one copy of module descriptions (kept with the equality test, since the marketplace listing shows them).

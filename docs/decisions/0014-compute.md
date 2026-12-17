@@ -88,7 +88,7 @@ Option 4, as measured, which the user chose. The blind review favoured it beyond
   - It installs the `kaggle` and `modal` CLIs as uv tools, on Python 3.13, as in the eval. `kaggle` gets `six`, which it imports without declaring.
   - `install` copies both official skills into `~/.claude/skills` when they are missing, and each update copies them again, so the copies follow upstream:
     - Kaggle's comes from the `skills/` folder of its CLI's repo, kept as a shallow clone of the default branch in `~/.cache/almighty/kaggle-cli`; git gives up after two minutes, and a failed refresh keeps the copy in place. The eval ran commit `b1c259cf9507`.
-    - Modal's comes from `modal skills install --claude --global`, which also downloads Modal's docs into it; `install` reports the skill when they did not arrive. The eval ran the one from Modal's CLI 1.7.0.
+    - Modal's comes from `modal skills install --claude --global`, which also downloads Modal's docs into it; `install` reports the skill when they did not arrive, and the next run copies it again. The eval ran the one from Modal's CLI 1.7.0.
 
     Like `browser` and `method`, this happens outside `CLAUDE_CONFIG_DIR`.
   - A session hook tells Claude to load both skills for remote ML compute, followed by the note as measured. The note's one change: Claude checks the machine's GPU and memory instead of being told them. The eval's machine had no GPU and about 9 GB of RAM.
@@ -105,7 +105,7 @@ Option 4, as measured, which the user chose. The blind review favoured it beyond
 
 ## Confirmation
 
-On 2026-12-16, `install` ran twice on the user's machine: the first run installed both CLIs, both skills and the plugin, and the second reported everything installed, with the skills copied again.
+On 2026-12-16, `install` ran twice on the user's machine: the first run installed both CLIs, both skills and the plugin, and the second reported everything installed, with the skills copied again, as `install` then did on every run.
 
 Then fresh `claude -p` sessions, with every almighty module, ran on the eval's projects and the user's own Kaggle and Modal accounts:
 - **The scikit-learn task** stayed local.

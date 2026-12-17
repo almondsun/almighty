@@ -23,7 +23,7 @@ Option 1. The Claude plugin system already installs, enables, disables and remov
 - A module is `modules/<name>/`, with `.claude-plugin/plugin.json` and optional lists, one item per line: `packages`, `aur-packages`, `uv-tools`, `npm-packages` and `plugins`.
 - `install` reads every list with the same small functions, in that order, so binaries come before the plugins that use them.
 - A failed item is reported at the end, and the rest still install.
-- A module whose tool installs its own skills (`browser`, `compute`, `method`) also has a step of its own in `install`, which puts them in `~/.claude/skills`.
+- A module whose tools bring skills (`browser`, `compute`, `method`) also has a step of its own in `install`, which puts them in `~/.claude/skills`.
 
 Option 2 needs custom logic to enable and clean up. Option 3 is all or nothing. Option 4 multiplies the maintenance.
 

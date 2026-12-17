@@ -26,8 +26,7 @@ None at the moment.
 |---|---|
 | Data engineering | SQLMesh: not in the eval of [0011](decisions/0011-pipelines.md) |
 | Dashboards | Dash: no case in the eval of [0012](decisions/0012-dashboards.md) |
-| Browser | browser-use, BrowserMCP: no independent measurement with Claude driving them ([0013](decisions/0013-browser.md)) |
-| Browser | Omarchy's `omarchy-browser` skill: native to Omarchy, not measured |
+| Browser | browser-use, BrowserMCP: no independent measurement with Claude driving them ([0013](decisions/0013-browser.md)); Omarchy's own `omarchy-browser` skill, which Omarchy added after that eval |
 | Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
 Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
