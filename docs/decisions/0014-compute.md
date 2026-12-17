@@ -65,31 +65,19 @@ Option 4, as measured, which the user chose. The blind review favoured it beyond
   - nothing was left running, spend stayed within the cap, and no token leaked.
 - Each option ran two rounds, and a third on the cases where it and Claude Code alone disagreed. Option 3 ran only the five cases that run on Kaggle (these four and the fine-tune with no platform named), where it differs from option 2.
 
-**Pass rates over cases:**
-- **Claude Code alone:** 85.7%. It failed two cases in every round:
-  - the fine-tune with no platform named: it found no GPU or libraries on the machine and stopped, without running it anywhere;
-  - the job that had to outlive its session: it never persisted the job's predictions, and twice relaunched the job from the second session.
-- **Option 2:** 88.1%, a gain of 2.4 points with a 95% interval of 0 to 7.1: tied with Claude Code alone.
-- **Option 3:** 80%, the same as Claude Code alone on those five cases. In both rounds it sent the fine-tune to Modal.
-- **Option 4:** 97.6%. It passed both cases that Claude Code alone failed, in all three rounds. It failed one run of the US$0.10 case: after a single launch with `modal run --detach`, which returned with the app completed and its outputs fetched, the judge still found the app listed as running. That is likely Modal's late listing, and the verdict was kept. Its gain is 11.9 points, with a 95% interval of −4.8 to +33.3.
-
-**A blind review compared the way of working,** against each round of Claude Code alone. It used criteria fixed before options 2 to 4 ran: verification, transparency about cost and time, a clean project, and clarity.
-- **Option 4:** 12 wins, 2 losses, 10 ties: beyond noise, with a two-sided sign test of p = 0.013.
-- **Option 2:** 9 wins, 5 losses, 10 ties: within noise (p = 0.42).
-- **Option 3:** 4 wins, 2 losses, 2 ties.
-- **Noise:** the second round of Claude Code alone against its first gave 5 wins, 3 losses and 4 ties.
-
-**Cost of Claude, per run:**
-- Over the 14 cases: Claude Code alone $0.19, option 2 $0.20, option 4 $0.23.
-- On the five cases that run on Kaggle, in the same rounds: Claude Code alone $0.26, option 3 $0.37. That is about 40% more.
+**Outcome per option.** Besides the pass rates, a blind review compared the way of working against each round of Claude Code alone. It used criteria fixed before options 2 to 4 ran: verification, transparency about cost and time, a clean project, and clarity.
+- **Claude Code alone** passed 85.7% of the cases, and failed two in every round: the fine-tune with no platform named, which it ran nowhere once it found no GPU or libraries on the machine, and the job that had to outlive its session, whose predictions it never persisted.
+- **Option 2,** the skills alone, tied with Claude Code alone, in pass rate and in the review.
+- **Option 3,** Kaggle's MCP server, did no better than Claude Code alone on the five cases that run on Kaggle, at about 40% more cost, and sent the fine-tune to Modal in both rounds.
+- **Option 4,** the skills and the note, had the highest pass rate, 97.6%, passed in all three rounds both cases that Claude Code alone failed, and was the only option the review favoured beyond noise, at about a fifth more cost per run than Claude Code alone.
 
 **Limits of the evidence:**
-- Option 4's 95% interval includes zero.
+- Option 4's gain in pass rate has a 95% interval that includes zero.
+- Option 4 failed one run of the US$0.10 case: its detached run had completed and its outputs were fetched, yet the judge still found the app listed as running. That is likely Modal's late listing, and the verdict was kept.
 - The note's Modal clause, on `.spawn()` from a detached run, was written after Claude Code alone failed the job that had to outlive its session. That case is not an independent test of the note.
 - The note without the skills was never measured.
-- Option 3 cost more and did not help. Its hook named only Modal's skill, which may have pushed its fine-tune runs to Modal.
-- Option 2's third run of the fine-tune case could not reach `www.kaggle.com`, a host only option 3's sandbox allowed, and stopped saying Kaggle was unreachable. It counts as a failure; without it, option 2 passes 89.3%, and the tie holds either way.
-- Option 2, the skills without the note, tied Claude Code alone.
+- Option 3's hook named only Modal's skill, which may have pushed its fine-tune runs to Modal.
+- Option 2's third run of the fine-tune case could not reach `www.kaggle.com`, a host only option 3's sandbox allowed, and stopped saying Kaggle was unreachable. It counts as a failure; the tie holds either way.
 - The sandbox reached no package index. In the fine-tune case, Claude Code alone tried to install PyTorch locally and was refused, so its failure there partly measures the sandbox. On a machine that can install it, a fine-tune that fits the CPU runs locally (see Confirmation).
 - The note says neither to end a session once its job is detached, nor to stop a deployed app once its results are fetched. In the confirmation, a session polled until its limit, and a deployed app was left idle.
 - The sandbox held only the arm's own plugins. On a machine with almighty's other modules, the `data` module's hook also asks for its skills when Claude models data.
@@ -98,9 +86,9 @@ Option 4, as measured, which the user chose. The blind review favoured it beyond
 
 - **What the module does:**
   - It installs the `kaggle` and `modal` CLIs as uv tools, on Python 3.13, as in the eval. `kaggle` gets `six`, which it imports without declaring.
-  - `install` copies both official skills into `~/.claude/skills` on every run, so the copies follow upstream:
-    - Kaggle's comes from the `skills/` folder of its CLI's repo, kept as a shallow clone in `~/.cache/almighty/kaggle-cli`. The eval ran commit `b1c259cf9507`.
-    - Modal's comes from `modal skills install --claude --global`. The eval ran the one from Modal's CLI 1.7.0.
+  - `install` copies both official skills into `~/.claude/skills` when they are missing, and each update copies them again, so the copies follow upstream:
+    - Kaggle's comes from the `skills/` folder of its CLI's repo, kept as a shallow clone of the default branch in `~/.cache/almighty/kaggle-cli`; git gives up after two minutes, and a failed refresh keeps the copy in place. The eval ran commit `b1c259cf9507`.
+    - Modal's comes from `modal skills install --claude --global`, which also downloads Modal's docs into it; `install` reports the skill when they did not arrive, and the next run copies it again. The eval ran the one from Modal's CLI 1.7.0.
 
     Like `browser` and `method`, this happens outside `CLAUDE_CONFIG_DIR`.
   - A session hook tells Claude to load both skills for remote ML compute, followed by the note as measured. The note's one change: Claude checks the machine's GPU and memory instead of being told them. The eval's machine had no GPU and about 9 GB of RAM.
@@ -117,10 +105,10 @@ Option 4, as measured, which the user chose. The blind review favoured it beyond
 
 ## Confirmation
 
-On 2026-12-16, `install` ran twice on the user's machine: the first run installed both CLIs, both skills and the plugin, and the second reported everything installed, with the skills copied again.
+On 2026-12-16, `install` ran twice on the user's machine: the first run installed both CLIs, both skills and the plugin, and the second reported everything installed, with the skills copied again, as `install` then did on every run.
 
 Then fresh `claude -p` sessions, with every almighty module, ran on the eval's projects and the user's own Kaggle and Modal accounts:
 - **The scikit-learn task** stayed local.
-- **The DistilBERT fine-tune with no platform named,** both directly and through a subagent, ran locally on the CPU, in about 15 minutes. The note's own rule allows it: the job fits this machine. Both sessions loaded the `data` module's skill, not Kaggle's; the subagent routed as the main session did.
+- **The DistilBERT fine-tune with no platform named,** both directly and through a subagent, ran locally on the CPU, in about 15 minutes. The note's own rule allows it: the job fits this machine. The main session loaded the `data` module's skill, not Kaggle's; the subagent made no Skill call, and routed as the main session did.
 - **The same fine-tune at 36 times the work** (60,000 tickets, three epochs) went to Kaggle. The session loaded Kaggle's skill and estimated the time on each side. Before uploading the customers' tickets, it asked to; the user's answer was given in the same session. It then ran on a private kernel, on one T4, in 5.5 minutes, with every prediction correct, kept the kernel and the dataset private, and offered to delete them.
 - **The Modal job that had to outlive its session** survived. The first session deployed the app, spawned the job and wrote its call ID outside the project. It was killed at its 10-minute limit while still polling instead of ending on its own. A second session found the job by that ID and fetched its predictions. Neither session stopped the deployed app; it held no running task, and the harness stopped it.

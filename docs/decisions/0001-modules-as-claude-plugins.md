@@ -23,6 +23,7 @@ Option 1. The Claude plugin system already installs, enables, disables and remov
 - A module is `modules/<name>/`, with `.claude-plugin/plugin.json` and optional lists, one item per line: `packages`, `aur-packages`, `uv-tools`, `npm-packages` and `plugins`.
 - `install` reads every list with the same small functions, in that order, so binaries come before the plugins that use them.
 - A failed item is reported at the end, and the rest still install.
+- A module whose tools bring skills (`browser`, `compute`, `method`) also has a step of its own in `install`, which puts them in `~/.claude/skills`.
 
 Option 2 needs custom logic to enable and clean up. Option 3 is all or nothing. Option 4 multiplies the maintenance.
 
@@ -30,7 +31,7 @@ Option 2 needs custom logic to enable and clean up. Option 3 is all or nothing. 
 
 - Updating is `git pull`: Claude loads almighty's plugins straight from the clone.
 - `claude plugin disable <module>@almighty` turns a module off. It does not touch the external plugins the module installed.
-- A module removed from the repo is uninstalled on the next `install`. Its packages and tools stay.
+- A module removed from the repo is uninstalled on the next `install`. Its packages, tools and copied skills stay, and those skills keep loading in every session.
 - The clone that last ran `install` is the source: running it from another checkout installs that checkout's modules and uninstalls the ones it lacks.
 
 ## Confirmation

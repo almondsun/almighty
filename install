@@ -11,8 +11,9 @@ CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 cd /
 # Items that failed to install; install carries on and reports them at the end.
 failed=()
-# --upgrade (from update) also upgrades uv tools, Node libraries and the BMad
-# Method: pacman and the AUR are upgraded by `omarchy update` itself.
+# --upgrade (from update) also upgrades uv tools, Node libraries, external
+# plugins, the copied skills and the BMad Method: pacman and the AUR are
+# upgraded by `omarchy update` itself.
 upgrade=false
 case ${1:-} in
   '') ;;
@@ -79,8 +80,9 @@ fi
 echo "Merged into $CLAUDE_SETTINGS"
 
 # Installs the plugins in a list: lines "<plugin> <marketplace owner/repo>".
+# With --upgrade, an installed one is also updated.
 install_plugins() {
-  local list=$1 plugin marketplace marketplaces name
+  local list=$1 plugin marketplace marketplaces name id
   [[ -f $list ]] || return 0
   marketplaces=$(claude plugin marketplace list --json)
   while read -r plugin marketplace || [[ -n $plugin ]]; do
@@ -92,8 +94,17 @@ install_plugins() {
       | select(((.repo // "") | ascii_downcase) == $r
         or ((.url // "") | ascii_downcase | sub("^(https://github\\.com/|git@github\\.com:)"; "") | sub("\\.git$"; "")) == $r)
       | .name' <<<"$marketplaces")
-    if [[ -n $name ]] && grep -qxFf <(printf '%s\n' "$plugin@${name//$'\n'/$'\n'$plugin@}") <<<"$installed"; then
+    id=
+    if [[ -n $name ]]; then
+      id=$(grep -m1 -xFf <(printf '%s\n' "$plugin@${name//$'\n'/$'\n'$plugin@}") <<<"$installed" || true)
+    fi
+    if [[ -n $id ]]; then
       echo "$plugin: already installed."
+      # Its marketplace's latest catalog first, then the plugin.
+      if $upgrade; then
+        { claude plugin marketplace update "${id#*@}" && claude plugin update "$id" --scope user; } </dev/null ||
+          failed+=("upgrade $plugin")
+      fi
     else
       claude plugin install "$plugin" --marketplace "$marketplace" --scope user </dev/null || failed+=("$plugin")
     fi
@@ -200,18 +211,47 @@ for id in $ours; do
   grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user </dev/null || failed+=("uninstall $id")
 done
 
+# A plugin whose MCP servers almighty denies by name (plugin:<namespace>:<server>)
+# must bring no server that is not denied: an update could add one. Claude Code
+# reads each installed plugin's servers live from its folder.
+step "Denied MCP servers"
+if undenied=$(claude plugin list --json | jq -r --slurpfile s "$ALMIGHTY_PATH/claude/settings.json" '
+    [($s[0].deniedMcpServers // []) | if type == "array" then .[] else empty end
+      | .serverName? // empty | strings] as $denied
+    | .[] | select(.mcpServerNamespace and .mcpServers) | .mcpServerNamespace as $ns
+    | select(any($denied[]; startswith("plugin:\($ns):")))
+    | .id as $id | .mcpServers | keys[] | select(("plugin:\($ns):" + .) | IN($denied[]) | not)
+    | "\($id) brings \(.)"'); then
+  if [[ -z $undenied ]]; then
+    echo "No plugin with denied servers brings one that is not denied."
+  else
+    while IFS= read -r line; do
+      echo "$line, which is not in deniedMcpServers." >&2
+      failed+=("$line")
+    done <<<"$undenied"
+  fi
+else
+  failed+=("denied MCP servers check")
+fi
+
+# A copied skill is refreshed only when it is missing or with --upgrade, so a
+# plain run makes no network call for it and leaves it untouched.
+refresh_due() { $upgrade || [[ ! -f $1/SKILL.md ]]; }
+
 step "Browser"
 # playwright-cli's own skill ships inside its package, and its installer copies
-# it into ~/.claude/skills. It does so on every run, so the copy follows the
-# package's updates. Its snapshots and screenshots go to ~/.cache/playwright-cli,
-# not into the project. An outputDir the user set, and any other setting, is kept.
+# it into ~/.claude/skills, whatever CLAUDE_CONFIG_DIR says. Its snapshots and
+# screenshots go to ~/.cache/playwright-cli, not into the project. An outputDir
+# the user set, and any other setting, is kept.
 pw_config=$HOME/.playwright/cli.config.json
 if [[ ! -d $ALMIGHTY_PATH/modules/browser ]]; then
   echo "No browser module: skipped."
 elif ! command -v playwright-cli >/dev/null; then
   failed+=("playwright-cli skill")
 else
-  if playwright-cli install --skills --global </dev/null >/dev/null; then
+  if ! refresh_due "$HOME/.claude/skills/playwright-cli"; then
+    echo "playwright-cli skill: already in place."
+  elif playwright-cli install --skills --global </dev/null >/dev/null; then
     echo "playwright-cli skill: copied."
   else
     failed+=("playwright-cli skill")
@@ -229,17 +269,19 @@ else
 fi
 
 step "Compute"
-# The platforms' official skills, copied into ~/.claude/skills on every run so
-# the copies follow upstream. Kaggle's lives in its CLI's repo, kept as a
-# shallow clone, and a failed refresh keeps the copy already in place. Modal's
-# CLI installs its own, into ~/.claude/skills whatever CLAUDE_CONFIG_DIR says.
+# The platforms' official skills, copied into ~/.claude/skills. Kaggle's lives
+# in its CLI's repo, kept as a shallow clone of the default branch; git gives up
+# after two minutes, and a failed refresh keeps the copy already in place.
+# Modal's CLI installs its own, into ~/.claude/skills whatever CLAUDE_CONFIG_DIR
+# says, and fetches Modal's docs into it.
 kaggle_skill() {
   local repo=$HOME/.cache/almighty/kaggle-cli dst=$HOME/.claude/skills/kaggle-cli
   if [[ -d $repo/.git ]]; then
-    GIT_TERMINAL_PROMPT=0 git -C "$repo" fetch -q --depth 1 origin HEAD && git -C "$repo" checkout -qf FETCH_HEAD || return
+    GIT_TERMINAL_PROMPT=0 timeout 2m git -C "$repo" fetch -q --depth 1 origin HEAD &&
+      git -C "$repo" checkout -qf FETCH_HEAD || return
   else
     rm -rf -- "${repo:?}" && mkdir -p -- "${repo%/*}" &&
-      GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://github.com/Kaggle/kaggle-cli "$repo" || return
+      GIT_TERMINAL_PROMPT=0 timeout 2m git clone -q --depth 1 https://github.com/Kaggle/kaggle-cli "$repo" || return
   fi
   [[ -f $repo/skills/SKILL.md ]] || return
   rm -rf -- "${dst:?}.new" && mkdir -p -- "${dst%/*}" && cp -R -- "$repo/skills" "$dst.new" &&
@@ -248,15 +290,24 @@ kaggle_skill() {
 if [[ ! -d $ALMIGHTY_PATH/modules/compute ]]; then
   echo "No compute module: skipped."
 else
-  if kaggle_skill </dev/null; then
+  if ! refresh_due "$HOME/.claude/skills/kaggle-cli"; then
+    echo "kaggle-cli skill: already in place."
+  elif kaggle_skill </dev/null; then
     echo "kaggle-cli skill: copied."
   else
     failed+=("kaggle-cli skill")
   fi
-  if "$(uv tool dir --bin)/modal" skills install --claude --global --yes </dev/null >/dev/null; then
-    echo "modal skill: copied."
-  else
+  # Without its docs, which it downloads, Modal's CLI still exits 0: install
+  # reports it, and the next run refreshes a copy that lacks them.
+  modal=$HOME/.claude/skills/modal
+  if ! refresh_due "$modal" && [[ -f $modal/references/guide/index.md ]]; then
+    echo "modal skill: already in place."
+  elif ! "$(uv tool dir --bin)/modal" skills install --claude --global --yes </dev/null >/dev/null; then
     failed+=("modal skill")
+  elif [[ ! -f $modal/references/guide/index.md ]]; then
+    failed+=("modal skill docs")
+  else
+    echo "modal skill: copied."
   fi
 fi
 

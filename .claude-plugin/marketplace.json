@@ -12,12 +12,12 @@
     {
       "name": "library",
       "source": "./modules/library",
-      "description": "Current library documentation with Context7"
+      "description": "Current documentation for libraries, frameworks and APIs with Context7"
     },
     {
       "name": "documents",
       "source": "./modules/documents",
-      "description": "Reading, writing and converting documents: PDFs and scans, LaTeX, Typst, Office, OCR"
+      "description": "Documents: read PDFs, scans and formulas; write LaTeX and Typst; Word, Excel and PowerPoint; conversion, OCR and PDF tools"
     },
     {
       "name": "method",
@@ -27,17 +27,17 @@
     {
       "name": "data",
       "source": "./modules/data",
-      "description": "Data work: analysis and cleaning, statistics and ML, SQL, large files, charts and notebooks"
+      "description": "Data: analysis and cleaning, statistics and ML, SQL, large files, charts and notebooks, through Anthropic's data skills"
     },
     {
       "name": "browser",
       "source": "./modules/browser",
-      "description": "Using websites and checking the web apps Claude builds, with playwright-cli"
+      "description": "Browser: use websites and check the web apps Claude builds, with playwright-cli and its own skill"
     },
     {
       "name": "compute",
       "source": "./modules/compute",
-      "description": "Remote ML compute on Kaggle's free GPUs and on Modal, with their official CLIs and skills"
+      "description": "Remote ML compute: Kaggle's free GPUs and Modal, with their official CLIs and skills"
     }
   ]
 }

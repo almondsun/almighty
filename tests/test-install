@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Runs install from a clone of a temporary copy of the repo, with empty Claude,
 # uv and Omarchy hook configurations, and checks that it installs the modules
-# and the Omarchy post-update hook. Then it publishes a commit and runs the hook
-# through Omarchy's own runner, inside a terminal, and checks that the clone updates, almighty's
-# settings come back, and uv tools and Node libraries are upgraded. Finally, it
-# checks that a diverged clone fails cleanly.
+# and the Omarchy post-update hook. A plain second run leaves the copied skills
+# and the external plugins alone. Then it publishes a commit and runs the hook
+# through Omarchy's own runner, inside a terminal, and checks that the clone
+# updates, almighty's settings come back, uv tools and Node libraries are
+# upgraded, the copied skills are refreshed and the external plugins updated.
+# Finally, it checks that a diverged clone fails cleanly.
 set -euo pipefail
 
 # Git must not read the user's or the system's configuration.
@@ -50,6 +52,11 @@ git -C "$tmp/origin" add -A
 commit "$tmp/origin" initial
 git clone -q "$tmp/origin" "$clone"
 
+# Omarchy's agent-account dispatcher for claude runs the next claude on the
+# PATH, which would be the recording wrapper below, and that wrapper would call
+# the dispatcher back without end. The test sets CLAUDE_CONFIG_DIR itself, so
+# the real CLI is all it needs.
+PATH=$(tr : '\n' <<<"$PATH" | grep -vxF "$HOME/.local/state/omarchy/agent-accounts/bin" | paste -sd :)
 # Keep uv's caches before HOME moves, so nothing is downloaded again.
 UV_CACHE_DIR=$(uv cache dir)
 UV_PYTHON_INSTALL_DIR=$(uv python dir)
@@ -73,7 +80,10 @@ printf '#!/bin/bash\n[[ "$*" == "-n test -e /etc/sudoers.d/99-omarchy-permanent-
 # shellcheck disable=SC2016
 printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nif [[ $1 == pkg && $2 == add ]]; then\n  echo "$*" >>%q\n  for a in "${@:3}"; do [[ $a == almighty-test-* || $a == sh ]] && exit 1; done\nfi\nexec %q "$@"\n' \
   "$tmp/sudo.log" "$tmp/pkg.log" "$(command -v omarchy)" >"$tmp/shims/omarchy"
-chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy"
+# A claude wrapper records every call, to tell which plugins were updated.
+# shellcheck disable=SC2016
+printf '#!/bin/bash\necho "$*" >>%q\nexec %q "$@"\n' "$tmp/claude.log" "$(command -v claude)" >"$tmp/shims/claude"
+chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy" "$tmp/shims/claude"
 export PATH="$tmp/shims:$PATH"
 
 # The user may keep settings.json as a link into their dotfiles: install must
@@ -121,6 +131,8 @@ session_hook data | jq -e '.hookSpecificOutput.additionalContext | contains("dat
 session_hook browser | jq -e '.hookSpecificOutput.additionalContext | contains("playwright-cli skill")' >/dev/null ||
   fail "the browser module's session hook does not point to the playwright-cli skill"
 [[ -f $HOME/.claude/skills/playwright-cli/SKILL.md ]] || fail "install did not copy playwright-cli's skill"
+# A stale copy, for the plain run to keep and the update run to refresh.
+echo "Stale mark." >>"$HOME/.claude/skills/playwright-cli/SKILL.md"
 jq -e --arg d "$HOME/.cache/playwright-cli" '.outputDir == $d and .browser.isolated == true' \
   "$HOME/.playwright/cli.config.json" >/dev/null || fail "install did not set outputDir, or lost the user's playwright-cli settings"
 cp "$HOME/.playwright/cli.config.json" "$tmp/pw.first"
@@ -132,9 +144,12 @@ session_hook compute | jq -e '.hookSpecificOutput.additionalContext | contains("
 "$UV_TOOL_BIN_DIR/modal" --version >/dev/null || fail "the modal CLI does not run"
 for skill in kaggle-cli modal; do
   [[ -f $HOME/.claude/skills/$skill/SKILL.md ]] || fail "install did not copy the $skill skill"
-  # A stale copy, for the update run to refresh from upstream.
   echo "Stale mark." >>"$HOME/.claude/skills/$skill/SKILL.md"
 done
+[[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "install did not fetch Modal's docs into its skill"
+# The data plugin's cloud servers are all denied.
+grep -qxF 'No plugin with denied servers brings one that is not denied.' "$tmp/first.log" ||
+  { cat "$tmp/first.log"; fail "the denied MCP servers check did not pass on the first run"; }
 grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
 grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
@@ -166,6 +181,16 @@ claude plugin marketplace list --json |
 bash -n "$hook" || fail "the hook is not valid bash"
 grep -qF "timeout --foreground -k 1m 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
 
+# A plain second run, with nothing missing, neither refreshes the copied skills
+# nor updates the external plugins.
+: >"$tmp/claude.log"
+"$clone/install" </dev/null >"$tmp/plain.log" 2>&1 || { cat "$tmp/plain.log"; fail "the plain second run failed"; }
+for skill in playwright-cli kaggle-cli modal; do
+  grep -qxF "$skill skill: already in place." "$tmp/plain.log" || { cat "$tmp/plain.log"; fail "the plain run does not say the $skill skill is in place"; }
+  grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the plain run rewrote the $skill skill"
+done
+! grep -qE '^plugin (marketplace )?update' "$tmp/claude.log" || fail "the plain run updated plugins or marketplaces"
+
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
 # must restore almighty's value and keep the user's.
@@ -190,6 +215,8 @@ echo "Uncommitted change." >>"$clone/README.md"
 # touches: older versions are put in place behind uv's and npm's backs.
 uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
 npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
+# Every external plugin line is updated, after its marketplace.
+: >"$tmp/claude.log"
 # Inside a terminal, as `omarchy update` runs it: a command that touches the
 # terminal from outside its foreground would be suspended there. Its input stays
 # open: at end of input, script gives EOF to whatever reads the terminal.
@@ -217,13 +244,24 @@ for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: alrea
   'data: already installed.' 'method: already installed.' 'browser: already installed.' \
   'playwright-cli config: already set.' 'compute: already installed.' \
   'kaggle --with six --python 3.13: already installed.' 'modal --python 3.13: already installed.' \
-  'kaggle-cli skill: copied.' 'modal skill: copied.'; do
+  'playwright-cli skill: copied.' 'kaggle-cli skill: copied.' 'modal skill: copied.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 cmp -s "$tmp/pw.first" "$HOME/.playwright/cli.config.json" || fail "the update run rewrote the playwright-cli config"
-for skill in kaggle-cli modal; do
+for skill in playwright-cli kaggle-cli modal; do
   ! grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the update run did not refresh the $skill skill"
 done
+[[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
+# Each listed plugin's own marketplace is updated, never every marketplace.
+for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins; do
+  grep -qxF "plugin marketplace update $m" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update the $m marketplace"; }
+done
+! grep -qxF 'plugin marketplace update' "$tmp/claude.log" || fail "the update run updated every marketplace"
+for id in exa@claude-plugins-official context7@claude-plugins-official \
+  document-skills@anthropic-agent-skills data@knowledge-work-plugins; do
+  grep -qxF "plugin update $id --scope user" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update $id"; }
+done
+! grep -q '^plugin update exa@decoy' "$tmp/claude.log" || fail "the update run updated the decoy plugin"
 # Only the edge module lists pyfiglet, as its last line.
 [[ $(grep -cF 'pyfiglet: already installed.' "$tmp/second.log") -eq 1 ]] ||
   fail "the last line of a list without a trailing newline is ignored"
@@ -257,10 +295,27 @@ mv "$HOME/.node_modules" "$tmp/node_modules.link"
 mkdir "$HOME/.node_modules"
 # Kaggle's repo cannot be reached: install reports its skill and keeps the copy in place.
 git -C "$HOME/.cache/almighty/kaggle-cli" remote set-url origin "$tmp/no-such-repo"
+# Modal's CLI installs its skill but not its docs, and still exits 0: install
+# reports it. It finds the CLI through uv,
+# whose upgrade would replace a wrapper in its place.
+mkdir "$tmp/modal-bin"
+# shellcheck disable=SC2016
+printf '#!/bin/bash\nexec %q "$@" --no-docs\n' "$UV_TOOL_BIN_DIR/modal" >"$tmp/modal-bin/modal"
+# shellcheck disable=SC2016
+printf '#!/bin/bash\n[[ $* == "tool dir --bin" ]] && { echo %q; exit; }\nexec %q "$@"\n' \
+  "$tmp/modal-bin" "$(command -v uv)" >"$tmp/shims/uv"
+chmod +x "$tmp/modal-bin/modal" "$tmp/shims/uv"
+# An update of the data plugin brings a cloud server that is not denied.
+data_path=$(claude plugin list --json | jq -r '.[] | select(.id == "data@knowledge-work-plugins") | .installPath')
+jq '.mcpServers["almighty-test"] = {type: "http", url: "https://example.invalid/mcp"}' "$data_path/.mcp.json" >"$tmp/mcp.json"
+mv "$tmp/mcp.json" "$data_path/.mcp.json"
 omarchy hook post-update </dev/null >"$tmp/broken.log" 2>&1 || { cat "$tmp/broken.log"; fail "Omarchy's hook runner failed"; }
+rm "$tmp/shims/uv"
 grep -q 'Failed: .*kaggle-cli skill' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed kaggle-cli skill refresh was not reported"; }
 [[ -f $HOME/.claude/skills/kaggle-cli/SKILL.md ]] || fail "a failed refresh removed the kaggle-cli skill"
-grep -qxF 'modal skill: copied.' "$tmp/broken.log" || fail "a failed kaggle-cli skill stopped the modal skill"
+grep -q 'Failed: .*modal skill docs' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a modal skill without its docs was not reported"; }
+grep -q 'Failed: .*data@knowledge-work-plugins brings almighty-test' "$tmp/broken.log" ||
+  { cat "$tmp/broken.log"; fail "a plugin server that is not denied was not reported"; }
 grep -qF 'ms: ~/.node_modules is not a link' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a foreign ~/.node_modules was not explained"; }
 grep -q 'Failed: .*\bms\b' "$tmp/broken.log" || fail "a library blocked by a foreign ~/.node_modules was not reported"
 [[ -z $(ls -A "$HOME/.node_modules") ]] || fail "install wrote into a foreign ~/.node_modules"

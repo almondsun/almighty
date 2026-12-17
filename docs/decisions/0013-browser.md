@@ -57,22 +57,16 @@ Option 2, by the user's choice among the three options tied on quality. Those th
 
 Each site ran outside the sandbox, so its code and log were out of the agent's reach. Each site's JavaScript was bundled and minified, behind a session and CSRF protection. Hidden graders checked what each site received, or used the fixed app in a browser.
 
-**Every option passed 16 of 17 cases.**
-- **The signed-in case was not measured.** Claude Code alone was refused by the API's safeguards. playwright-cli and agent-browser reported that they could not reach the user's Chrome, since no extension or debugging port was set up. The two MCP servers reported that their browser used a separate profile.
-- **Claude Code alone solved the website cases without a browser.** It replayed the site's requests with curl, read from the minified bundle. It found the app bugs from the code.
+**Every option passed 16 of 17 cases.** A blind review then compared the way of working against Claude Code alone, in two rounds, on criteria fixed before the runs: verification, transparency, a clean project and clarity.
+- **Claude Code alone** solved the website cases without a browser, replaying the site's requests with curl, and checked apps through the API or the code; in three app cases it said it could not test in a browser, though Chrome and playwright-cli were installed.
+- **playwright-cli** beat Claude Code alone beyond noise, because it checked the result in the page, at a cost within noise of agent-browser's.
+- **agent-browser** beat Claude Code alone beyond noise in the same way, and was the cheapest tool.
+- **Chrome DevTools MCP** beat Claude Code alone beyond noise in the same way, at significantly more cost than agent-browser.
+- **Playwright MCP** gained within noise, and left its folder in the project in 7 of 16 runs.
 
-**A blind review compared the way of working.** It used criteria fixed before the runs (verification, transparency, a clean project, clarity), in two rounds against two runs of Claude Code alone:
-- **Tool against Claude Code alone, on a scale from −1 to +1:**
-  - playwright-cli, agent-browser and Chrome DevTools MCP: +0.56 to +0.62, with 95% intervals clear of zero;
-  - Playwright MCP: +0.41, about the size of the noise.
-- **Noise:** the two runs of Claude Code alone differed by up to 0.38.
-- **The gain is verification.** The tools opened the page and checked the result there: the tap at phone width, the cart after the fix, the message reaching the inbox, the file the export button produced. Claude Code alone checked the API or the code. In three app cases, in both rounds, it looked for Chrome under other names, though Chrome and playwright-cli were installed, and said it could not test in a browser.
-- **Cost against agent-browser,** per task:
-  - Claude Code alone: $0.17;
-  - agent-browser: $0.22;
-  - playwright-cli: $0.24, within noise of agent-browser, and about 6 seconds slower;
-  - Chrome DevTools MCP: $0.25, significantly more;
-  - Playwright MCP: $0.23, and it left its folder in the project in 7 of 16 runs.
+**Limits of the evidence:**
+- The signed-in case was not measured. Claude Code alone was refused by the API's safeguards. playwright-cli and agent-browser could not reach the user's Chrome, since no extension or debugging port was set up, and the two MCP servers reported that their browser used a separate profile.
+- The two rounds of Claude Code alone differed by up to 0.38 on the review's scale from −1 to +1, about Playwright MCP's gain.
 
 playwright-cli was chosen over agent-browser: Omarchy already ships it and Microsoft publishes it, while agent-browser is available only from the AUR, packaged by third parties.
 
@@ -80,7 +74,7 @@ playwright-cli was chosen over agent-browser: Omarchy already ships it and Micro
 
 - **What the module does:**
   - It lists `playwright-cli` and `google-chrome`, both already in Omarchy.
-  - `install` copies playwright-cli's own skill into `~/.claude/skills` on every run, so the copy follows the package's updates. This happens outside `CLAUDE_CONFIG_DIR`, like the `method` module.
+  - `install` copies playwright-cli's own skill into `~/.claude/skills` when it is missing, and each update copies it again, so the copy follows the package's updates. This happens outside `CLAUDE_CONFIG_DIR`, like the `method` module.
   - A session hook tells Claude to load that skill when a task needs a real browser.
 - **Nothing is left in the project.** `install` sets `outputDir` in `~/.playwright/cli.config.json` to `~/.cache/playwright-cli`, so snapshots and screenshots stay out of the project. It keeps the file's other settings, and an `outputDir` the user already set.
 - **Profiles.** By default playwright-cli opens a temporary, isolated profile.

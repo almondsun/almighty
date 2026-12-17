@@ -1,0 +1,3 @@
+# Omarchy ships it; listed so the module still works if it was removed.
+# uv installs the platforms' CLIs.
+uv
