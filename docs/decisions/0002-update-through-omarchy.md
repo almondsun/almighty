@@ -19,7 +19,7 @@ date: 2026-12-04
 
 Option 1, chosen by the user. It keeps the user's own menu file untouched, and needs no attention.
 
-- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, their Node libraries, to the latest version, since those lines name no version, and the BMad Method ([0009](0009-bmad.md)). `omarchy update` already upgrades pacman and the AUR.
+- `update` runs `git pull --ff-only`, then execs the new `install --upgrade`. That also upgrades the modules' uv tools, to the newest version each list line allows, their Node libraries, to the latest version, since those lines name no version, their external plugins, after their marketplaces, and the BMad Method ([0009](0009-bmad.md)). It copies the skills that `install` puts in `~/.claude/skills` again from upstream; a plain `install` copies only the missing ones. `omarchy update` already upgrades pacman and the AUR.
 - `install` writes a two-line hook that runs `<clone>/update` under `timeout --foreground 30m`, and installs it with `omarchy hook install post-update`. All the logic stays in the repo.
 
 ## Consequences

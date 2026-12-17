@@ -1,0 +1,4 @@
+# Omarchy ships both. They are listed so the module still works if either
+# was removed. uv installs the platforms' CLIs, and git fetches Kaggle's skill.
+uv
+git
