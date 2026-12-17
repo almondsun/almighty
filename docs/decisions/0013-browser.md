@@ -95,3 +95,5 @@ playwright-cli was chosen over agent-browser: Omarchy already ships it and Micro
 - **Signing up through a local form:** it did not open a browser. It sent the form's request to the same endpoint, and said so. The eval showed this too: the tools also took that route on simple sites. Reaching for the browser unprompted is shown for checking apps.
 - **Reading a project's README:** no browser.
 - **The same fix, delegated to a subagent:** the subagent loaded the skill, checked the fix in the browser, and closed it along with the server.
+
+On 2026-12-16, Omarchy added its own `omarchy-browser` skill, which claims website tasks too. In two fresh sessions each, app checks still went to playwright-cli, but one of two form tasks went to `omarchy-browser`. It is off in settings ([0003](0003-claude-settings.md)), so browser tasks keep the tool that was measured.

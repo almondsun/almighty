@@ -43,7 +43,8 @@
     "anthropic-skills:xlsx": "off",
     "anthropic-skills:docs": "off",
     "anthropic-skills:deep-research": "off",
-    "anthropic-skills:google-workspace": "off"
+    "anthropic-skills:google-workspace": "off",
+    "omarchy-browser": "off"
   },
   "env": {
     "MINERU_PROCESSING_WINDOW_SIZE": "4",

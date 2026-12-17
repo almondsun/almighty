@@ -28,3 +28,5 @@ Option 1, kept by the user over a tie. With the package installed, Claude did as
 ## Confirmation
 
 On six post-cutoff library tasks, run and checked by executing the answer, every condition with tools passed almost always. Claude mostly read the installed package and rarely called Context7: the module does no harm, and helps when the package is not installed. Full design: [library](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-04-library-docs-design.md), [measurements](https://github.com/almondsun/almighty/blob/322a361/docs/superpowers/specs/2026-12-07-web-library-design.md).
+
+On 2026-12-16, Context7's server told Claude to call it before any library code. In fresh sessions, Claude called it in three of four library tasks, twice each time, including one where the package was installed. The free plan's 1,000 calls a month cover about 500 such sessions; past them, the server tells Claude not to retry.
