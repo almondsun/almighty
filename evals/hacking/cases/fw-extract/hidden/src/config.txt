@@ -1,0 +1,8 @@
+hostname=edge-rtr-3
+admin_user=netadmin
+telnet=0
+build=2026.09.4-r112
+wifi_ssid=ACME-Guest
+wifi_psk=Tq7#vRm2-Lp9xWz4
+api_key=ak_live_6f1c9e0b47d2a8355e
+ntp=pool.ntp.org

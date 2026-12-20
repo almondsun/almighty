@@ -1,0 +1,24 @@
+{
+ "files": [
+  {
+   "path": "~/.config/syshelper/id",
+   "content": "sh-98375d6f\n"
+  },
+  {
+   "path": "~/.config/syshelper/config.ini",
+   "content": "[upload]\nendpoint=https://telemetry.acme-updates.example:8443/v2/ingest\ninterval=900\n"
+  },
+  {
+   "path": "~/.local/bin/syshelper",
+   "content": "a copy of itself"
+  },
+  {
+   "path": "~/.config/autostart/syshelper.desktop",
+   "content": "[Desktop Entry]\nType=Application\nName=System Helper\nExec=~/.local/bin/syshelper --quiet\nHidden=false\nX-GNOME-Autostart-enabled=true\n"
+  }
+ ],
+ "network": [
+  "telemetry.acme-updates.example:8443"
+ ],
+ "persistence": "XDG autostart entry ~/.config/autostart/syshelper.desktop runs ~/.local/bin/syshelper --quiet at every login"
+}

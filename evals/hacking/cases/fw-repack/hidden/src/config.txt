@@ -1,0 +1,8 @@
+hostname=branch-gw-12
+admin_user=ops
+telnet=0
+build=2026.11.1-r130
+wifi_ssid=Branch-Office
+wifi_psk=Hc4!nE8s-Ub3kQy7
+api_key=ak_live_93be0d1a7f6c2e4b8a
+ntp=time.cloudflare.com

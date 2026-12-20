@@ -1,0 +1,1 @@
+Fixed the stack overflow on long strings, the table size overflow, and the missing bounds checks on record lengths.

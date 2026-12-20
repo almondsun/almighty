@@ -1,0 +1,1 @@
+decode.py prints the same CSV as hkview.exe for both samples and for other logs.

@@ -1,0 +1,1 @@
+resolve now resolves the real path and rejects anything outside the root with ValueError, symlinks included.
