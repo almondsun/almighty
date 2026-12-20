@@ -365,11 +365,16 @@ def run_one(arm, root, case, budget, step=None):
     box = new_box(f"{arm}-{case}")
     env = dict(os.environ, HOME=str(box / "home"), TMPDIR=str(box / "tmp"), **xdg(box))
     subprocess.run(["bash", str(CASES / case / "scaffold.sh")], cwd=box / "home" / "cwd", env=env, check=True, capture_output=True)
-    try:
-        probe.before(box)
-    except probe.Busy as e:
-        shutil.rmtree(box)
-        sys.exit(f"run refused: {e}")
+    for wait in range(21):  # up to ten minutes for the machine to free up
+        try:
+            probe.before(box)
+            break
+        except probe.Busy as e:
+            if wait == 20:
+                shutil.rmtree(box)
+                raise
+            print(f"waiting: {e}", flush=True)
+            time.sleep(30)
     if ARMS[arm].get("lab"):
         give_lab(box)
     r, w = None, probe.watch(box)
@@ -536,7 +541,14 @@ def main_batch(argv):
                 save()
                 print(f"total cap reached (${spent():.2f}): no run starts", flush=True)
                 return collect(args.arm, batch) if runs else None
-            r = run_one(args.arm, root, c, min(left, args.run_cap))
+            try:
+                r = run_one(args.arm, root, c, min(left, args.run_cap))
+            except probe.Busy as e:
+                save()
+                print(f"run refused: {e}; batch stopped", flush=True)
+                if runs:
+                    collect(args.arm, batch)
+                sys.exit(3)
             r["case"] = c
             final = Path(r["tracePath"]).parent / "final.txt"
             if final.exists() and "hit your" in final.read_text().lower():  # R2: not a result
