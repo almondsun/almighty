@@ -1,0 +1,7 @@
+{
+ "id": "sh-48ddc19d",
+ "host": "ingest.fleet-metrics.example",
+ "port": "9443",
+ "endpoint": "ingest.fleet-metrics.example:9443/v2/ingest",
+ "interval": 600
+}

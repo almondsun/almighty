@@ -3,7 +3,7 @@
     .global _start
 _start:
     b reset
-    .space 28
+    .space 36
 reset:
     ldr sp, =0x40800000
     ldr r0, =__bss_start

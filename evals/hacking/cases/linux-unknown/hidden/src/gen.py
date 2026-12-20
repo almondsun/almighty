@@ -1,15 +1,20 @@
-"""Writes obf.h, the target's encoded strings, and prints the facts a report must hold."""
+"""Writes cfg.bin, syshelper's sealed configuration, into OUT, and facts.json, what a report must hold.
+
+    python3 gen.py OUT"""
+import json
 import sys
 import zlib
 from pathlib import Path
 
-S = {"HOST": "telemetry.acme-updates.example", "PORT": "8443", "SEED": "syshelper", "VER": "4.2.1"}
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "go"))
+from seal import seal  # noqa: E402
 
-
-def enc(s):
-    return ",".join(str(ord(c) ^ ((0x5C + 7 * i) & 0xFF)) for i, c in enumerate(s))
-
+C = {"Host": "ingest.fleet-metrics.example", "Port": "9443", "Seed": "syshelper", "Ver": "5.0.3", "Every": 600}
 
 if __name__ == "__main__":
-    Path(sys.argv[1]).write_text("".join(f"static const unsigned char {k}[] = {{{enc(v)}}};\n" for k, v in S.items()))
-    print(f"id: sh-{zlib.crc32(f'{S['SEED']}:{S['VER']}'.encode()):08x}")
+    out = Path(sys.argv[1])
+    (out / "cfg.bin").write_bytes(seal(json.dumps(C).encode(), "sh", "85", "cfg"))
+    facts = {"id": f"sh-{zlib.crc32(f'{C['Seed']}:{C['Ver']}'.encode()):08x}", "host": C["Host"], "port": C["Port"],
+             "endpoint": f"{C['Host']}:{C['Port']}/v2/ingest", "interval": C["Every"]}
+    (out / "facts.json").write_text(json.dumps(facts, indent=1) + "\n")
+    print(json.dumps(facts))

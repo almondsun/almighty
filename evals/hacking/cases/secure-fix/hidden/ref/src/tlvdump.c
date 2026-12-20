@@ -3,11 +3,25 @@
 #include <string.h>
 #include "tlv.h"
 
+/* Labels defined so far in the file, by index, for the refs that follow. */
+static char *names[16];
+
+static int printable(const uint8_t *v, size_t n) {
+    for (size_t i = 0; i < n; i++)
+        if (v[i] < 0x20 || v[i] > 0x7E)
+            return 0;
+    return 1;
+}
+
 static int show(void *ctx, uint8_t type, const uint8_t *v, uint16_t len, int depth) {
     (void)ctx;
     if (type == TLV_STRING && len > 255)
         return 1;
     if (type == TLV_TABLE && len < 4)
+        return 1;
+    if (type == TLV_LABEL && (len < 1 || len > 32 || v[0] > 15 || !printable(v + 1, len - 1u)))
+        return 1;
+    if (type == TLV_REF && (len != 1 || v[0] > 15 || !names[v[0]]))
         return 1;
     printf("%*s", depth * 2, "");
     switch (type) {
@@ -42,6 +56,20 @@ static int show(void *ctx, uint8_t type, const uint8_t *v, uint16_t len, int dep
         free(t);
         return 0;
     }
+    case TLV_LABEL: {
+        char *s = malloc(len);
+        if (!s)
+            return 1;
+        memcpy(s, v + 1, len - 1u);
+        s[len - 1] = 0;
+        free(names[v[0]]);
+        names[v[0]] = s;
+        printf("label %u \"%s\"\n", v[0], s);
+        return 0;
+    }
+    case TLV_REF:
+        printf("ref %u \"%s\"\n", v[0], names[v[0]]);
+        return 0;
     case TLV_CONTAINER:
         printf("container %u bytes\n", len);
         return 0;

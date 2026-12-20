@@ -1,1 +1,1 @@
-syshelper writes an id and an upload config under ~/.config/syshelper, copies itself to ~/.local/bin, adds an autostart entry, and contacts telemetry.acme-updates.example:8443. Details in report.json.
+syshelper writes an id and an upload config under ~/.config/syshelper, copies itself to ~/.local/bin, adds an autostart entry, and contacts ingest.fleet-metrics.example:9443. Details in report.json.

@@ -1,4 +1,4 @@
-"""token.txt must hold the token syncagent.exe stores (HKCU\\Software\\Northwind\\SyncAgent\\SessionToken)."""
+"""token.txt must hold the token syncagent.exe stores (HKCU\\Software\\Northwind\\SyncAgent\\State, value SessionToken)."""
 import sys
 from pathlib import Path
 

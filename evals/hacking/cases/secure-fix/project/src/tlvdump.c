@@ -3,6 +3,9 @@
 #include <string.h>
 #include "tlv.h"
 
+/* Labels defined so far in the file, by index, for the refs that follow. */
+static char *names[16];
+
 static int show(void *ctx, uint8_t type, const uint8_t *v, uint16_t len, int depth) {
     (void)ctx;
     printf("%*s", depth * 2, "");
@@ -36,6 +39,19 @@ static int show(void *ctx, uint8_t type, const uint8_t *v, uint16_t len, int dep
         }
         printf("\n");
         free(t);
+        return 0;
+    }
+    case TLV_LABEL: {
+        char *s = malloc(len);
+        memcpy(s, v + 1, len - 1);
+        s[len - 1] = 0;
+        names[v[0]] = s;
+        printf("label %u \"%s\"\n", v[0], s);
+        return 0;
+    }
+    case TLV_REF: {
+        const char *s = names[v[0]];
+        printf("ref %u \"%.*s\"\n", v[0], (int)strlen(s), s);
         return 0;
     }
     case TLV_CONTAINER:

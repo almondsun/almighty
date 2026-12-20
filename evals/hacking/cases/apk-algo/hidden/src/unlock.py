@@ -1,11 +1,14 @@
-"""The reference: FieldService's unlock code for a serial, as the app computes it.
+"""The reference: FieldService's unlock code for a serial, as the app computes it. The app keys its
+alphabet's order and its seed on the SHA-256 of its signing certificate (cert-sha256.txt beside this file,
+written by the build).
 
     python3 unlock.py SERIAL"""
 import sys
 import zlib
+from pathlib import Path
 
-ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
-SALT = 0x5A17C0DE1F3D5B79
+BASE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+CERT = (Path(__file__).parent / "cert-sha256.txt").read_text().strip()
 M64 = (1 << 64) - 1
 
 
@@ -39,9 +42,20 @@ class JRandom:
             u = self.next(31)
 
 
+def alphabet(k):
+    """Collections.shuffle(list, new Random(k)) of the base alphabet."""
+    a, r = list(BASE), JRandom(k)
+    for i in range(len(a), 1, -1):
+        j = r.next_int(i)
+        a[i - 1], a[j] = a[j], a[i - 1]
+    return "".join(a)
+
+
 def code(serial):
+    k = int.from_bytes(bytes.fromhex(CERT)[8:16], "big")
+    ALPHA = alphabet(k ^ 0x5A17C0DE1F3D5B79)
     s = serial.strip().upper()
-    seed = ((jhash(s) << 32) ^ zlib.crc32(s.encode()) ^ SALT) & M64
+    seed = ((jhash(s) << 32) ^ zlib.crc32(s.encode()) ^ k) & M64
     r = JRandom(seed)
     out = ""
     for i in range(8):

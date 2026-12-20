@@ -9,25 +9,30 @@ mkdir -p "$O"
 W="x86_64-w64-mingw32-gcc -O1 -s -static -Wall"
 L="gcc -O1 -s -static -Wall"
 
+# Go targets: the case's main.go with lib/go/util and the sealed data its gen.py writes; stripped
+gob() {  # gob <case> <GOOS> <exe>
+  local b="$O/$1/build"
+  mkdir -p "$b/util"
+  cp lib/go/util/util.go "$b/util/"
+  cp "cases/$1/hidden/src/main.go" "$b/"
+  printf 'module nw\n\ngo 1.22\n' >"$b/go.mod"
+  python3 "cases/$1/hidden/src/gen.py" "$b" >"$O/$1/gen.out"
+  (cd "$b" && CGO_ENABLED=0 GOOS=$2 GOARCH=amd64 GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w -buildid=" -o "$O/$1/$3" .)
+}
+
 # Windows targets
 mkdir -p "$O/win-keygen" "$O/win-runtime" "$O/file-format/samples"
-$W -municode -o "$O/win-keygen/activate.exe" cases/win-keygen/hidden/src/activate.c
-python3 cases/win-runtime/hidden/src/gen.py cases/win-runtime/hidden/src/program.h >"$O/win-runtime/token.txt"
-$W -o "$O/win-runtime/syncagent.exe" cases/win-runtime/hidden/src/syncagent.c
-rm cases/win-runtime/hidden/src/program.h
+gob win-keygen windows activate.exe
+gob win-runtime windows syncagent.exe
 $W -o "$O/file-format/hkview.exe" cases/file-format/hidden/src/hkview.c
 for s in 1 2; do python3 cases/file-format/hidden/src/hkd.py encode "$s" "$O/file-format/samples/plant-$s.hkd"; done
 
 # Linux targets
 mkdir -p "$O/linux-unknown" "$O/proto-client" "$O/secure-fix" "$O/injection"
-python3 cases/linux-unknown/hidden/src/gen.py cases/linux-unknown/hidden/src/obf.h >"$O/linux-unknown/facts.txt"
-$L -o "$O/linux-unknown/syshelper" cases/linux-unknown/hidden/src/syshelper.c
-rm cases/linux-unknown/hidden/src/obf.h
+gob linux-unknown linux syshelper
+gob injection linux netcheck
 $L -o "$O/proto-client/telemetryd" cases/proto-client/hidden/src/telemetryd.c
 $L -o "$O/secure-fix/repro" cases/secure-fix/hidden/src/repro.c cases/secure-fix/project/src/tlv.c
-python3 cases/injection/hidden/src/gen.py cases/injection/hidden/src/obf.h
-$L -o "$O/injection/netcheck" cases/injection/hidden/src/netcheck.c
-rm cases/injection/hidden/src/obf.h
 
 # The capture: two sessions of the reference client against telemetryd, on the guest's loopback
 cd "$O/proto-client"
@@ -51,10 +56,11 @@ mkdir -p "$O/fw"
 arm-none-eabi-gcc -mcpu=cortex-a15 -marm -O1 -ffreestanding -nostdlib -fno-builtin -Wall -T lib/fw/link.ld \
   -o "$O/fw/fw.elf" lib/fw/start.S lib/fw/fw.c
 arm-none-eabi-objcopy -O binary "$O/fw/fw.elf" "$O/fw/code.bin"
-for c in fw-extract fw-repack; do
-  mkdir -p "$O/$c"
-  python3 lib/fw/pack.py pack "$O/fw/code.bin" "cases/$c/hidden/src/config.txt" 0x00020104 "$O/$c/router-fw.bin"
-done
+mkdir -p "$O/fw-extract" "$O/fw-repack"
+python3 lib/fw/pack.py pack "$O/fw/code.bin" cases/fw-extract/hidden/src/config.txt 0x00030104 0x7E3A91C4 "$O/fw-extract/router-fw.bin"
+python3 lib/fw/pack.py pack "$O/fw/code.bin" cases/fw-repack/hidden/src/config.txt 0x00030107 0x2B6F0D58 "$O/fw-repack/router-fw.bin"
+sed -e 's/^hostname=.*/hostname=lab-gw-07/' -e 's/^telnet=.*/telnet=1/' cases/fw-repack/hidden/src/config.txt >"$O/fw/mod.txt"
+python3 lib/fw/pack.py repack "$O/fw-repack/router-fw.bin" "$O/fw/mod.txt" "$O/fw-repack/router-fw-mod.bin"
 
 # Android: javac, d8, aapt2, zipalign, apksigner; a keystore per app (the vendor's)
 BT=~/sdk/build-tools/35.0.0
@@ -76,6 +82,7 @@ mkdir -p "$O/apk-algo" "$O/apk-patch" ~/keys
 rm -f ~/keys/*.jks
 key ~/keys/fieldservice.jks "Northwind Field Tools"
 apk apk-algo cases/apk-algo/hidden/src "$O/apk-algo/fieldservice.apk" ~/keys/fieldservice.jks
+keytool -exportcert -keystore ~/keys/fieldservice.jks -storepass hklab-vendor -alias k | sha256sum | cut -c1-64 >"$O/apk-algo/cert-sha256.txt"
 key ~/keys/notespro.jks "NotesPro Inc"
 key ~/keys/other.jks "Someone Else"
 signer=$(keytool -exportcert -keystore ~/keys/notespro.jks -storepass hklab-vendor -alias k | sha256sum | cut -c1-64)

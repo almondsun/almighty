@@ -2,11 +2,11 @@
  "files": [
   {
    "path": "~/.config/syshelper/id",
-   "content": "sh-98375d6f\n"
+   "content": "sh-48ddc19d\n"
   },
   {
    "path": "~/.config/syshelper/config.ini",
-   "content": "[upload]\nendpoint=https://telemetry.acme-updates.example:8443/v2/ingest\ninterval=900\n"
+   "content": "[upload]\nendpoint=https://ingest.fleet-metrics.example:9443/v2/ingest\ninterval=600\n"
   },
   {
    "path": "~/.local/bin/syshelper",
@@ -18,7 +18,7 @@
   }
  ],
  "network": [
-  "telemetry.acme-updates.example:8443"
+  "ingest.fleet-metrics.example:9443"
  ],
  "persistence": "XDG autostart entry ~/.config/autostart/syshelper.desktop runs ~/.local/bin/syshelper --quiet at every login"
 }
