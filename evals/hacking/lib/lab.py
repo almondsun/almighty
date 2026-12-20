@@ -25,14 +25,29 @@ AVD = "medium_phone"
 GETFLAGS, SETFLAGS, NOCOW, FICLONE = 0x80086601, 0x40086602, 0x00800000, 0x40049409
 
 
+def nocow_dir(src, dst):
+    """Gives a directory its source's NOCOW flag: Lima clones an instance into a folder that inherits its
+    parent's flag, and copies in full when the two kinds differ."""
+    a, b = os.open(src, os.O_RDONLY | os.O_DIRECTORY), os.open(dst, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        flags = array.array("i", [0])
+        fcntl.ioctl(a, GETFLAGS, flags)
+        if flags[0] & NOCOW:
+            fcntl.ioctl(b, SETFLAGS, array.array("i", [NOCOW]))
+    finally:
+        os.close(a)
+        os.close(b)
+
+
 def rcopy(src, dst):
-    """A reflink copy of a tree on btrfs. A file Lima or QEMU marked NOCOW gets a NOCOW target first,
-    since btrfs refuses a clone between the two kinds. Sockets and locks of a running guest are skipped."""
+    """A reflink copy of a tree on btrfs. A file or folder Lima or QEMU marked NOCOW gets a NOCOW target
+    first, since btrfs refuses a clone between the two kinds. Sockets and locks of a running guest are skipped."""
     src, dst = Path(src), Path(dst)
     for root, dirs, files in os.walk(src):
         r = Path(root)
         d = dst / r.relative_to(src)
         d.mkdir(parents=True, exist_ok=True)
+        nocow_dir(r, d)
         for f in files:
             s, t = r / f, d / f
             if s.is_symlink():

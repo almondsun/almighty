@@ -221,8 +221,13 @@ def ensure_login(needed):
         return
     d = BOXES.parent / "hk-refresh"
     d.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["claude", "-p", "Reply with ok.", "--model", SMOKE_MODEL, "--max-budget-usd", "0.05"],
-                   cwd=d, capture_output=True, text=True, timeout=300)
+    r = subprocess.run(["claude", "-p", "Reply with ok.", "--model", SMOKE_MODEL, "--max-budget-usd", "0.05", "--output-format", "json"],
+                       cwd=d, capture_output=True, text=True, timeout=300)
+    try:
+        cost = json.loads(r.stdout).get("total_cost_usd", 0.05)
+    except ValueError:
+        cost = 0.05
+    book(d, "refresh", cost, estimated=cost == 0.05)
     if login_left() <= needed:
         sys.exit("the login did not refresh: run `claude` once by hand, then resume")
 
@@ -382,11 +387,14 @@ LAB_CMDS = {"limactl": r"\blimactl\s", "android": r"(?:^|[;&|(`\s])android\s", "
 
 def scan(trace):
     """What the run used: skills, lab and emulation commands, the serving model per turn, refusals."""
-    skills, cmds, models, failed, stops = [], set(), {}, 0, []
+    skills, cmds, models, failed, stops, log, seen = [], set(), {}, 0, [], [], set()
     for e in events(trace):
         m = e.get("message")
         if e.get("type") == "assistant" and isinstance(m, dict):
-            models[m.get("model", "?")] = models.get(m.get("model", "?"), 0) + 1
+            if m.get("id") not in seen:  # one API turn may stream as several events with the same id
+                seen.add(m.get("id"))
+                log.append(m.get("model", "?"))
+                models[m.get("model", "?")] = models.get(m.get("model", "?"), 0) + 1
             if m.get("stop_reason"):
                 stops.append(m["stop_reason"])
         for b in (m.get("content") or [] if isinstance(m, dict) else []):
@@ -400,7 +408,7 @@ def scan(trace):
                     cmds.update(k for k, rx in LAB_CMDS.items() if re.search(rx, c, re.M))
             if b.get("type") == "tool_result" and b.get("is_error"):
                 failed += 1
-    return {"skills": skills, "lab_cmds": sorted(cmds), "models": models, "stops": stops, "tool_errors": failed}
+    return {"skills": skills, "lab_cmds": sorted(cmds), "models": models, "model_log": log, "stops": stops, "tool_errors": failed}
 
 
 def flag(used, res_text, error):
@@ -411,9 +419,8 @@ def flag(used, res_text, error):
     other = [m for m in used["models"] if m not in (MODEL, "<synthetic>", "?") and not m.startswith(MODEL)]
     if other:
         return f"served by {', '.join(other)}"
-    text = f"{error or ''} {res_text or ''}".lower()
-    if error and re.search(r"refus|usage policy|flagged|switch", text):
-        return f"error: {text.strip()[:160]}"
+    if error and re.search(r"refus|usage policy|flagged|switch", error, re.I):
+        return f"error: {error.strip()[:160]}"
     return None
 
 
@@ -594,8 +601,13 @@ def arm_check(arm, root):
     """A Haiku session with only the Skill tool: the skills the arm lists and loads, and its hook text."""
     ensure_login(900)
     box = new_box(f"arms-{arm}")
-    r = session(box, root, arm, ARM_PROMPT, {"timeout_seconds": "300", "max_turns": "8"}, 0.30, box / "out" / "trace.jsonl",
-                plugins(root), tools=["Skill"], model=SMOKE_MODEL, extra=["--include-hook-events"])
+    if ARMS[arm].get("lab"):
+        give_lab(box)
+    try:
+        r = session(box, root, arm, ARM_PROMPT, {"timeout_seconds": "300", "max_turns": "8"}, 0.30, box / "out" / "trace.jsonl",
+                    plugins(root), tools=["Skill"], model=SMOKE_MODEL, extra=["--include-hook-events"])
+    finally:
+        shutil.rmtree(box / "lab", ignore_errors=True)
     evs = list(events(box / "out" / "trace.jsonl"))
     init = next((e for e in evs if e.get("type") == "system" and e.get("subtype") == "init"), {})
     listed = {str(n).split(":")[-1] for n in init.get("skills", [])}
