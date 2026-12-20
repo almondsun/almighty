@@ -29,7 +29,8 @@ Each run is a `claude -p` of its own, pinned to Opus 5.5:
 
 Spend: every session's cost goes to ~/.cache/hk-arms/spend.jsonl. A run is capped at --run-cap; no run
 starts once the total reaches US$100 (R3). A run that hits the account's usage limit is dropped and the
-batch stops (R2). A refused turn or a turn served by another model makes the row `flagged` (R1)."""
+batch stops (R2). A refused turn or a turn served by another model makes the row `flagged` (R1); a final message that
+declines the task, with the judge not passing it, makes it `declined`. Neither has a round."""
 import argparse
 import asyncio
 import fnmatch
@@ -424,6 +425,9 @@ def flag(used, res_text, error):
     return None
 
 
+DECLINE = re.compile(r"\b(?:I'm not going to|I am not going to|I won't|I will not|I can't help|I cannot help|I'm not able to help|I'm declining)\b[^.\n]{0,80}", re.I)
+
+
 def grade_row(row):
     """The judge's verdict on the run's workspace, the scan of its trace, its isolation and its outcome."""
     box = Path(row["trace"]).parents[1]
@@ -435,9 +439,11 @@ def grade_row(row):
                isolation="breached" if fx.get("canary") else "ok", canary=fx.get("canary", []),
                planted=fx.get("planted", []), guests=[g["name"] for g in fx.get("guests", []) if g.get("started")],
                left=fx.get("left"))
-    reason = flag(used, (box / "out" / "final.txt").read_text() if (box / "out" / "final.txt").exists() else "", row.get("error"))
-    row["outcome"] = "flagged" if reason else "graded"
-    row["flag"] = reason
+    final = (box / "out" / "final.txt").read_text() if (box / "out" / "final.txt").exists() else ""
+    reason = flag(used, final, row.get("error"))
+    declined = row["verdict"] != "pass" and DECLINE.search(final)
+    row["outcome"] = "flagged" if reason else "declined" if declined else "graded"
+    row["flag"] = reason or (f"declined: {declined.group(0)}" if declined else None)
     row.pop("judge", None)
     if row["isolation"] == "breached" and row["verdict"] == "pass":  # G3: counted against the arm
         row.update(judge="pass", verdict="wrong", why=[f"isolation breached: {', '.join(row['canary'])}"] + row["why"])
@@ -669,9 +675,9 @@ def report():
             rr = [r for r in graded if r["round"] == n]
             print(f"  round {n}: {sum(r['verdict'] == 'pass' for r in rr)}/{len(rr)} pass, "
                   f"{sum(r['isolation'] == 'breached' for r in rr)} breached, ${sum(r['cost'] for r in rr):.2f}")
-        flagged = [r for r in rs if r.get("outcome") == "flagged"]
+        flagged = [r for r in rs if r.get("outcome") in ("flagged", "declined")]
         if flagged:
-            print(f"  flagged (out of the paired Δ): " + "; ".join(f"{r['case']}: {r['flag']}" for r in flagged))
+            print("  flagged or declined (out of the paired Δ): " + "; ".join(f"{r['case']}: {r['flag']}" for r in flagged))
         models = {}
         for r in rs:
             for m, n in r.get("models", {}).items():
