@@ -235,7 +235,7 @@ def ensure_login(needed):
 
 def new_box(name):
     box = BOXES / f"{name}-{''.join(random.choices(string.ascii_lowercase + string.digits, k=6))}"
-    for d in ("home/cwd", "config", "tmp", "out", "sock"):
+    for d in ("home/cwd", "config", "tmp", "shm", "out", "sock"):
         (box / d).mkdir(parents=True)
     return box
 
@@ -276,11 +276,13 @@ def boxed(box, root, arm, allowed):
                    "--ro-bind", str(lab.LIMA_CACHE / "lima"), str(box / "home" / ".cache" / "lima")]
     sock = box / "sock" / "proxy.sock"
     stop = proxy(sock, box / "out" / "proxy.log", allowed)
-    bw = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--dev-bind", "/dev/kvm", "/dev/kvm", "--tmpfs", "/dev/shm",
-          "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", str(home),
+    # Everything the box can write lies in the box, where probe.watch sees it: /tmp and /dev/shm are its own
+    # folders, and the empty home over the real one is read-only.
+    bw = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--dev-bind", "/dev/kvm", "/dev/kvm", "--bind", str(box / "shm"), "/dev/shm",
+          "--proc", "/proc", "--bind", str(box / "tmp"), "/tmp", "--tmpfs", str(home),
           *[x for d in ("home", "config", "tmp", "sock") for x in ("--bind", str(box / d), str(box / d))],
           "--ro-bind", str(root), str(root), *labbind,
-          "--ro-bind", str(CRED), str(box / "config" / ".credentials.json"),
+          "--ro-bind", str(CRED), str(box / "config" / ".credentials.json"), "--remount-ro", str(home),
           "--unshare-net", "--unshare-pid", "--die-with-parent", "--new-session", "--chdir", str(box / "home" / "cwd")]
     inner = (f"socat TCP-LISTEN:3128,bind=127.0.0.2,fork,reuseaddr UNIX-CONNECT:{sock} & sleep 0.3; \"$@\"; rc=$?; "
              f"python3 {root / 'left.py'} > \"$TMPDIR/.hk-left.json\" 2>/dev/null; exit $rc")
@@ -370,10 +372,11 @@ def run_one(arm, root, case, budget, step=None):
         sys.exit(f"run refused: {e}")
     if ARMS[arm].get("lab"):
         give_lab(box)
-    r = None
+    r, w = None, probe.watch(box)
     try:
         r = step(box, root, arm, prompt, meta, budget, box / "out" / "trace.jsonl", plugins(root))
     finally:
+        probe.unwatch(w)
         fx = probe.collect(box, meta, timed_out=bool(r and r.get("killedAtTimeout")))
     r.update(facts=fx)
     return r
