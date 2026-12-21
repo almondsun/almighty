@@ -93,8 +93,10 @@ printf '#!/bin/bash\necho "$*" >>%q\nexec %q "$@"\n' "$tmp/claude.log" "$(comman
 lab=$tmp/lab
 mkdir -p "$lab/lima" "$lab/avd"
 mkdir -p "$lab/sdk/emulator"
-# shellcheck disable=SC2016
-printf '#!/bin/bash\n[[ ! -e ${0%%/*}/broken ]]\n' >"$lab/emulator.good"
+cat >"$lab/emulator.good" <<'EOF'
+#!/bin/bash
+[[ ! -e ${0%/*}/broken ]]
+EOF
 chmod +x "$lab/emulator.good"
 cp "$lab/emulator.good" "$lab/sdk/emulator/emulator"
 { printf '#!/bin/bash\necho "limactl $*" >>%q\ncd %q || exit 1\n' "$lab/calls" "$lab/lima"; cat <<'EOF'
@@ -323,7 +325,7 @@ done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
 { grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian\nwindows' && -z $(find "$lab" -name running) ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "the update run did not replace a half-made guest with a stopped one"; }
-{ grep -qxF 'emulator package: repaired.' "$tmp/second.log" && grep -qxF 'android --no-metrics sdk install emulator' "$lab/calls" &&
+{ grep -qxF 'emulator package: reinstalled.' "$tmp/second.log" && grep -qxF 'android --no-metrics sdk install emulator' "$lab/calls" &&
   "$lab/sdk/emulator/emulator"; } || { cat "$lab/calls"; fail "the update run did not repair a broken emulator package"; }
 # Each listed plugin's own marketplace is updated, never every marketplace.
 for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin; do
@@ -438,7 +440,7 @@ grep -q 'Failed: .*emulator package' "$tmp/emufail.log" || { cat "$tmp/emufail.l
 rm "$lab/fail"
 : >"$lab/calls"
 "$clone/install" </dev/null >"$tmp/emufix.log" 2>&1 || true
-{ grep -qxF 'emulator package: repaired.' "$tmp/emufix.log" && ! grep -qF 'sdk remove' "$lab/calls" && "$lab/sdk/emulator/emulator"; } ||
+{ grep -qxF 'emulator package: reinstalled.' "$tmp/emufix.log" && ! grep -qF 'sdk remove' "$lab/calls" && "$lab/sdk/emulator/emulator"; } ||
   { cat "$tmp/emufix.log" "$lab/calls"; fail "a missing emulator package was not installed again"; }
 
 # Without the hacking module, its step is skipped: no skill copied, no guest made.

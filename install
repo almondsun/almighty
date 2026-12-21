@@ -340,10 +340,11 @@ step "Hacking"
 # lab's bases, made once when missing and left stopped: Lima's `windows`
 # (Windows Server 2025, from Microsoft's evaluation ISO, installed unattended)
 # and `debian`, in plain mode with no mount of this machine, and the Android
-# CLI's emulator `medium_phone`. A guest is made as <name>-new and renamed once
-# it has booted and stopped: one an interrupted run left half-made, maybe still
-# running, is stopped, deleted and made again. Windows' first start takes about
-# 15 minutes, so this step runs last.
+# CLI's emulator `medium_phone`, after its SDK package is checked. A guest is
+# made as <name>-new and renamed once it has booted and stopped: one an
+# interrupted run left half-made, maybe still running, is stopped, deleted and
+# made again. Windows' first start takes about 15 minutes, so this step runs
+# last.
 lima_base() {
   if grep -qxF -- "$1" <<<"$guests"; then
     echo "$1 guest: already in place."
@@ -369,14 +370,13 @@ else
     lima_base windows windows-2025 </dev/null
     lima_base debian debian </dev/null
   fi
-  # A create cut short while it unzips the SDK's emulator leaves it half there
-  # but marked installed, and a later create does not mend it: reinstall it
-  # (the package, not an emulator) before any create needs it.
+  # The SDK's emulator, when it does not run, is reinstalled before any create
+  # needs it: see docs/decisions/0015-hacking.md.
   sdk=$(android --no-metrics info </dev/null 2>/dev/null | sed -n 's/^sdk: //p') || sdk=
   if [[ -n $sdk && -d $sdk ]] && ! "$sdk/emulator/emulator" -version </dev/null >/dev/null 2>&1; then
     if { [[ ! -d $sdk/emulator ]] || android --no-metrics sdk remove emulator </dev/null >/dev/null; } &&
       android --no-metrics sdk install emulator </dev/null >/dev/null; then
-      echo "emulator package: repaired."
+      echo "emulator package: reinstalled."
     else
       failed+=("emulator package")
     fi
