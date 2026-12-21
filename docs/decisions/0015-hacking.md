@@ -115,6 +115,7 @@ After the first pilot of Claude Code alone, the targets were made slower to read
     - Windows Server 2025 is installed unattended from Microsoft's evaluation ISO.
     - Both guests run in plain mode, so with no mount of this machine.
     - A guest is made under a temporary name and renamed once it has booted and stopped. A guest that an interrupted run left half-made is deleted and made again. A base that exists is never touched.
+    - The Android CLI unzips a package into a staging folder in the SDK (`.sdk/unzips`) before it moves it in place. When the unzip is cut short, the next install of that package moves the partial files in and marks it installed: an emulator made that way does not start. Checking that the emulator runs (`emulator -version`) catches only an early cut. So `install` clears that folder first, unless the Android CLI is running, and installs the emulator again when it does not run. This reaches into a folder the CLI does not document: if Google moves it, the clearing does nothing.
   - The `hacking` skill carries the note as measured, plus a "First use" section: the bases, a clone per job, the emulator kept, and rebuilding Windows.
   - A session hook points to the `hacking` skill, and to `rizin-analysis` or `android-cli` as the target needs.
 - **Time and space:**
