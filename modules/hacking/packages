@@ -1,0 +1,24 @@
+# The analysis tools on the host, as in the eval: decompilers and
+# disassemblers, a debugger and tracers, firmware, capture and packing tools,
+# Wine, and QEMU for ARM boards.
+ghidra
+radare2
+rizin
+rz-ghidra
+jadx
+pwndbg
+binwalk
+wireshark-cli
+wine
+qemu-system-arm
+strace
+ltrace
+upx
+python-pwntools
+python-capstone
+python-pyelftools
+# Lima's guests run on QEMU, with UEFI firmware, a TPM emulator and ISO tools.
+qemu-base
+edk2-ovmf
+swtpm
+libisoburn

@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "For work on unknown, foreign or untrusted programs (reverse engineering, malware analysis, patching, firmware, APKs), load the hacking skill first, and rizin-analysis or android-cli as the target needs."
+  }
+}

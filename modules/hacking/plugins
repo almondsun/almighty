@@ -1,0 +1,3 @@
+# External plugins the module needs: <plugin> <marketplace owner/repo>
+# Google's official Android CLI plugin, with its android-cli skill.
+android-cli android/android-cli-plugin
