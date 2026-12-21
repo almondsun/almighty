@@ -29,14 +29,15 @@ done
 
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
-# It runs before Omarchy's mise, AUR and boot-check steps: past 30 minutes it is
-# ended, Omarchy reports the hook as failed and carries on. --foreground keeps it
+# It runs before Omarchy's mise, AUR and boot-check steps: past 3 hours (long
+# enough for the hacking module to make a Windows guest) it is ended, Omarchy
+# reports the hook as failed and carries on. --foreground keeps it
 # in the terminal's foreground: otherwise the first command that touches the
 # terminal (claude does) is suspended, and Ctrl-C does not reach it. Written
 # first, so a fixed hook takes effect even if a later step hangs.
 hook_dir=$(mktemp -d)
 trap 'rm -rf -- "$hook_dir"' EXIT
-printf '#!/bin/bash\nexec timeout --foreground -k 1m 30m %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
+printf '#!/bin/bash\nexec timeout --foreground -k 1m 3h %q\n' "$ALMIGHTY_PATH/update" >"$hook_dir/almighty.hook"
 omarchy hook install post-update "$hook_dir/almighty.hook"
 
 step "Passwordless sudo"
@@ -237,6 +238,37 @@ fi
 # A copied skill is refreshed only when it is missing or with --upgrade, so a
 # plain run makes no network call for it and leaves it untouched.
 refresh_due() { $upgrade || [[ ! -f $1/SKILL.md ]]; }
+# Copies the skill in folder <dir> of a repo's default branch to
+# ~/.claude/skills/<name>, whatever CLAUDE_CONFIG_DIR says, when refresh_due.
+# The repo is kept as a shallow clone in ~/.cache/almighty/<name>; with
+# "sparse", the clone holds only that folder. git gives up after two minutes,
+# and a failed refresh keeps the copy already in place.
+copy_skill() {
+  local dir=$2 name=$3 dst=$HOME/.claude/skills/$3
+  if ! refresh_due "$dst"; then
+    echo "$name skill: already in place."
+  elif clone_skill "$@" </dev/null && rm -rf -- "${dst:?}.new" && mkdir -p -- "${dst%/*}" &&
+    cp -R -- "$HOME/.cache/almighty/$name/$dir" "$dst.new" && rm -rf -- "${dst:?}" && mv -- "$dst.new" "$dst"; then
+    echo "$name skill: copied."
+  else
+    failed+=("$name skill")
+  fi
+}
+clone_skill() {
+  local url=$1 dir=$2 repo=$HOME/.cache/almighty/$3 sparse=${4:-} git=(env GIT_TERMINAL_PROMPT=0 timeout 2m git)
+  if [[ -d $repo/.git ]]; then
+    "${git[@]}" -C "$repo" fetch -q --depth 1 origin HEAD && "${git[@]}" -C "$repo" checkout -qf FETCH_HEAD || return
+  else
+    # A failed clone or sparse checkout is removed: the next run clones again.
+    rm -rf -- "${repo:?}" && mkdir -p -- "${repo%/*}" || return
+    if ! "${git[@]}" clone -q --depth 1 ${sparse:+--filter=blob:none --sparse} -- "$url" "$repo" ||
+      { [[ -n $sparse ]] && ! "${git[@]}" -C "$repo" sparse-checkout set -- "$dir"; }; then
+      rm -rf -- "$repo"
+      return 1
+    fi
+  fi
+  [[ -f $repo/$dir/SKILL.md ]]
+}
 
 step "Browser"
 # playwright-cli's own skill ships inside its package, and its installer copies
@@ -269,34 +301,13 @@ else
 fi
 
 step "Compute"
-# The platforms' official skills, copied into ~/.claude/skills. Kaggle's lives
-# in its CLI's repo, kept as a shallow clone of the default branch; git gives up
-# after two minutes, and a failed refresh keeps the copy already in place.
-# Modal's CLI installs its own, into ~/.claude/skills whatever CLAUDE_CONFIG_DIR
-# says, and fetches Modal's docs into it.
-kaggle_skill() {
-  local repo=$HOME/.cache/almighty/kaggle-cli dst=$HOME/.claude/skills/kaggle-cli
-  if [[ -d $repo/.git ]]; then
-    GIT_TERMINAL_PROMPT=0 timeout 2m git -C "$repo" fetch -q --depth 1 origin HEAD &&
-      git -C "$repo" checkout -qf FETCH_HEAD || return
-  else
-    rm -rf -- "${repo:?}" && mkdir -p -- "${repo%/*}" &&
-      GIT_TERMINAL_PROMPT=0 timeout 2m git clone -q --depth 1 https://github.com/Kaggle/kaggle-cli "$repo" || return
-  fi
-  [[ -f $repo/skills/SKILL.md ]] || return
-  rm -rf -- "${dst:?}.new" && mkdir -p -- "${dst%/*}" && cp -R -- "$repo/skills" "$dst.new" &&
-    rm -rf -- "${dst:?}" && mv -- "$dst.new" "$dst"
-}
+# The platforms' official skills: Kaggle's from its CLI's repo; Modal's CLI
+# installs its own, into ~/.claude/skills whatever CLAUDE_CONFIG_DIR says, and
+# fetches Modal's docs into it.
 if [[ ! -d $ALMIGHTY_PATH/modules/compute ]]; then
   echo "No compute module: skipped."
 else
-  if ! refresh_due "$HOME/.claude/skills/kaggle-cli"; then
-    echo "kaggle-cli skill: already in place."
-  elif kaggle_skill </dev/null; then
-    echo "kaggle-cli skill: copied."
-  else
-    failed+=("kaggle-cli skill")
-  fi
+  copy_skill https://github.com/Kaggle/kaggle-cli skills kaggle-cli
   # Without its docs, which it downloads, Modal's CLI still exits 0: install
   # reports it, and the next run refreshes a copy that lacks them.
   modal=$HOME/.claude/skills/modal
@@ -322,6 +333,53 @@ elif [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-bu
   if $upgrade; then bmad || failed+=("upgrade BMad Method"); fi
 else
   bmad || failed+=("BMad Method")
+fi
+
+step "Hacking"
+# Rizin's official skill, from the skills/ folder of its large repo. Then the
+# lab's bases, made once when missing and left stopped: Lima's `windows`
+# (Windows Server 2025, from Microsoft's evaluation ISO, installed unattended)
+# and `debian`, in plain mode with no mount of this machine, and the Android
+# CLI's emulator `medium_phone`. A guest is made as <name>-new and renamed once
+# it has booted and stopped: one an interrupted run left half-made, maybe still
+# running, is stopped, deleted and made again. Windows' first start takes about
+# 15 minutes, so this step runs last.
+lima_base() {
+  if grep -qxF -- "$1" <<<"$guests"; then
+    echo "$1 guest: already in place."
+    return
+  fi
+  limactl delete -f "$1-new" >/dev/null 2>&1 || true
+  if limactl create --tty=false --name "$1-new" --plain --mount-none --video=false "template:$2" &&
+    limactl start --tty=false --timeout 1h "$1-new" && limactl stop "$1-new" && limactl rename "$1-new" "$1"; then
+    echo "$1 guest: created."
+  else
+    limactl delete -f "$1-new" >/dev/null 2>&1 || true
+    failed+=("$1 guest")
+  fi
+}
+if [[ ! -d $ALMIGHTY_PATH/modules/hacking ]]; then
+  echo "No hacking module: skipped."
+else
+  copy_skill https://github.com/rizinorg/rizin skills/rizin-analysis rizin-analysis sparse
+  # When the guests cannot be listed, none is made or deleted.
+  if ! guests=$(limactl list -q </dev/null 2>/dev/null); then
+    failed+=("limactl list")
+  else
+    lima_base windows windows-2025 </dev/null
+    lima_base debian debian </dev/null
+  fi
+  # When the emulators cannot be listed, nothing is made or removed.
+  if ! avds=$(android --no-metrics emulator list </dev/null); then
+    failed+=("android emulator list")
+  elif grep -qxF medium_phone <<<"$avds"; then
+    echo "medium_phone emulator: already in place."
+  elif android --no-metrics emulator create medium_phone </dev/null; then
+    echo "medium_phone emulator: created."
+  else
+    android --no-metrics emulator remove medium_phone </dev/null >/dev/null 2>&1 || true
+    failed+=("medium_phone emulator")
+  fi
 fi
 
 if ((${#failed[@]})); then

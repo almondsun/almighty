@@ -38,6 +38,11 @@
       "name": "compute",
       "source": "./modules/compute",
       "description": "Remote ML compute: Kaggle's free GPUs and Modal, with their official CLIs and skills"
+    },
+    {
+      "name": "hacking",
+      "source": "./modules/hacking",
+      "description": "Reverse engineering, modification and secure fixes of unknown programs, run only in Windows and Linux guests or an Android emulator"
     }
   ]
 }

@@ -14,6 +14,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded through a session hook, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
 | Browser: using websites and checking web apps | playwright-cli with its own skill, loaded through a session hook; Google Chrome | [0013](decisions/0013-browser.md) |
 | Remote ML compute | Kaggle and Modal with their official CLIs and skills, and a routing note, loaded through a session hook. The blind review favoured it beyond noise; its gain in pass rate over Claude Code alone is within noise | [0014](decisions/0014-compute.md) |
+| Reverse engineering, modification and secure fixes of unknown programs | Lima's Windows Server 2025 and Debian guests and Google's Android CLI with its plugin, Rizin's skill and a method note, loaded through a session hook; Ghidra, Rizin, jadx and other analysis tools on the host. The blind review favoured it beyond noise, and it never ran a target on the host; its gain in pass rate over Claude Code alone is within noise | [0015](decisions/0015-hacking.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
@@ -70,6 +71,13 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | Hugging Face Jobs, RunPod, SkyPilot | Paid GPUs, against the zero-cost principle ([0014](decisions/0014-compute.md)) | Kaggle and Modal |
 | Kaggle's MCP server | No gain over Claude Code alone, at about 40% more cost ([0014](decisions/0014-compute.md)) | Kaggle's CLI and skill |
 | Colab, Vertex AI, SageMaker, Azure ML, Paperspace Gradient, Lambda | No remote control of free runtimes, no GPUs on free accounts, deprecated, or no official CLI ([0014](decisions/0014-compute.md)) | Kaggle and Modal |
+| dockur/windows | Windows only over RDP, and no snapshots ([0015](decisions/0015-hacking.md)) | Lima |
+| Quickemu | No OpenSSH in its Windows guests ([0015](decisions/0015-hacking.md)) | Lima |
+| Incus | Needs a daemon, and has no unattended Windows install ([0015](decisions/0015-hacking.md)) | Lima |
+| radare2-skills | No licence ([0015](decisions/0015-hacking.md)) | Rizin's `rizin-analysis` skill |
+| r2mcp | Needs a radare2 newer than Arch's ([0015](decisions/0015-hacking.md)) | Rizin's `rizin-analysis` skill |
+| Ghidra, jadx and Frida MCP servers | Third-party, not from the tools' own developers ([0015](decisions/0015-hacking.md)) | The `hacking` module's analysis tools on the host, and its lab |
+| Semgrep's plugin | Needs a login ([0015](decisions/0015-hacking.md)) | Claude Code with the `hacking` module |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 
 ## Native is enough

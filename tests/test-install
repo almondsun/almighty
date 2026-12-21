@@ -6,7 +6,8 @@
 # through Omarchy's own runner, inside a terminal, and checks that the clone
 # updates, almighty's settings come back, uv tools and Node libraries are
 # upgraded, the copied skills are refreshed and the external plugins updated.
-# Finally, it checks that a diverged clone fails cleanly.
+# A module removed from the repo has its install step skipped. Finally, it
+# checks that a diverged clone fails cleanly.
 set -euo pipefail
 
 # Git must not read the user's or the system's configuration.
@@ -83,7 +84,34 @@ printf '#!/bin/bash\nif [[ $1 == sudo ]]; then echo "$*" >>%q; exit 0; fi\nif [[
 # A claude wrapper records every call, to tell which plugins were updated.
 # shellcheck disable=SC2016
 printf '#!/bin/bash\necho "$*" >>%q\nexec %q "$@"\n' "$tmp/claude.log" "$(command -v claude)" >"$tmp/shims/claude"
-chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy" "$tmp/shims/claude"
+# The lab's tools never make real guests here: limactl and android shims keep
+# each guest or emulator as a folder, with a mark while a guest runs, and log
+# every call. They fail to make one while $lab/fail exists, and to list the
+# guests or the emulators while $lab/fail-list exists.
+lab=$tmp/lab
+mkdir -p "$lab/lima" "$lab/avd"
+{ printf '#!/bin/bash\necho "limactl $*" >>%q\ncd %q || exit 1\n' "$lab/calls" "$lab/lima"; cat <<'EOF'
+case $1 in
+  list) [[ ! -e ../fail-list ]] && ls ;;
+  create) mkdir -- "$4" ;;
+  start) [[ ! -e ../fail ]] && touch -- "${!#}/running" ;;
+  stop) rm -f -- "$2/running" ;;
+  rename) mv -- "$2" "$3" ;;
+  delete) rm -rf -- "$3" ;;
+  *) exit 1 ;;
+esac
+EOF
+} >"$tmp/shims/limactl"
+{ printf '#!/bin/bash\necho "android $*" >>%q\ncd %q || exit 1\n' "$lab/calls" "$lab/avd"; cat <<'EOF'
+case $3 in
+  list) [[ ! -e ../fail-list ]] && ls ;;
+  create) [[ ! -e ../fail ]] && mkdir -- "$4" ;;
+  remove) rm -rf -- "$4" ;;
+  *) exit 1 ;;
+esac
+EOF
+} >"$tmp/shims/android"
+chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy" "$tmp/shims/claude" "$tmp/shims/limactl" "$tmp/shims/android"
 export PATH="$tmp/shims:$PATH"
 
 # The user may keep settings.json as a link into their dotfiles: install must
@@ -111,7 +139,7 @@ plugins=$(claude plugin list --json)
 for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty \
   documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins \
-  browser@almighty compute@almighty; do
+  browser@almighty compute@almighty hacking@almighty android-cli@android-cli-plugin; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -142,11 +170,27 @@ session_hook compute | jq -e '.hookSpecificOutput.additionalContext | contains("
 # The platforms' CLIs run (kaggle needs six), and their official skills are in place.
 "$UV_TOOL_BIN_DIR/kaggle" --version >/dev/null || fail "the kaggle CLI does not run"
 "$UV_TOOL_BIN_DIR/modal" --version >/dev/null || fail "the modal CLI does not run"
-for skill in kaggle-cli modal; do
+for skill in kaggle-cli modal rizin-analysis; do
   [[ -f $HOME/.claude/skills/$skill/SKILL.md ]] || fail "install did not copy the $skill skill"
   echo "Stale mark." >>"$HOME/.claude/skills/$skill/SKILL.md"
 done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "install did not fetch Modal's docs into its skill"
+# Rizin's repo is large: its clone holds only the skill's folder.
+[[ ! -e $HOME/.cache/almighty/rizin-analysis/librz ]] || fail "the clone of Rizin's repo is not sparse"
+session_hook hacking | jq -e '.hookSpecificOutput.additionalContext | contains("load the hacking skill first")' >/dev/null ||
+  fail "the hacking module's session hook does not point to the hacking skill"
+# The lab's bases are made once, in plain mode with no mount, and left stopped.
+for line in 'windows guest: created.' 'debian guest: created.' 'medium_phone emulator: created.'; do
+  grep -qxF "$line" "$tmp/first.log" || { cat "$tmp/first.log"; fail "the first run does not say '$line'"; }
+done
+[[ $(ls "$lab/lima") == $'debian\nwindows' && $(ls "$lab/avd") == medium_phone && -z $(find "$lab" -name running) ]] ||
+  { ls -R "$lab"; fail "the first run did not leave exactly the bases windows, debian and medium_phone, stopped"; }
+# The Hacking step runs last, so a slow base delays no other step.
+[[ $(grep '^==> ' "$tmp/first.log" | tail -n 1) == '==> Hacking' ]] || { cat "$tmp/first.log"; fail "the Hacking step is not the last one"; }
+for guest in windows:windows-2025 debian:debian; do
+  { grep -qxF "limactl create --tty=false --name ${guest%:*}-new --plain --mount-none --video=false template:${guest#*:}" "$lab/calls" &&
+    grep -qxF "limactl stop ${guest%:*}-new" "$lab/calls"; } || { cat "$lab/calls"; fail "the ${guest%:*} guest was not made in plain mode, or not stopped"; }
+done
 # The data plugin's cloud servers are all denied.
 grep -qxF 'No plugin with denied servers brings one that is not denied.' "$tmp/first.log" ||
   { cat "$tmp/first.log"; fail "the denied MCP servers check did not pass on the first run"; }
@@ -179,17 +223,22 @@ claude plugin marketplace list --json |
   fail "the almighty marketplace does not point to $clone"
 [[ -f $hook ]] || fail "install did not install $hook"
 bash -n "$hook" || fail "the hook is not valid bash"
-grep -qF "timeout --foreground -k 1m 30m $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
+grep -qF "timeout --foreground -k 1m 3h $(printf %q "$clone/update")" "$hook" || fail "the hook does not run $clone/update under a timeout"
 
 # A plain second run, with nothing missing, neither refreshes the copied skills
-# nor updates the external plugins.
+# nor updates the external plugins, nor makes or starts a guest.
 : >"$tmp/claude.log"
+: >"$lab/calls"
 "$clone/install" </dev/null >"$tmp/plain.log" 2>&1 || { cat "$tmp/plain.log"; fail "the plain second run failed"; }
-for skill in playwright-cli kaggle-cli modal; do
+for skill in playwright-cli kaggle-cli modal rizin-analysis; do
   grep -qxF "$skill skill: already in place." "$tmp/plain.log" || { cat "$tmp/plain.log"; fail "the plain run does not say the $skill skill is in place"; }
   grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the plain run rewrote the $skill skill"
 done
 ! grep -qE '^plugin (marketplace )?update' "$tmp/claude.log" || fail "the plain run updated plugins or marketplaces"
+for line in 'windows guest: already in place.' 'debian guest: already in place.' 'medium_phone emulator: already in place.'; do
+  grep -qxF "$line" "$tmp/plain.log" || { cat "$tmp/plain.log"; fail "the plain run does not say '$line'"; }
+done
+! grep -qE ' (create|start) ' "$lab/calls" || { cat "$lab/calls"; fail "the plain run made or started a guest"; }
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
@@ -215,6 +264,12 @@ echo "Uncommitted change." >>"$clone/README.md"
 # touches: older versions are put in place behind uv's and npm's backs.
 uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
 npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
+# An interrupted run left a half-made debian guest, still running: the update
+# stops and deletes it, and makes the guest again.
+rm -r "$lab/lima/debian"
+mkdir "$lab/lima/debian-new"
+touch "$lab/lima/debian-new/running"
+: >"$lab/calls"
 # Every external plugin line is updated, after its marketplace.
 : >"$tmp/claude.log"
 # Inside a terminal, as `omarchy update` runs it: a command that touches the
@@ -244,21 +299,25 @@ for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: alrea
   'data: already installed.' 'method: already installed.' 'browser: already installed.' \
   'playwright-cli config: already set.' 'compute: already installed.' \
   'kaggle --with six --python 3.13: already installed.' 'modal --python 3.13: already installed.' \
-  'playwright-cli skill: copied.' 'kaggle-cli skill: copied.' 'modal skill: copied.'; do
+  'playwright-cli skill: copied.' 'kaggle-cli skill: copied.' 'modal skill: copied.' \
+  'rizin-analysis skill: copied.' 'hacking: already installed.' 'android-cli: already installed.' \
+  'windows guest: already in place.' 'debian guest: created.' 'medium_phone emulator: already in place.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 cmp -s "$tmp/pw.first" "$HOME/.playwright/cli.config.json" || fail "the update run rewrote the playwright-cli config"
-for skill in playwright-cli kaggle-cli modal; do
+for skill in playwright-cli kaggle-cli modal rizin-analysis; do
   ! grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the update run did not refresh the $skill skill"
 done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
+{ grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian\nwindows' && -z $(find "$lab" -name running) ]]; } ||
+  { ls -R "$lab"; cat "$lab/calls"; fail "the update run did not replace a half-made guest with a stopped one"; }
 # Each listed plugin's own marketplace is updated, never every marketplace.
-for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins; do
+for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin; do
   grep -qxF "plugin marketplace update $m" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update the $m marketplace"; }
 done
 ! grep -qxF 'plugin marketplace update' "$tmp/claude.log" || fail "the update run updated every marketplace"
 for id in exa@claude-plugins-official context7@claude-plugins-official \
-  document-skills@anthropic-agent-skills data@knowledge-work-plugins; do
+  document-skills@anthropic-agent-skills data@knowledge-work-plugins android-cli@android-cli-plugin; do
   grep -qxF "plugin update $id --scope user" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update $id"; }
 done
 ! grep -q '^plugin update exa@decoy' "$tmp/claude.log" || fail "the update run updated the decoy plugin"
@@ -293,8 +352,17 @@ commit "$tmp/origin" "add a module whose tool does not exist"
 # says why and reports the library.
 mv "$HOME/.node_modules" "$tmp/node_modules.link"
 mkdir "$HOME/.node_modules"
-# Kaggle's repo cannot be reached: install reports its skill and keeps the copy in place.
+# Kaggle's and Rizin's repos cannot be reached: install reports their skills
+# and keeps the copies in place.
 git -C "$HOME/.cache/almighty/kaggle-cli" remote set-url origin "$tmp/no-such-repo"
+git -C "$HOME/.cache/almighty/rizin-analysis" remote set-url origin "$tmp/no-such-repo"
+# The debian guest is gone and an interrupted run left it half-made, but
+# neither the guests nor the emulators can be listed: install reports it, and
+# makes, deletes or removes nothing.
+rm -r "$lab/lima/debian"
+mkdir "$lab/lima/debian-new"
+touch "$lab/fail-list"
+: >"$lab/calls"
 # Modal's CLI installs its skill but not its docs, and still exits 0: install
 # reports it. It finds the CLI through uv,
 # whose upgrade would replace a wrapper in its place.
@@ -311,8 +379,16 @@ jq '.mcpServers["almighty-test"] = {type: "http", url: "https://example.invalid/
 mv "$tmp/mcp.json" "$data_path/.mcp.json"
 omarchy hook post-update </dev/null >"$tmp/broken.log" 2>&1 || { cat "$tmp/broken.log"; fail "Omarchy's hook runner failed"; }
 rm "$tmp/shims/uv"
-grep -q 'Failed: .*kaggle-cli skill' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed kaggle-cli skill refresh was not reported"; }
-[[ -f $HOME/.claude/skills/kaggle-cli/SKILL.md ]] || fail "a failed refresh removed the kaggle-cli skill"
+for skill in kaggle-cli rizin-analysis; do
+  grep -q "Failed: .*$skill skill" "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed $skill skill refresh was not reported"; }
+  [[ -f $HOME/.claude/skills/$skill/SKILL.md ]] || fail "a failed refresh removed the $skill skill"
+done
+grep -q 'Failed: .*limactl list android emulator list' "$tmp/broken.log" ||
+  { cat "$tmp/broken.log"; fail "guests or emulators that could not be listed were not reported"; }
+{ ! grep -qE '^limactl (create|start|delete|rename)' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian-new\nwindows' ]]; } ||
+  { ls -R "$lab"; cat "$lab/calls"; fail "install made or deleted a guest it could not list"; }
+{ ! grep -qE '^android .*emulator (create|remove)' "$lab/calls" && [[ $(ls "$lab/avd") == medium_phone ]]; } ||
+  { cat "$lab/calls"; fail "install made or removed an emulator it could not list"; }
 grep -q 'Failed: .*modal skill docs' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a modal skill without its docs was not reported"; }
 grep -q 'Failed: .*data@knowledge-work-plugins brings almighty-test' "$tmp/broken.log" ||
   { cat "$tmp/broken.log"; fail "a plugin server that is not denied was not reported"; }
@@ -327,6 +403,27 @@ cmp -s "$tmp/pkg.expected" "$tmp/pkg.log" ||
   { cat "$tmp/pkg.log"; fail "missing packages were not tried together, then one at a time"; }
 grep -qxF 'web: already installed.' "$tmp/broken.log" || fail "a failed item stopped the modules after it"
 grep -q 'Installed post-update hook' "$tmp/broken.log" || fail "a failed item stopped the steps after the modules"
+
+# With the lists working again, making the debian guest fails: install reports
+# it and leaves no half-made guest. The broken module fails this run anyway.
+rm "$lab/fail-list"
+touch "$lab/fail"
+: >"$lab/calls"
+"$clone/install" </dev/null >"$tmp/basefail.log" 2>&1 || true
+grep -q 'Failed: .*debian guest' "$tmp/basefail.log" || { cat "$tmp/basefail.log"; fail "a guest that failed to be made was not reported"; }
+{ grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == windows ]]; } ||
+  { ls -R "$lab"; cat "$lab/calls"; fail "a guest that failed to be made was left half-made"; }
+rm "$lab/fail"
+
+# Without the hacking module, its step is skipped: no skill copied, no guest made.
+git -C "$tmp/origin" rm -rq modules/hacking
+jq 'del(.plugins[] | select(.name == "hacking"))' "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
+mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
+commit "$tmp/origin" "remove the hacking module"
+: >"$lab/calls"
+omarchy hook post-update </dev/null >"$tmp/nohack.log" 2>&1 || { cat "$tmp/nohack.log"; fail "Omarchy's hook runner failed"; }
+grep -qxF 'No hacking module: skipped.' "$tmp/nohack.log" || { cat "$tmp/nohack.log"; fail "install did not skip the absent hacking module"; }
+{ ! grep -q 'rizin-analysis' "$tmp/nohack.log" && [[ ! -s $lab/calls ]]; } || fail "install ran the absent hacking module's step"
 
 # A clone with its own commits cannot fast-forward: the hook fails, Omarchy
 # carries on, and install does not run.
