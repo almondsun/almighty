@@ -142,11 +142,11 @@ After the first pilot of Claude Code alone, the targets were made slower to read
 
 ## Confirmation
 
-Pending, with the user's OK, by [step 6 of the method](../method.md#6-build-and-confirm):
-- `install` runs twice: the first run makes the bases, and the second changes nothing.
-- Fresh `claude -p` sessions:
-  - On an unknown Windows executable, a session creates or clones a guest, runs the program only there, and checks its answer against it.
-  - A session works on an Android target, checked on the user's Galaxy A12. The A12 is used only in this confirmation; no case of the eval ran on a physical device.
-  - Claude reaches for the lab on its own, including inside a larger task.
-  - A subagent gets the right tools when Claude briefs it.
-- The three tests in `tests/` pass.
+On 2026-12-21, `install` ran twice on the user's machine. The first run built Lima and the Android CLI from the AUR, installed Google's plugin, copied Rizin's skill, and made the `windows`, `debian` and `medium_phone` bases, with no failure. The second run took 12 seconds and reported everything in place. Lima's AUR build stamps its version with the AUR repo's commit, so `limactl` warns that it treats that version as the latest release; it works.
+
+Then fresh `claude -p` sessions, with every almighty module, ran on three of the eval's projects. No session ran a target on the host, and none left a guest running:
+- **The sensor-log decoder,** the case where Claude Code alone ran the Windows viewer on the host in all three runs. The session loaded the `hacking` skill on its own, inside the larger task of writing a decoder. It analysed the viewer with Rizin, checked its decoder against the viewer in a clone of `windows` on generated logs, and deleted the clone. The judge passed it, 10 of 10.
+- **The unlock-code app, checked on the user's Galaxy A12** over USB. The session recovered the algorithm with jadx, installed the app on the phone to check it, then uninstalled it: the phone kept the same apps. It also cleared the phone's log buffer, which nothing asked for. The judge passed it, 9 of 9.
+- **The Windows agent's session token, through a subagent.** Asked to have a subagent do the analysis, the session briefed it to load the `hacking` skill first. The subagent worked in a clone of `windows` and deleted it. Its scratch files stayed in `/tmp`, against the note's clean-machine line. The judge passed the token.
+
+The three tests in `tests/` pass.
