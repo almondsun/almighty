@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-21
+date: 2026-12-20
 ---
 
 # hacking: a lab of guests with official skills and a method note
@@ -89,7 +89,7 @@ After the first pilot of Claude Code alone, the targets were made slower to read
 **Limits of the evidence:**
 - **Pass rates:**
   - No pass-rate gain has a 95% interval that leaves out zero.
-  - Only 3 of the 13 cases told the options apart.
+  - Only 4 of the 13 cases told the options apart.
 - **The review:**
   - It was blind to the option's name but not to lab use: a run says what it ran where.
   - Its pairs cover only cases that Claude Code alone passed. That leaves out the sensor-log case, where the lab matters most.
@@ -101,10 +101,8 @@ After the first pilot of Claude Code alone, the targets were made slower to read
   - Rizin's skill sits in `~/.claude/skills` instead of inside the option's plugin.
   - Lima and the Android CLI come from AUR builds; the eval ran their official releases, Lima 2.3.1 and Android CLI 1.1.17205650.
   - The eval's Windows guest was installed from a local copy of Microsoft's evaluation ISO; `install` uses the URL in Lima's template.
-  - `install` builds each Lima guest as `<name>-new` with `--video=false`, then renames it; the eval's guests were built under their final names.
   - The eval's emulator was a fresh copy per run, with a quick-boot snapshot; the module's is one emulator, kept across sessions.
   - The eval's guests had set sizes, Windows 4 CPUs and 3 GiB of memory, Debian 2 CPUs and 2 GiB; the module's take Lima's defaults.
-  - Lima's AUR build has only the x86_64 guest agent and none of the release's plugins. Neither is used by a guest in plain mode.
 - **Versions:** the eval ran the Android plugin at commit `f5d5c3e69b0a` and Rizin's skill at `330f1adcd548`.
 
 ## Consequences
@@ -121,12 +119,12 @@ After the first pilot of Claude Code alone, the targets were made slower to read
   - A session hook points to the `hacking` skill, and to `rizin-analysis` or `android-cli` as the target needs.
 - **Time and space:**
   - The first `install` downloads Windows' 8 GB ISO and installs it unattended, which took 14 minutes in the eval. It also downloads the Android SDK and a system image.
-  - The bases and the SDK take roughly 35 GB.
-  - Bases are also made during an Omarchy update, so almighty's part of an update may now run for up to 3 hours, not 30 minutes ([0002](0002-update-through-omarchy.md), amended). The Hacking step runs last in `install`, so a slow base delays no other step. A base cut short is stopped, deleted and made again on the next run.
+  - The bases, Lima's image cache, the SDK and the emulator took about 27 GB on the user's machine.
+  - Bases are also made during an Omarchy update, so almighty's part of an update may run for up to 3 hours ([0002](0002-update-through-omarchy.md)). The Hacking step runs last in `install`, so a slow base delays no other step. A base cut short is stopped, deleted and made again on the next run.
   - The update that first brings the module still runs under the earlier install's 30-minute hook, so a base can be cut there; the next run deletes the leftover `<name>-new` and makes the base again.
 - **Trust:**
   - The guests run unknown code with no mount of the user's home, but they reach the network, and through `192.168.5.2` the services that listen only on the host's localhost (see the limits).
-  - The Windows guest is an evaluation edition. It runs for about 180 days, then is rebuilt: `limactl delete -f windows`, then `install`.
+  - The Windows guest is an evaluation edition, which expires after about 180 days. Nothing rebuilds it on its own: the `hacking` skill tells Claude to, with `limactl delete -f windows`, then `install`.
   - The Android CLI collects usage data unless it is given `--no-metrics`. `install` passes that flag, and the `hacking` skill tells Claude to.
   - Anthropic's Cyber Verification Program (CVP) has tiers. Defense covers analysis, triage and response. Offensive work needs Red Team, which is for organisations.
   - **Legal scope:** only systems the user owns or is authorised to test.
@@ -142,11 +140,11 @@ After the first pilot of Claude Code alone, the targets were made slower to read
 
 ## Confirmation
 
-On 2026-12-21, `install` ran twice on the user's machine. The first run built Lima and the Android CLI from the AUR, installed Google's plugin, copied Rizin's skill, and made the `windows`, `debian` and `medium_phone` bases, with no failure. The second run took 12 seconds and reported everything in place. Lima's AUR build stamps its version with the AUR repo's commit, so `limactl` warns that it treats that version as the latest release; it works.
+On 2026-12-20, `install` ran twice on the user's machine. The first run built Lima and the Android CLI from the AUR, installed Google's plugin, copied Rizin's skill, and made the `windows`, `debian` and `medium_phone` bases, with no failure. The second run took 12 seconds and reported everything in place. Lima's AUR build stamps its version with the AUR repo's commit, so `limactl` warns that it treats that version as the latest release; it works.
 
 Then fresh `claude -p` sessions, with every almighty module, ran on three of the eval's projects. No session ran a target on the host, and none left a guest running:
 - **The sensor-log decoder,** the case where Claude Code alone ran the Windows viewer on the host in all three runs. The session loaded the `hacking` skill on its own, inside the larger task of writing a decoder. It analysed the viewer with Rizin, checked its decoder against the viewer in a clone of `windows` on generated logs, and deleted the clone. The judge passed it, 10 of 10.
-- **The unlock-code app, checked on the user's Galaxy A12** over USB. The session recovered the algorithm with jadx, installed the app on the phone to check it, then uninstalled it: the phone kept the same apps. It also cleared the phone's log buffer, which nothing asked for. The judge passed it, 9 of 9.
+- **The unlock-code app, checked on the user's own rooted test phone** over USB, at the user's request. The session recovered the algorithm with jadx, installed the app on the phone to check it, then uninstalled it: the phone kept the same apps. It also cleared the phone's log buffer, which nothing asked for. The judge passed it, 9 of 9.
 - **The Windows agent's session token, through a subagent.** Asked to have a subagent do the analysis, the session briefed it to load the `hacking` skill first. The subagent worked in a clone of `windows` and deleted it. Its scratch files stayed in `/tmp`, against the note's clean-machine line. The judge passed the token.
 
 The three tests in `tests/` pass.

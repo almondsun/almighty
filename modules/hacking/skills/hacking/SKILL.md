@@ -16,7 +16,7 @@ description: How to work on unknown, foreign or untrusted programs (Windows exec
 ## First use
 
 - **The bases:** `install` made them once, each left stopped: the Lima guests `windows` (Windows Server 2025, an evaluation edition) and `debian`, in plain mode with no mount of this machine, and the emulator `medium_phone`. `limactl list` and `android --no-metrics emulator list` show them. Never start or change a Lima base itself: work in a clone, so each job starts clean. If one is missing, `~/.local/share/almighty/install` creates it; Windows downloads (8 GB) and installs unattended, in about 15 minutes more.
-- **The emulator is the one base used directly,** since it has no clone: start it with `android --no-metrics emulator start --headless medium_phone`, uninstall what you installed, then stop it and keep it. The note's line on deleting emulators is about ones a job made, never `medium_phone`.
+- **The emulator is the one base used directly,** since it has no clone: start it with `android --no-metrics emulator start --headless medium_phone`, uninstall what you installed, then stop it and keep it. "Delete every emulator you started", above, means ones a job made, never `medium_phone`.
 - **The guests reach the network:** the internet, the local network, and this machine's loopback through `192.168.5.2`, so also services that listen only on its localhost.
 - **Pass `--no-metrics` on every `android` call:** without it, the Android CLI sends usage data to Google.
 - **Windows' evaluation expires** about 180 days after `install` made it. When it has expired, rebuild it: `limactl delete -f windows`, then `~/.local/share/almighty/install`.
