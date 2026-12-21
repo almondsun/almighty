@@ -87,9 +87,16 @@ printf '#!/bin/bash\necho "$*" >>%q\nexec %q "$@"\n' "$tmp/claude.log" "$(comman
 # The lab's tools never make real guests here: limactl and android shims keep
 # each guest or emulator as a folder, with a mark while a guest runs, and log
 # every call. They fail to make one while $lab/fail exists, and to list the
-# guests or the emulators while $lab/fail-list exists.
+# guests or the emulators while $lab/fail-list exists. The SDK's emulator
+# program fails while $lab/sdk/emulator/broken exists; reinstalling it fails
+# while $lab/fail exists, and `android info` while $lab/fail-info exists.
 lab=$tmp/lab
 mkdir -p "$lab/lima" "$lab/avd"
+mkdir -p "$lab/sdk/emulator"
+# shellcheck disable=SC2016
+printf '#!/bin/bash\n[[ ! -e ${0%%/*}/broken ]]\n' >"$lab/emulator.good"
+chmod +x "$lab/emulator.good"
+cp "$lab/emulator.good" "$lab/sdk/emulator/emulator"
 { printf '#!/bin/bash\necho "limactl $*" >>%q\ncd %q || exit 1\n' "$lab/calls" "$lab/lima"; cat <<'EOF'
 case $1 in
   list) [[ ! -e ../fail-list ]] && ls ;;
@@ -103,10 +110,13 @@ esac
 EOF
 } >"$tmp/shims/limactl"
 { printf '#!/bin/bash\necho "android $*" >>%q\ncd %q || exit 1\n' "$lab/calls" "$lab/avd"; cat <<'EOF'
-case $3 in
-  list) [[ ! -e ../fail-list ]] && ls ;;
-  create) [[ ! -e ../fail ]] && mkdir -- "$4" ;;
-  remove) rm -rf -- "$4" ;;
+case "$2 $3" in
+  "emulator list") [[ ! -e ../fail-list ]] && ls ;;
+  "emulator create") [[ ! -e ../fail ]] && mkdir -- "$4" ;;
+  "emulator remove") rm -rf -- "$4" ;;
+  "info "*) [[ ! -e ../fail-info ]] && echo "sdk: ${PWD%/*}/sdk" ;;
+  "sdk remove") rm -rf -- ../sdk/emulator ;;
+  "sdk install") [[ ! -e ../fail ]] && mkdir -p ../sdk/emulator && cp -- ../emulator.good ../sdk/emulator/emulator ;;
   *) exit 1 ;;
 esac
 EOF
@@ -238,7 +248,7 @@ done
 for line in 'windows guest: already in place.' 'debian guest: already in place.' 'medium_phone emulator: already in place.'; do
   grep -qxF "$line" "$tmp/plain.log" || { cat "$tmp/plain.log"; fail "the plain run does not say '$line'"; }
 done
-! grep -qE ' (create|start) ' "$lab/calls" || { cat "$lab/calls"; fail "the plain run made or started a guest"; }
+! grep -qE ' (create|start) |^android .*sdk ' "$lab/calls" || { cat "$lab/calls"; fail "the plain run made or started a guest, or reinstalled the emulator"; }
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
@@ -269,6 +279,8 @@ npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
 rm -r "$lab/lima/debian"
 mkdir "$lab/lima/debian-new"
 touch "$lab/lima/debian-new/running"
+# An interrupted create also left the SDK's emulator broken: the update reinstalls it.
+touch "$lab/sdk/emulator/broken"
 : >"$lab/calls"
 # Every external plugin line is updated, after its marketplace.
 : >"$tmp/claude.log"
@@ -311,6 +323,8 @@ done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
 { grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian\nwindows' && -z $(find "$lab" -name running) ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "the update run did not replace a half-made guest with a stopped one"; }
+{ grep -qxF 'emulator package: repaired.' "$tmp/second.log" && grep -qxF 'android --no-metrics sdk install emulator' "$lab/calls" &&
+  "$lab/sdk/emulator/emulator"; } || { cat "$lab/calls"; fail "the update run did not repair a broken emulator package"; }
 # Each listed plugin's own marketplace is updated, never every marketplace.
 for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin; do
   grep -qxF "plugin marketplace update $m" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update the $m marketplace"; }
@@ -405,15 +419,27 @@ grep -qxF 'web: already installed.' "$tmp/broken.log" || fail "a failed item sto
 grep -q 'Installed post-update hook' "$tmp/broken.log" || fail "a failed item stopped the steps after the modules"
 
 # With the lists working again, making the debian guest fails: install reports
-# it and leaves no half-made guest. The broken module fails this run anyway.
+# it and leaves no half-made guest. `android info` fails too: the emulator
+# package is left alone, and install still carries on to its report. The broken
+# module fails this run anyway.
 rm "$lab/fail-list"
-touch "$lab/fail"
+touch "$lab/fail" "$lab/fail-info" "$lab/sdk/emulator/broken"
 : >"$lab/calls"
 "$clone/install" </dev/null >"$tmp/basefail.log" 2>&1 || true
 grep -q 'Failed: .*debian guest' "$tmp/basefail.log" || { cat "$tmp/basefail.log"; fail "a guest that failed to be made was not reported"; }
 { grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == windows ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "a guest that failed to be made was left half-made"; }
+! grep -qE '^android .*sdk ' "$lab/calls" || { cat "$lab/calls"; fail "install touched the emulator package without its SDK path"; }
+# Reinstalling the broken emulator package fails after its removal: install
+# reports it. Then, with the package gone, the next run installs it.
+rm "$lab/fail-info"
+"$clone/install" </dev/null >"$tmp/emufail.log" 2>&1 || true
+grep -q 'Failed: .*emulator package' "$tmp/emufail.log" || { cat "$tmp/emufail.log"; fail "a failed emulator repair was not reported"; }
 rm "$lab/fail"
+: >"$lab/calls"
+"$clone/install" </dev/null >"$tmp/emufix.log" 2>&1 || true
+{ grep -qxF 'emulator package: repaired.' "$tmp/emufix.log" && ! grep -qF 'sdk remove' "$lab/calls" && "$lab/sdk/emulator/emulator"; } ||
+  { cat "$tmp/emufix.log" "$lab/calls"; fail "a missing emulator package was not installed again"; }
 
 # Without the hacking module, its step is skipped: no skill copied, no guest made.
 git -C "$tmp/origin" rm -rq modules/hacking

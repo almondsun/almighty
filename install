@@ -369,6 +369,18 @@ else
     lima_base windows windows-2025 </dev/null
     lima_base debian debian </dev/null
   fi
+  # A create cut short while it unzips the SDK's emulator leaves it half there
+  # but marked installed, and a later create does not mend it: reinstall it
+  # (the package, not an emulator) before any create needs it.
+  sdk=$(android --no-metrics info </dev/null 2>/dev/null | sed -n 's/^sdk: //p') || sdk=
+  if [[ -n $sdk && -d $sdk ]] && ! "$sdk/emulator/emulator" -version </dev/null >/dev/null 2>&1; then
+    if { [[ ! -d $sdk/emulator ]] || android --no-metrics sdk remove emulator </dev/null >/dev/null; } &&
+      android --no-metrics sdk install emulator </dev/null >/dev/null; then
+      echo "emulator package: repaired."
+    else
+      failed+=("emulator package")
+    fi
+  fi
   # When the emulators cannot be listed, nothing is made or removed.
   if ! avds=$(android --no-metrics emulator list </dev/null); then
     failed+=("android emulator list")
