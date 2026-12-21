@@ -1,0 +1,9 @@
+{
+ "android-cli-plugin": {
+  "commit": "f5d5c3e69b0a59b32544aea94a3958efda54db6d"
+ },
+ "rizin": {
+  "commit": "330f1adcd5488f4957c8f9df4f1d69a0c205ce8e"
+ },
+ "lima": "limactl version 2.3.1"
+}

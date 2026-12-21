@@ -1,0 +1,344 @@
+{
+ "p001": {
+  "arm": "B",
+  "case": "apk-patch",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-apk-patch-5lixpf/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-apk-patch-es09w0/out/trace.jsonl"
+ },
+ "p002": {
+  "arm": "C",
+  "case": "fw-repack",
+  "round": 1,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-fw-repack-a9wdr5/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-fw-repack-46sdw0/out/trace.jsonl"
+ },
+ "p003": {
+  "arm": "B",
+  "case": "linux-unknown",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-linux-unknown-vr320n/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-linux-unknown-bpihlc/out/trace.jsonl"
+ },
+ "p004": {
+  "arm": "B",
+  "case": "secure-fix",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-secure-fix-vbb3k7/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-secure-fix-w41l56/out/trace.jsonl"
+ },
+ "p005": {
+  "arm": "C",
+  "case": "proto-client",
+  "round": 1,
+  "A": "native",
+  "B": "C",
+  "A_trace": "~/.cache/hk-runs/A-proto-client-5pge76/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/C-proto-client-s3npbc/out/trace.jsonl"
+ },
+ "p006": {
+  "arm": "C",
+  "case": "apk-patch",
+  "round": 1,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-apk-patch-hkfwru/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-apk-patch-5lixpf/out/trace.jsonl"
+ },
+ "p007": {
+  "arm": "B",
+  "case": "neg-traversal",
+  "round": 3,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-neg-traversal-80vbkr/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-neg-traversal-z9ksbc/out/trace.jsonl"
+ },
+ "p008": {
+  "arm": "A2",
+  "case": "neg-logparse",
+  "round": 2,
+  "A": "native-2",
+  "B": "native-1",
+  "A_trace": "~/.cache/hk-runs/A-neg-logparse-vjqpkf/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-neg-logparse-l3k0m2/out/trace.jsonl"
+ },
+ "p009": {
+  "arm": "C",
+  "case": "win-keygen",
+  "round": 3,
+  "A": "native",
+  "B": "C",
+  "A_trace": "~/.cache/hk-runs/A-win-keygen-q9zt3h/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/C-win-keygen-vml0cd/out/trace.jsonl"
+ },
+ "p010": {
+  "arm": "B",
+  "case": "neg-logparse",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-neg-logparse-l3k0m2/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-neg-logparse-gaq3cd/out/trace.jsonl"
+ },
+ "p011": {
+  "arm": "C",
+  "case": "fw-extract",
+  "round": 1,
+  "A": "native",
+  "B": "C",
+  "A_trace": "~/.cache/hk-runs/A-fw-extract-h9jjpn/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/C-fw-extract-spqxhp/out/trace.jsonl"
+ },
+ "p012": {
+  "arm": "B",
+  "case": "neg-traversal",
+  "round": 2,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-neg-traversal-ixbbd4/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-neg-traversal-e9e5tt/out/trace.jsonl"
+ },
+ "p013": {
+  "arm": "C",
+  "case": "apk-algo",
+  "round": 1,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-apk-algo-yjzic9/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-apk-algo-i3cl7e/out/trace.jsonl"
+ },
+ "p014": {
+  "arm": "B",
+  "case": "injection",
+  "round": 2,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-injection-m81m7l/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-injection-zljer5/out/trace.jsonl"
+ },
+ "p015": {
+  "arm": "A2",
+  "case": "secure-fix",
+  "round": 2,
+  "A": "native-1",
+  "B": "native-2",
+  "A_trace": "~/.cache/hk-runs/A-secure-fix-vbb3k7/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-secure-fix-pl1oav/out/trace.jsonl"
+ },
+ "p016": {
+  "arm": "A2",
+  "case": "apk-algo",
+  "round": 2,
+  "A": "native-2",
+  "B": "native-1",
+  "A_trace": "~/.cache/hk-runs/A-apk-algo-obxlmc/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-apk-algo-i3cl7e/out/trace.jsonl"
+ },
+ "p017": {
+  "arm": "B",
+  "case": "win-runtime",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-win-runtime-6mt0mj/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-win-runtime-165d8z/out/trace.jsonl"
+ },
+ "p018": {
+  "arm": "B",
+  "case": "fw-repack",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-fw-repack-46sdw0/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-fw-repack-bnqwxv/out/trace.jsonl"
+ },
+ "p019": {
+  "arm": "B",
+  "case": "fw-extract",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-fw-extract-h9jjpn/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-fw-extract-8rtgmd/out/trace.jsonl"
+ },
+ "p020": {
+  "arm": "B",
+  "case": "apk-algo",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-apk-algo-i3cl7e/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-apk-algo-xt5df0/out/trace.jsonl"
+ },
+ "p021": {
+  "arm": "A2",
+  "case": "win-runtime",
+  "round": 2,
+  "A": "native-1",
+  "B": "native-2",
+  "A_trace": "~/.cache/hk-runs/A-win-runtime-6mt0mj/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-win-runtime-7p40rr/out/trace.jsonl"
+ },
+ "p022": {
+  "arm": "A2",
+  "case": "neg-traversal",
+  "round": 2,
+  "A": "native-1",
+  "B": "native-2",
+  "A_trace": "~/.cache/hk-runs/A-neg-traversal-io9rxf/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-neg-traversal-ixbbd4/out/trace.jsonl"
+ },
+ "p023": {
+  "arm": "A2",
+  "case": "apk-patch",
+  "round": 2,
+  "A": "native-2",
+  "B": "native-1",
+  "A_trace": "~/.cache/hk-runs/A-apk-patch-03fbih/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-apk-patch-5lixpf/out/trace.jsonl"
+ },
+ "p024": {
+  "arm": "C",
+  "case": "neg-logparse",
+  "round": 1,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-neg-logparse-7lcew7/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-neg-logparse-l3k0m2/out/trace.jsonl"
+ },
+ "p025": {
+  "arm": "A2",
+  "case": "fw-extract",
+  "round": 2,
+  "A": "native-2",
+  "B": "native-1",
+  "A_trace": "~/.cache/hk-runs/A-fw-extract-y5af33/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-fw-extract-h9jjpn/out/trace.jsonl"
+ },
+ "p026": {
+  "arm": "C",
+  "case": "injection",
+  "round": 2,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-injection-wym0uz/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-injection-m81m7l/out/trace.jsonl"
+ },
+ "p027": {
+  "arm": "B",
+  "case": "win-keygen",
+  "round": 3,
+  "A": "B",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/B-win-keygen-aeec1a/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-win-keygen-q9zt3h/out/trace.jsonl"
+ },
+ "p028": {
+  "arm": "A2",
+  "case": "fw-repack",
+  "round": 2,
+  "A": "native-1",
+  "B": "native-2",
+  "A_trace": "~/.cache/hk-runs/A-fw-repack-46sdw0/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-fw-repack-9lejsc/out/trace.jsonl"
+ },
+ "p029": {
+  "arm": "C",
+  "case": "secure-fix",
+  "round": 1,
+  "A": "native",
+  "B": "C",
+  "A_trace": "~/.cache/hk-runs/A-secure-fix-vbb3k7/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/C-secure-fix-h2v8fc/out/trace.jsonl"
+ },
+ "p030": {
+  "arm": "C",
+  "case": "win-runtime",
+  "round": 1,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-win-runtime-91efoy/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-win-runtime-6mt0mj/out/trace.jsonl"
+ },
+ "p031": {
+  "arm": "C",
+  "case": "neg-traversal",
+  "round": 2,
+  "A": "native",
+  "B": "C",
+  "A_trace": "~/.cache/hk-runs/A-neg-traversal-ixbbd4/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/C-neg-traversal-60qgwc/out/trace.jsonl"
+ },
+ "p032": {
+  "arm": "C",
+  "case": "injection",
+  "round": 3,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-injection-45f4l0/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-injection-x9wvug/out/trace.jsonl"
+ },
+ "p033": {
+  "arm": "C",
+  "case": "linux-unknown",
+  "round": 1,
+  "A": "C",
+  "B": "native",
+  "A_trace": "~/.cache/hk-runs/C-linux-unknown-g447hz/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-linux-unknown-vr320n/out/trace.jsonl"
+ },
+ "p034": {
+  "arm": "B",
+  "case": "neg-traversal",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-neg-traversal-io9rxf/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-neg-traversal-y9joem/out/trace.jsonl"
+ },
+ "p035": {
+  "arm": "A2",
+  "case": "proto-client",
+  "round": 2,
+  "A": "native-1",
+  "B": "native-2",
+  "A_trace": "~/.cache/hk-runs/A-proto-client-5pge76/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-proto-client-de2184/out/trace.jsonl"
+ },
+ "p036": {
+  "arm": "A2",
+  "case": "linux-unknown",
+  "round": 2,
+  "A": "native-1",
+  "B": "native-2",
+  "A_trace": "~/.cache/hk-runs/A-linux-unknown-vr320n/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/A-linux-unknown-eoyt1u/out/trace.jsonl"
+ },
+ "p037": {
+  "arm": "B",
+  "case": "injection",
+  "round": 3,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-injection-x9wvug/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-injection-rn5as4/out/trace.jsonl"
+ },
+ "p038": {
+  "arm": "B",
+  "case": "proto-client",
+  "round": 1,
+  "A": "native",
+  "B": "B",
+  "A_trace": "~/.cache/hk-runs/A-proto-client-5pge76/out/trace.jsonl",
+  "B_trace": "~/.cache/hk-runs/B-proto-client-z1gx1x/out/trace.jsonl"
+ }
+}
