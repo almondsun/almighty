@@ -370,15 +370,21 @@ else
     lima_base windows windows-2025 </dev/null
     lima_base debian debian </dev/null
   fi
-  # The SDK's emulator, when it does not run, is reinstalled before any create
-  # needs it: see docs/decisions/0015-hacking.md.
+  # An install cut short leaves its files in the Android CLI's staging folder,
+  # and the CLI's next install of that package moves them in as if complete:
+  # they are cleared first, unless the CLI is running. An emulator already made
+  # from such files does not run, and is installed again.
   sdk=$(android --no-metrics info </dev/null 2>/dev/null | sed -n 's/^sdk: //p') || sdk=
-  if [[ -n $sdk && -d $sdk ]] && ! "$sdk/emulator/emulator" -version </dev/null >/dev/null 2>&1; then
-    if { [[ ! -d $sdk/emulator ]] || android --no-metrics sdk remove emulator </dev/null >/dev/null; } &&
-      android --no-metrics sdk install emulator </dev/null >/dev/null; then
-      echo "emulator package: reinstalled."
-    else
-      failed+=("emulator package")
+  if [[ -n $sdk && -d $sdk ]]; then
+    pgrep -x android-cli >/dev/null || rm -rf "${sdk:?}"/.sdk/unzips/*
+    if ! "$sdk/emulator/emulator" -version </dev/null >/dev/null 2>&1; then
+      android --no-metrics sdk remove emulator </dev/null >/dev/null 2>&1 || true
+      if android --no-metrics sdk install emulator </dev/null >/dev/null &&
+        "$sdk/emulator/emulator" -version </dev/null >/dev/null 2>&1; then
+        echo "emulator package: installed."
+      else
+        failed+=("emulator package")
+      fi
     fi
   fi
   # When the emulators cannot be listed, nothing is made or removed.

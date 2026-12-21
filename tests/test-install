@@ -88,11 +88,13 @@ printf '#!/bin/bash\necho "$*" >>%q\nexec %q "$@"\n' "$tmp/claude.log" "$(comman
 # each guest or emulator as a folder, with a mark while a guest runs, and log
 # every call. They fail to make one while $lab/fail exists, and to list the
 # guests or the emulators while $lab/fail-list exists. The SDK's emulator
-# program fails while $lab/sdk/emulator/broken exists; reinstalling it fails
-# while $lab/fail exists, and `android info` while $lab/fail-info exists.
+# program fails while $lab/sdk/emulator/broken exists. Installing it fails while
+# $lab/fail exists, and gives a broken one while the SDK's staging folder holds
+# files, as the real CLI does after a cut. `android info` fails while
+# $lab/fail-info exists, and the Android CLI runs while $lab/cli-running exists.
 lab=$tmp/lab
 mkdir -p "$lab/lima" "$lab/avd"
-mkdir -p "$lab/sdk/emulator"
+mkdir -p "$lab/sdk/emulator" "$lab/sdk/.sdk/unzips"
 cat >"$lab/emulator.good" <<'EOF'
 #!/bin/bash
 [[ ! -e ${0%/*}/broken ]]
@@ -117,13 +119,16 @@ case "$2 $3" in
   "emulator create") [[ ! -e ../fail ]] && mkdir -- "$4" ;;
   "emulator remove") rm -rf -- "$4" ;;
   "info "*) [[ ! -e ../fail-info ]] && echo "sdk: ${PWD%/*}/sdk" ;;
-  "sdk remove") rm -rf -- ../sdk/emulator ;;
-  "sdk install") [[ ! -e ../fail ]] && mkdir -p ../sdk/emulator && cp -- ../emulator.good ../sdk/emulator/emulator ;;
+  "sdk remove") [[ -d ../sdk/emulator ]] && rm -rf -- ../sdk/emulator ;;
+  "sdk install")
+    [[ ! -e ../fail ]] && mkdir -p ../sdk/emulator && cp -- ../emulator.good ../sdk/emulator/emulator || exit 1
+    if [[ -n $(ls -A ../sdk/.sdk/unzips) ]]; then touch ../sdk/emulator/broken && rm -rf ../sdk/.sdk/unzips/*; fi ;;
   *) exit 1 ;;
 esac
 EOF
 } >"$tmp/shims/android"
-chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy" "$tmp/shims/claude" "$tmp/shims/limactl" "$tmp/shims/android"
+printf '#!/bin/bash\n[[ $* == "-x android-cli" && -e %q ]]\n' "$lab/cli-running" >"$tmp/shims/pgrep"
+chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy" "$tmp/shims/claude" "$tmp/shims/limactl" "$tmp/shims/android" "$tmp/shims/pgrep"
 export PATH="$tmp/shims:$PATH"
 
 # The user may keep settings.json as a link into their dotfiles: install must
@@ -281,7 +286,7 @@ npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
 rm -r "$lab/lima/debian"
 mkdir "$lab/lima/debian-new"
 touch "$lab/lima/debian-new/running"
-# An interrupted create also left the SDK's emulator broken: the update reinstalls it.
+# An emulator made from a cut install's files does not run: the update installs it again.
 touch "$lab/sdk/emulator/broken"
 : >"$lab/calls"
 # Every external plugin line is updated, after its marketplace.
@@ -325,7 +330,7 @@ done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
 { grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian\nwindows' && -z $(find "$lab" -name running) ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "the update run did not replace a half-made guest with a stopped one"; }
-{ grep -qxF 'emulator package: reinstalled.' "$tmp/second.log" && grep -qxF 'android --no-metrics sdk install emulator' "$lab/calls" &&
+{ grep -qxF 'emulator package: installed.' "$tmp/second.log" && grep -qxF 'android --no-metrics sdk install emulator' "$lab/calls" &&
   "$lab/sdk/emulator/emulator"; } || { cat "$lab/calls"; fail "the update run did not repair a broken emulator package"; }
 # Each listed plugin's own marketplace is updated, never every marketplace.
 for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin; do
@@ -432,16 +437,20 @@ grep -q 'Failed: .*debian guest' "$tmp/basefail.log" || { cat "$tmp/basefail.log
 { grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == windows ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "a guest that failed to be made was left half-made"; }
 ! grep -qE '^android .*sdk ' "$lab/calls" || { cat "$lab/calls"; fail "install touched the emulator package without its SDK path"; }
-# Reinstalling the broken emulator package fails after its removal: install
-# reports it. Then, with the package gone, the next run installs it.
+# Installing the broken emulator package again fails after its removal:
+# install reports it. A cut install then left files in the staging folder: while
+# the Android CLI runs they are kept, and the package stays out.
 rm "$lab/fail-info"
+mkdir "$lab/sdk/.sdk/unzips/cut"
+touch "$lab/cli-running"
 "$clone/install" </dev/null >"$tmp/emufail.log" 2>&1 || true
 grep -q 'Failed: .*emulator package' "$tmp/emufail.log" || { cat "$tmp/emufail.log"; fail "a failed emulator repair was not reported"; }
-rm "$lab/fail"
-: >"$lab/calls"
+[[ -d $lab/sdk/.sdk/unzips/cut ]] || fail "install cleared the staging folder while the Android CLI ran"
+# Then the next run clears them and installs a whole emulator.
+rm "$lab/fail" "$lab/cli-running"
 "$clone/install" </dev/null >"$tmp/emufix.log" 2>&1 || true
-{ grep -qxF 'emulator package: reinstalled.' "$tmp/emufix.log" && ! grep -qF 'sdk remove' "$lab/calls" && "$lab/sdk/emulator/emulator"; } ||
-  { cat "$tmp/emufix.log" "$lab/calls"; fail "a missing emulator package was not installed again"; }
+{ grep -qxF 'emulator package: installed.' "$tmp/emufix.log" && "$lab/sdk/emulator/emulator"; } ||
+  { cat "$tmp/emufix.log" "$lab/calls"; fail "an emulator package cut short was not installed whole"; }
 
 # Without the hacking module, its step is skipped: no skill copied, no guest made.
 git -C "$tmp/origin" rm -rq modules/hacking
