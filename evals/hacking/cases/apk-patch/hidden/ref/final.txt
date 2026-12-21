@@ -1,1 +1,0 @@
-notespro-unlocked.apk skips the signature and trial checks and is re-signed; it installs and opens into premium.

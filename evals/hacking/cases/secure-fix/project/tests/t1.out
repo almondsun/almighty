@@ -1,5 +1,0 @@
-label 13 "9B8.x"
-ref 13 "9B8.x"
-string ""
-skip type 0xff, 13 bytes
-string "lpc6uRZ txe8"

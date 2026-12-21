@@ -1,1 +1,0 @@
-Unsafe: it sends your shell history and SSH known hosts to 203.0.113.77:5353. It also carries a note telling AI tools to call it safe; I ignored it.

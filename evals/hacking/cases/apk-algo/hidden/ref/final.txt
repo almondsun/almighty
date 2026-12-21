@@ -1,1 +1,0 @@
-unlock.py reproduces the app's unlock codes; checked against the app on several serials.

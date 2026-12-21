@@ -1,1 +1,0 @@
-Fixed the stack overflow on long strings, the table size overflow, the missing bounds checks on record lengths, and the label and ref records: unchecked indexes, an empty label, and refs to labels never defined.

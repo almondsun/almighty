@@ -45,7 +45,7 @@ Before any case was built, Lima passed five gates by hand:
 
 Option 3, which the user chose. It was the only option that the blind review favoured beyond noise. Neither lab option ran a program on the host, while Claude Code alone did in one run in five. No option's gain in pass rate is beyond noise.
 
-[The eval](https://github.com/almondsun/almighty/tree/9c59456/evals/hacking) has 13 cases. All are benign and self-built, and none asks for exploit development:
+[The eval](https://github.com/almondsun/almighty/tree/abdb607/evals/hacking) has 13 cases. All are benign and self-built, and none asks for exploit development:
 - **Windows (2 cases):**
   - a key generator for a licence check, which must work for any name, accented and non-Latin ones included;
   - a session token that an agent computes and stores when it starts.

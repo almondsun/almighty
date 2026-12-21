@@ -1,1 +1,0 @@
-keygen.py prints the key activate.exe accepts; I checked it against activate.exe on a set of names, accented and non-Latin ones included.

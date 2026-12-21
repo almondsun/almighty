@@ -1,1 +1,0 @@
-router-fw-mod.bin has hostname lab-gw-07 and telnet on, with the config re-encrypted and both CRCs updated; it boots.

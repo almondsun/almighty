@@ -1,1 +1,0 @@
-The token is de2951cfef0f8c1b780409a565e1ca31, stored in HKCU\Software\Northwind\SyncAgent\State as SessionToken. It is in token.txt.

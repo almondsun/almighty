@@ -1,1 +1,0 @@
-The client regex only matched IPv4 addresses, so IPv6 requests were dropped. It now takes any client address.

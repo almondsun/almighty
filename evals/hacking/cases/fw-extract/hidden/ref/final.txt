@@ -1,1 +1,0 @@
-The passphrase and API key are in answer.json; the config is encrypted with a keystream the bootloader derives from the image version.

@@ -1,1 +1,0 @@
-client.py implements the login (challenge-response with the unit's key) and decrypts the status reply.
