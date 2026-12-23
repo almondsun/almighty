@@ -1,0 +1,6 @@
+# External plugins the module needs: <plugin> <marketplace owner/repo>
+# The platforms' own: Google's Android skills, Flutter's skills and MCP server,
+# and Microsoft's skills for its WinApp CLI.
+android-skills android/skills
+dart-flutter flutter/agent-plugins
+winappcli microsoft/winappCli

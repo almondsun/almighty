@@ -109,6 +109,7 @@ case $1 in
   stop) rm -f -- "$2/running" ;;
   rename) mv -- "$2" "$3" ;;
   delete) rm -rf -- "$3" ;;
+  copy | shell) [[ -e ${!#%%:*}/running || -e $2/running ]] ;;
   *) exit 1 ;;
 esac
 EOF
@@ -128,6 +129,12 @@ esac
 EOF
 } >"$tmp/shims/android"
 printf '#!/bin/bash\n[[ $* == "-x android-cli" && -e %q ]]\n' "$lab/cli-running" >"$tmp/shims/pgrep"
+# Flutter's repo is large: a script that logs its calls stands for almighty's
+# copy, already installed.
+mkdir -p "$HOME/.local/share/flutter/bin"
+printf '#!/bin/bash\necho "flutter $*" >>%q\n' "$lab/calls" >"$HOME/.local/share/flutter/bin/flutter"
+chmod +x "$HOME/.local/share/flutter/bin/flutter"
+ln -s "$HOME/.local/share/flutter/bin/flutter" "$tmp/shims/flutter"
 chmod +x "$tmp/shims/sudo" "$tmp/shims/omarchy" "$tmp/shims/claude" "$tmp/shims/limactl" "$tmp/shims/android" "$tmp/shims/pgrep"
 export PATH="$tmp/shims:$PATH"
 
@@ -150,13 +157,19 @@ claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail 
 mkdir -p "$HOME/.playwright"
 echo '{"browser":{"isolated":true}}' >"$HOME/.playwright/cli.config.json"
 
+# The emulator's settings as the Android CLI writes them.
+avd=$HOME/.android/avd/medium_phone.avd/config.ini
+mkdir -p "${avd%/*}"
+printf 'hw.gpu.enabled=yes\nhw.gpu.mode=auto\nhw.ramSize=2048\n' >"$avd"
+
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
 for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty \
   documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins \
-  browser@almighty compute@almighty hacking@almighty android-cli@android-cli-plugin; do
+  browser@almighty compute@almighty hacking@almighty android-cli@android-cli-plugin \
+  apps@almighty android-skills@android-skills dart-flutter@dart-flutter winappcli@winappcli; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -196,18 +209,47 @@ done
 [[ ! -e $HOME/.cache/almighty/rizin-analysis/librz ]] || fail "the clone of Rizin's repo is not sparse"
 session_hook hacking | jq -e '.hookSpecificOutput.additionalContext | contains("load the hacking skill first")' >/dev/null ||
   fail "the hacking module's session hook does not point to the hacking skill"
+session_hook apps | jq -e '.hookSpecificOutput.additionalContext | contains("load the skill app-check") and contains("`apps-windows`")' >/dev/null ||
+  fail "the apps module's session hook does not point to app-check and the apps-windows guest"
+# Its second hook gives the session's shell commands Java 21 and the Android SDK.
+root=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/almighty/apps" -path '*/hooks/hooks.json' -printf '%h\n' -quit)
+CLAUDE_ENV_FILE="$tmp/env.sh" CLAUDE_PLUGIN_ROOT=${root%/hooks} bash -c "$(jq -r '.hooks.SessionStart[1].hooks[0].command' "$root/hooks.json")"
+# shellcheck disable=SC2016
+[[ $(env -u JAVA_HOME -u ANDROID_HOME bash -c '. "$1" && echo "$JAVA_HOME $ANDROID_HOME"' _ "$tmp/env.sh") == "/usr/lib/jvm/java-21-openjdk $HOME/Android/Sdk" ]] ||
+  fail "the apps module's hook does not set JAVA_HOME and ANDROID_HOME"
+[[ $(<"$avd") == $'hw.gpu.enabled=yes\nhw.gpu.mode=swiftshader\nhw.ramSize=2048' ]] || { cat "$avd"; fail "install did not set only the emulator's GPU mode"; }
 # The lab's bases are made once, in plain mode with no mount, and left stopped.
-for line in 'windows guest: created.' 'debian guest: created.' 'medium_phone emulator: created.'; do
+for line in 'windows guest: created.' 'debian guest: created.' 'medium_phone emulator: created.' 'apps-windows guest: created.' \
+  'Flutter: already installed.'; do
   grep -qxF "$line" "$tmp/first.log" || { cat "$tmp/first.log"; fail "the first run does not say '$line'"; }
 done
-[[ $(ls "$lab/lima") == $'debian\nwindows' && $(ls "$lab/avd") == medium_phone && -z $(find "$lab" -name running) ]] ||
-  { ls -R "$lab"; fail "the first run did not leave exactly the bases windows, debian and medium_phone, stopped"; }
-# The Hacking step runs last, so a slow base delays no other step.
-[[ $(grep '^==> ' "$tmp/first.log" | tail -n 1) == '==> Hacking' ]] || { cat "$tmp/first.log"; fail "the Hacking step is not the last one"; }
+[[ $(ls "$lab/lima") == $'apps-windows\ndebian\nwindows' && $(ls "$lab/avd") == medium_phone && -z $(find "$lab" -name running) ]] ||
+  { ls -R "$lab"; fail "the first run did not leave exactly the bases windows, debian, apps-windows and medium_phone, stopped"; }
+# The steps that make the bases run last, so a slow one delays no other step.
+[[ $(grep '^==> ' "$tmp/first.log" | tail -n 2) == $'==> Hacking\n==> Apps' ]] || { cat "$tmp/first.log"; fail "the Hacking and Apps steps are not the last ones"; }
 for guest in windows:windows-2025 debian:debian; do
   { grep -qxF "limactl create --tty=false --name ${guest%:*}-new --plain --mount-none --video=false template:${guest#*:}" "$lab/calls" &&
     grep -qxF "limactl stop ${guest%:*}-new" "$lab/calls"; } || { cat "$lab/calls"; fail "the ${guest%:*} guest was not made in plain mode, or not stopped"; }
 done
+# The apps module's guest has a video card, and is set up before it is stopped.
+[[ $(grep -F apps-windows-new "$lab/calls") == "limactl delete -f apps-windows-new
+limactl create --tty=false --name apps-windows-new --plain --mount-none --set .video.display = \"vnc\" template:windows-2025
+limactl start --tty=false --timeout 1h apps-windows-new
+limactl copy $clone/modules/apps/lab/setup.ps1 $clone/modules/apps/lab/desk.ps1 apps-windows-new:C:/Users/Public/
+limactl shell apps-windows-new powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Public/setup.ps1
+limactl stop apps-windows-new
+limactl start --tty=false apps-windows-new
+limactl shell apps-windows-new powershell -NoProfile -ExecutionPolicy Bypass -File C:/lab/desk.ps1 exit
+limactl stop apps-windows-new
+limactl rename apps-windows-new apps-windows" ]] || { cat "$lab/calls"; fail "the apps-windows guest was not made and set up in order"; }
+# Lima's config disc asks for edition 1: QEMU's wrapper changes it to 2, with the
+# desktop, and QEMU does not start when it cannot.
+printf '\0<Key>/IMAGE/INDEX</Key>\n  <Value>1</Value>\0' >"$tmp/cidata.iso"
+wrapper=$clone/modules/apps/lab/qemu-desktop
+sed 's|^exec .*|echo started|' "$wrapper" >"$tmp/wrapper"
+[[ $(bash "$tmp/wrapper" -drive "file=$tmp/cidata.iso,format=raw") == started ]] || fail "QEMU's wrapper does not start QEMU"
+cmp -s "$tmp/cidata.iso" <(printf '\0<Key>/IMAGE/INDEX</Key>\n  <Value>2</Value>\0') || fail "QEMU's wrapper did not ask for edition 2"
+! bash "$tmp/wrapper" -drive "file=$tmp/cidata.iso,format=raw" >/dev/null 2>&1 || fail "QEMU's wrapper started QEMU without the edition it wants"
 # The data plugin's cloud servers are all denied.
 grep -qxF 'No plugin with denied servers brings one that is not denied.' "$tmp/first.log" ||
   { cat "$tmp/first.log"; fail "the denied MCP servers check did not pass on the first run"; }
@@ -252,10 +294,11 @@ for skill in playwright-cli kaggle-cli modal rizin-analysis; do
   grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the plain run rewrote the $skill skill"
 done
 ! grep -qE '^plugin (marketplace )?update' "$tmp/claude.log" || fail "the plain run updated plugins or marketplaces"
-for line in 'windows guest: already in place.' 'debian guest: already in place.' 'medium_phone emulator: already in place.'; do
+for line in 'windows guest: already in place.' 'debian guest: already in place.' 'medium_phone emulator: already in place.' \
+  'apps-windows guest: already in place.'; do
   grep -qxF "$line" "$tmp/plain.log" || { cat "$tmp/plain.log"; fail "the plain run does not say '$line'"; }
 done
-! grep -qE ' (create|start) |^android .*sdk ' "$lab/calls" || { cat "$lab/calls"; fail "the plain run made or started a guest, or reinstalled the emulator"; }
+! grep -qE ' (create|start) |^android .*sdk |^flutter ' "$lab/calls" || { cat "$lab/calls"; fail "the plain run made or started a guest, reinstalled the emulator or upgraded Flutter"; }
 
 # Publish a change and update through Omarchy's hook runner, as `omarchy update` does.
 # The user changes a value almighty owns and adds one of their own: the update
@@ -320,7 +363,9 @@ for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: alrea
   'kaggle --with six --python 3.13: already installed.' 'modal --python 3.13: already installed.' \
   'playwright-cli skill: copied.' 'kaggle-cli skill: copied.' 'modal skill: copied.' \
   'rizin-analysis skill: copied.' 'hacking: already installed.' 'android-cli: already installed.' \
-  'windows guest: already in place.' 'debian guest: created.' 'medium_phone emulator: already in place.'; do
+  'windows guest: already in place.' 'debian guest: created.' 'medium_phone emulator: already in place.' \
+  'apps: already installed.' 'android-skills: already installed.' 'dart-flutter: already installed.' 'winappcli: already installed.' \
+  'Flutter: already installed.' 'apps-windows guest: already in place.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 cmp -s "$tmp/pw.first" "$HOME/.playwright/cli.config.json" || fail "the update run rewrote the playwright-cli config"
@@ -328,17 +373,20 @@ for skill in playwright-cli kaggle-cli modal rizin-analysis; do
   ! grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the update run did not refresh the $skill skill"
 done
 [[ -f $HOME/.claude/skills/modal/references/guide/index.md ]] || fail "the update run lost Modal's docs"
-{ grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian\nwindows' && -z $(find "$lab" -name running) ]]; } ||
+{ grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'apps-windows\ndebian\nwindows' && -z $(find "$lab" -name running) ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "the update run did not replace a half-made guest with a stopped one"; }
 { grep -qxF 'emulator package: installed.' "$tmp/second.log" && grep -qxF 'android --no-metrics sdk install emulator' "$lab/calls" &&
   "$lab/sdk/emulator/emulator"; } || { cat "$lab/calls"; fail "the update run did not repair a broken emulator package"; }
+grep -qxF 'flutter upgrade' "$lab/calls" || { cat "$lab/calls"; fail "the update run did not upgrade Flutter"; }
 # Each listed plugin's own marketplace is updated, never every marketplace.
-for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin; do
+for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin \
+  android-skills dart-flutter winappcli; do
   grep -qxF "plugin marketplace update $m" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update the $m marketplace"; }
 done
 ! grep -qxF 'plugin marketplace update' "$tmp/claude.log" || fail "the update run updated every marketplace"
 for id in exa@claude-plugins-official context7@claude-plugins-official \
-  document-skills@anthropic-agent-skills data@knowledge-work-plugins android-cli@android-cli-plugin; do
+  document-skills@anthropic-agent-skills data@knowledge-work-plugins android-cli@android-cli-plugin \
+  android-skills@android-skills dart-flutter@dart-flutter winappcli@winappcli; do
   grep -qxF "plugin update $id --scope user" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update $id"; }
 done
 ! grep -q '^plugin update exa@decoy' "$tmp/claude.log" || fail "the update run updated the decoy plugin"
@@ -404,9 +452,9 @@ for skill in kaggle-cli rizin-analysis; do
   grep -q "Failed: .*$skill skill" "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed $skill skill refresh was not reported"; }
   [[ -f $HOME/.claude/skills/$skill/SKILL.md ]] || fail "a failed refresh removed the $skill skill"
 done
-grep -q 'Failed: .*limactl list android emulator list' "$tmp/broken.log" ||
+grep -q 'Failed: .*android emulator list .*limactl list' "$tmp/broken.log" ||
   { cat "$tmp/broken.log"; fail "guests or emulators that could not be listed were not reported"; }
-{ ! grep -qE '^limactl (create|start|delete|rename)' "$lab/calls" && [[ $(ls "$lab/lima") == $'debian-new\nwindows' ]]; } ||
+{ ! grep -qE '^limactl (create|start|delete|rename)' "$lab/calls" && [[ $(ls "$lab/lima") == $'apps-windows\ndebian-new\nwindows' ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "install made or deleted a guest it could not list"; }
 { ! grep -qE '^android .*emulator (create|remove)' "$lab/calls" && [[ $(ls "$lab/avd") == medium_phone ]]; } ||
   { cat "$lab/calls"; fail "install made or removed an emulator it could not list"; }
@@ -434,7 +482,7 @@ touch "$lab/fail" "$lab/fail-info" "$lab/sdk/emulator/broken"
 : >"$lab/calls"
 "$clone/install" </dev/null >"$tmp/basefail.log" 2>&1 || true
 grep -q 'Failed: .*debian guest' "$tmp/basefail.log" || { cat "$tmp/basefail.log"; fail "a guest that failed to be made was not reported"; }
-{ grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == windows ]]; } ||
+{ grep -qxF 'limactl delete -f debian-new' "$lab/calls" && [[ $(ls "$lab/lima") == $'apps-windows\nwindows' ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "a guest that failed to be made was left half-made"; }
 ! grep -qE '^android .*sdk ' "$lab/calls" || { cat "$lab/calls"; fail "install touched the emulator package without its SDK path"; }
 # Installing the broken emulator package again fails after its removal:
@@ -452,15 +500,21 @@ rm "$lab/fail" "$lab/cli-running"
 { grep -qxF 'emulator package: installed.' "$tmp/emufix.log" && "$lab/sdk/emulator/emulator"; } ||
   { cat "$tmp/emufix.log" "$lab/calls"; fail "an emulator package cut short was not installed whole"; }
 
-# Without the hacking module, its step is skipped: no skill copied, no guest made.
+# Without the hacking module, its step is skipped: no skill copied, none of its
+# guests made. The apps module still makes the emulator and its own guest.
 git -C "$tmp/origin" rm -rq modules/hacking
 jq 'del(.plugins[] | select(.name == "hacking"))' "$tmp/origin/.claude-plugin/marketplace.json" >"$tmp/marketplace.json"
 mv "$tmp/marketplace.json" "$tmp/origin/.claude-plugin/marketplace.json"
 commit "$tmp/origin" "remove the hacking module"
+rm -r "$lab"/lima/* "$lab"/avd/*
+# A Flutter of the user's own is never upgraded.
+cp --remove-destination "$HOME/.local/share/flutter/bin/flutter" "$tmp/shims/flutter"
 : >"$lab/calls"
 omarchy hook post-update </dev/null >"$tmp/nohack.log" 2>&1 || { cat "$tmp/nohack.log"; fail "Omarchy's hook runner failed"; }
+! grep -q '^flutter' "$lab/calls" || { cat "$lab/calls"; fail "an update upgraded a Flutter that almighty did not install"; }
 grep -qxF 'No hacking module: skipped.' "$tmp/nohack.log" || { cat "$tmp/nohack.log"; fail "install did not skip the absent hacking module"; }
-{ ! grep -q 'rizin-analysis' "$tmp/nohack.log" && [[ ! -s $lab/calls ]]; } || fail "install ran the absent hacking module's step"
+{ ! grep -q 'rizin-analysis' "$tmp/nohack.log" && [[ $(ls "$lab/lima") == apps-windows && $(ls "$lab/avd") == medium_phone ]]; } ||
+  { cat "$tmp/nohack.log"; ls -R "$lab"; fail "install ran the absent hacking module's step, or the apps module did not make its own bases"; }
 
 # A clone with its own commits cannot fast-forward: the hook fails, Omarchy
 # carries on, and install does not run.

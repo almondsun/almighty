@@ -121,7 +121,7 @@ After the first pilot of Claude Code alone, the targets were made slower to read
 - **Time and space:**
   - The first `install` downloads Windows' 8 GB ISO and installs it unattended, which took 14 minutes in the eval. It also downloads the Android SDK and a system image.
   - The bases, Lima's image cache, the SDK and the emulator took about 27 GB on the user's machine.
-  - Bases are also made during an Omarchy update, so almighty's part of an update may run for up to 3 hours ([0002](0002-update-through-omarchy.md)). The Hacking step runs last in `install`, so a slow base delays no other step. A base cut short is stopped, deleted and made again on the next run.
+  - Bases are also made during an Omarchy update, so almighty's part of an update may run for up to 3 hours ([0002](0002-update-through-omarchy.md)). The Hacking and Apps ([0016](0016-apps.md)) steps run last in `install`, so a slow base delays no other module. A base cut short is stopped, deleted and made again on the next run.
   - The update that first brings the module still runs under the earlier install's 30-minute hook, so a base can be cut there; the next run deletes the leftover `<name>-new` and makes the base again.
 - **Trust:**
   - The guests run unknown code with no mount of the user's home, but they reach the network, and through `192.168.5.2` the services that listen only on the host's localhost (see the limits).
@@ -132,7 +132,7 @@ After the first pilot of Claude Code alone, the targets were made slower to read
 - **Rejected:**
   - **The lab without the note:** the review's preference for it was within noise.
   - **The tools rejected without an eval,** for the reasons above.
-- **Removing it:**
+- **Removing it,** while keeping what `apps` ([0016](0016-apps.md)) shares, if it stays: the emulator, the Android SDK, the Android CLI's files, Lima and the packages it lists:
   - `limactl delete -f windows debian`, and `android emulator remove medium_phone`;
   - `claude plugin uninstall android-cli@android-cli-plugin`;
   - delete `~/.claude/skills/rizin-analysis` and `~/.cache/almighty/rizin-analysis`, and the downloads in `~/.cache/lima` and the Android SDK in `~/Android/Sdk`;

@@ -12,8 +12,8 @@ cd /
 # Items that failed to install; install carries on and reports them at the end.
 failed=()
 # --upgrade (from update) also upgrades uv tools, Node libraries, external
-# plugins, the copied skills and the BMad Method: pacman and the AUR are
-# upgraded by `omarchy update` itself.
+# plugins, the copied skills, Flutter and the BMad Method: pacman and the AUR
+# are upgraded by `omarchy update` itself.
 upgrade=false
 case ${1:-} in
   '') ;;
@@ -30,7 +30,7 @@ done
 step "Omarchy update hook"
 # "Update -> Omarchy" runs this clone's update script on every Omarchy update.
 # It runs before Omarchy's mise, AUR and boot-check steps: past 3 hours (long
-# enough for the hacking module to make a Windows guest) it is ended, Omarchy
+# enough for the hacking and apps modules to make their Windows guests) it is ended, Omarchy
 # reports the hook as failed and carries on. --foreground keeps it
 # in the terminal's foreground: otherwise the first command that touches the
 # terminal (claude does) is suspended, and Ctrl-C does not reach it. Written
@@ -335,41 +335,12 @@ else
   bmad || failed+=("BMad Method")
 fi
 
-step "Hacking"
-# Rizin's official skill, from the skills/ folder of its large repo. Then the
-# lab's bases, made once when missing and left stopped: Lima's `windows`
-# (Windows Server 2025, from Microsoft's evaluation ISO, installed unattended)
-# and `debian`, in plain mode with no mount of this machine, and the Android
-# CLI's emulator `medium_phone`, after its SDK package is checked. A guest is
-# made as <name>-new and renamed once it has booted and stopped: one an
-# interrupted run left half-made, maybe still running, is stopped, deleted and
-# made again. Windows' first start takes about 15 minutes, so this step runs
-# last.
-lima_base() {
-  if grep -qxF -- "$1" <<<"$guests"; then
-    echo "$1 guest: already in place."
-    return
-  fi
-  limactl delete -f "$1-new" >/dev/null 2>&1 || true
-  if limactl create --tty=false --name "$1-new" --plain --mount-none --video=false "template:$2" &&
-    limactl start --tty=false --timeout 1h "$1-new" && limactl stop "$1-new" && limactl rename "$1-new" "$1"; then
-    echo "$1 guest: created."
-  else
-    limactl delete -f "$1-new" >/dev/null 2>&1 || true
-    failed+=("$1 guest")
-  fi
-}
-if [[ ! -d $ALMIGHTY_PATH/modules/hacking ]]; then
-  echo "No hacking module: skipped."
+step "Android emulator"
+# The Android CLI's emulator `medium_phone`, a base that the hacking and apps
+# modules share, after its SDK package is checked.
+if [[ ! -d $ALMIGHTY_PATH/modules/hacking && ! -d $ALMIGHTY_PATH/modules/apps ]]; then
+  echo "No module uses it: skipped."
 else
-  copy_skill https://github.com/rizinorg/rizin skills/rizin-analysis rizin-analysis sparse
-  # When the guests cannot be listed, none is made or deleted.
-  if ! guests=$(limactl list -q </dev/null 2>/dev/null); then
-    failed+=("limactl list")
-  else
-    lima_base windows windows-2025 </dev/null
-    lima_base debian debian </dev/null
-  fi
   # An install cut short leaves its files in the Android CLI's staging folder,
   # and the CLI's next install of that package moves them in as if complete:
   # they are cleared first, unless the CLI is running. An emulator already made
@@ -397,6 +368,88 @@ else
   else
     android --no-metrics emulator remove medium_phone </dev/null >/dev/null 2>&1 || true
     failed+=("medium_phone emulator")
+  fi
+fi
+
+# The guests that the steps below keep as bases, made once when missing and left
+# stopped. A guest is made as <name>-new and renamed once it has booted and
+# stopped: one an interrupted run left half-made, maybe still running, is
+# stopped, deleted and made again. In plain mode it has no mount of this machine.
+# lima_base <name> <template> <set-up command> [limactl create options...]
+lima_base() {
+  if grep -qxF -- "$1" <<<"$guests"; then
+    echo "$1 guest: already in place."
+    return
+  fi
+  limactl delete -f "$1-new" >/dev/null 2>&1 || true
+  if limactl create --tty=false --name "$1-new" --plain --mount-none "${@:4}" "template:$2" &&
+    limactl start --tty=false --timeout 1h "$1-new" && "$3" "$1-new" && limactl stop "$1-new" && limactl rename "$1-new" "$1"; then
+    echo "$1 guest: created."
+  else
+    limactl delete -f "$1-new" >/dev/null 2>&1 || true
+    failed+=("$1 guest")
+  fi
+}
+# When the guests cannot be listed, none is made or deleted.
+list_guests() { guests=$(limactl list -q </dev/null 2>/dev/null) || { failed+=("limactl list"); return 1; }; }
+
+step "Hacking"
+# Rizin's official skill, from the skills/ folder of its large repo. Then the
+# lab's bases: Lima's `windows` (Windows Server 2025, from Microsoft's
+# evaluation ISO, installed unattended in about 15 minutes) and `debian`.
+if [[ ! -d $ALMIGHTY_PATH/modules/hacking ]]; then
+  echo "No hacking module: skipped."
+else
+  copy_skill https://github.com/rizinorg/rizin skills/rizin-analysis rizin-analysis sparse
+  if list_guests; then
+    lima_base windows windows-2025 true --video=false </dev/null
+    lima_base debian debian true --video=false </dev/null
+  fi
+fi
+
+step "Apps"
+# Flutter's stable channel, from its repo, unless there is a Flutter already;
+# the emulator's GPU mode; and `apps-windows`, a Windows Server 2025 of its own,
+# with the desktop, that signs in by itself and has .NET and Microsoft's WinApp
+# CLI. Its install takes about 35 minutes, so this step runs last.
+flutter_add() {
+  local dir=$HOME/.local/share/flutter
+  # A clone cut short is made again, and the links come last, so that a run
+  # that failed before them is repaired by the next.
+  if [[ ! -d $dir ]]; then
+    rm -rf -- "${dir:?}.new" &&
+      git clone -q --filter=blob:none -b stable https://github.com/flutter/flutter "$dir.new" && mv -- "$dir.new" "$dir" || return
+  fi
+  "$dir/bin/flutter" --disable-analytics && "$dir/bin/dart" --disable-analytics &&
+    mkdir -p -- "$HOME/.local/bin" && ln -sfn -- "$dir/bin/flutter" "$dir/bin/dart" "$HOME/.local/bin/"
+}
+windows_setup() {
+  limactl copy "$ALMIGHTY_PATH"/modules/apps/lab/{setup,desk}.ps1 "$1:C:/Users/Public/" &&
+    limactl shell "$1" powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/Public/setup.ps1 &&
+    # Started again, it must sign in to its desktop by itself.
+    limactl stop "$1" && limactl start --tty=false "$1" &&
+    limactl shell "$1" powershell -NoProfile -ExecutionPolicy Bypass -File C:/lab/desk.ps1 exit
+}
+if [[ ! -d $ALMIGHTY_PATH/modules/apps ]]; then
+  echo "No apps module: skipped."
+else
+  if ! command -v flutter >/dev/null; then
+    if flutter_add </dev/null >/dev/null; then echo "Flutter: installed."; else failed+=("Flutter"); fi
+  else
+    echo "Flutter: already installed."
+    # A Flutter that almighty did not install is the user's to upgrade.
+    if $upgrade && [[ $(readlink -f -- "$(command -v flutter)") == "$(readlink -f -- "$HOME")/.local/share/flutter/"* ]]; then
+      flutter upgrade </dev/null || failed+=("upgrade Flutter")
+    fi
+  fi
+  # With the GPU mode "auto", the emulator dies on some machines when a Flutter
+  # app redraws. A mode the user chose is kept.
+  avd=${ANDROID_USER_HOME:-$HOME/.android}/avd/medium_phone.avd/config.ini
+  [[ ! -f $avd ]] || sed -i -E 's/^hw\.gpu\.mode *= *auto$/hw.gpu.mode=swiftshader/' "$avd" || failed+=("medium_phone GPU mode")
+  if list_guests; then
+    # Lima splits this value like a shell does: a path with spaces is quoted.
+    QEMU_SYSTEM_X86_64=$(printf %q "$ALMIGHTY_PATH/modules/apps/lab/qemu-desktop") \
+      lima_base apps-windows windows-2025 windows_setup --set '.video.display = "vnc"' </dev/null
   fi
 fi
 

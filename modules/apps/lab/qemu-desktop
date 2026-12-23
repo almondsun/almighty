@@ -1,0 +1,11 @@
+#!/bin/bash
+# QEMU for the first start of the apps-windows guest. Lima's config disc always
+# asks Windows Setup for the ISO's edition 1, without a desktop: this changes it
+# to edition 2, the same Windows Server with its desktop, before QEMU starts.
+for arg; do
+  [[ $arg == file=*/cidata.iso,* ]] || continue
+  iso=${arg#file=}
+  perl -0777 -i -pe '$n += s#(/IMAGE/INDEX</Key>\s*<Value>)1(?=</Value>)#${1}2#; END { exit !$n }' -- "${iso%%,*}" ||
+    { echo "The config disc does not ask for edition 1." >&2; exit 1; }
+done
+exec /usr/bin/qemu-system-x86_64 "$@"

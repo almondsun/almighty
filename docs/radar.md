@@ -15,11 +15,14 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Browser: using websites and checking web apps | playwright-cli with its own skill, loaded through a session hook; Google Chrome | [0013](decisions/0013-browser.md) |
 | Remote ML compute | Kaggle and Modal with their official CLIs and skills, and a routing note, loaded through a session hook. The blind review favoured it beyond noise; its gain in pass rate over Claude Code alone is within noise | [0014](decisions/0014-compute.md) |
 | Reverse engineering, modification and secure fixes of unknown programs | Lima's Windows Server 2025 and Debian guests and Google's Android CLI with its plugin, Rizin's skill and a method note, loaded through a session hook; Ghidra, Rizin, jadx and other analysis tools on the host. The blind review favoured it beyond noise, and it never ran a target on the host; its gain in pass rate over Claude Code alone is within noise | [0015](decisions/0015-hacking.md) |
+| Building and checking apps: Android, Flutter, Linux desktop, Godot, Windows | The platforms' own toolchains, Lima's Windows Server 2025 with its desktop, and a note to check each requirement in the running app, loaded through a session hook. On general tasks the blind review favoured it with the plugins below, beyond noise, and without them, just within it: too close to tell apart. Told only what the machine has, Claude Code already passed every case | [0016](decisions/0016-apps.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
 
-None at the moment.
+| Capability | Tool | Decision |
+|---|---|---|
+| Android, Flutter and Windows guides | Google's `android-skills`, Flutter's `dart-flutter` and Microsoft's `winappcli` plugins, by the user's choice over a tie with the module's note alone. Where their guides fit the task, Google's were opened every time and Flutter's never in the eval; Microsoft's were not tested there, and were opened when the module was confirmed | [0016](decisions/0016-apps.md) |
 
 ## Assess
 
@@ -79,6 +82,11 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | Ghidra, jadx and Frida MCP servers | Third-party, not from the tools' own developers ([0015](decisions/0015-hacking.md)) | The `hacking` module's analysis tools on the host, and its lab |
 | Semgrep's plugin | Needs a login ([0015](decisions/0015-hacking.md)) | Claude Code with the `hacking` module |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
+| Unity, Unreal | Not in Arch, and too heavy ([0016](decisions/0016-apps.md)) | Godot |
+| Maestro, Appium | They do again what the Android CLI does ([0016](decisions/0016-apps.md)) | Google's Android CLI |
+| tauri-driver | Needs a component Arch does not have ([0016](decisions/0016-apps.md)) | Omarchy's agent desktop |
+| Godot and Windows MCP servers | Third-party, not from the tools' own developers ([0016](decisions/0016-apps.md)) | Godot's own command line; Microsoft's WinApp CLI |
+| Claude Code's own computer use | Not on Linux ([0016](decisions/0016-apps.md)) | Omarchy's agent desktop |
 
 ## Native is enough
 

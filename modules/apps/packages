@@ -1,0 +1,23 @@
+# Android and Flutter: a JDK that Gradle supports, and what Flutter's Linux
+# apps build with.
+jdk21-openjdk
+unzip
+clang
+cmake
+ninja
+gtk3
+# Linux desktop apps: GTK 4, Qt and Electron.
+gtk4
+python-gobject
+pyside6
+electron
+# Games.
+godot
+# The Windows guest runs on QEMU, with UEFI firmware, a TPM emulator, ISO tools
+# and a video card (Arch's virtio-vga needs virtio-gpu, and does not say so).
+qemu-base
+edk2-ovmf
+swtpm
+libisoburn
+qemu-hw-display-virtio-vga
+qemu-hw-display-virtio-gpu
