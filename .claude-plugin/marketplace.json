@@ -43,6 +43,11 @@
       "name": "hacking",
       "source": "./modules/hacking",
       "description": "Reverse engineering, modification and secure fixes of unknown programs, run only in Windows and Linux guests or an Android emulator"
+    },
+    {
+      "name": "apps",
+      "source": "./modules/apps",
+      "description": "Apps: build Android, Flutter, Linux desktop, Godot and Windows apps, run them and check them as their user would"
     }
   ]
 }

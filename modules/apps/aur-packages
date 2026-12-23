@@ -1,0 +1,4 @@
+# Lima for the Windows guest, and Google's Android CLI, which installs the SDK
+# and the emulator itself.
+lima
+android-cli

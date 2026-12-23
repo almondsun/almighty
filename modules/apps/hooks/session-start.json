@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "This machine builds and runs apps on every platform. Android: JDK 21 (JAVA_HOME), the Android SDK (ANDROID_HOME), Google's Android CLI (`android`; pass --no-metrics) and the emulator `medium_phone`, which you start headless. Flutter (`flutter`). Linux desktop apps (GTK 4, PySide6, Electron), driven on an agent desktop with `omarchy agent computer`. Godot (`godot`). Windows apps in a Lima guest (`limactl`): the stopped instance `apps-windows`, Windows Server 2025 signed in to its desktop, with .NET and Microsoft's WinApp CLI (`winapp`); clone it per job, and run commands that need the desktop session (launching an app, UI automation, `Add-AppxPackage`) with `C:\\lab\\desk.ps1 '<command>'`.\nFor app work, load the matching skill first: android-cli and the android-skills guides for Android, the dart-flutter skills for Flutter, omarchy-computer for Linux desktop apps, the winappcli skills for Windows. Before finishing work on an app with a user interface, load the skill app-check."
+  }
+}
