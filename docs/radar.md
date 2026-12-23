@@ -22,7 +22,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 
 | Capability | Tool | Decision |
 |---|---|---|
-| Android, Flutter and Windows guides | Google's `android-skills`, Flutter's `dart-flutter` and Microsoft's `winappcli` plugins, by the user's choice over a tie with the module's note alone. Where their guides fit the task, Google's were opened every time and Flutter's never; Microsoft's are untested there | [0016](decisions/0016-apps.md) |
+| Android, Flutter and Windows guides | Google's `android-skills`, Flutter's `dart-flutter` and Microsoft's `winappcli` plugins, by the user's choice over a tie with the module's note alone. Where their guides fit the task, Google's were opened every time and Flutter's never in the eval; Microsoft's were not tested there, and were opened when the module was confirmed | [0016](decisions/0016-apps.md) |
 
 ## Assess
 
