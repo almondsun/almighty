@@ -335,34 +335,12 @@ else
   bmad || failed+=("BMad Method")
 fi
 
-# The guests and the emulator that the steps below keep as bases, made once when
-# missing and left stopped. A guest is made as <name>-new and renamed once it
-# has booted and stopped: one an interrupted run left half-made, maybe still
-# running, is stopped, deleted and made again. In plain mode it has no mount of
-# this machine.
-# lima_base <name> <template> <set-up command> [limactl create options...]
-lima_base() {
-  if grep -qxF -- "$1" <<<"$guests"; then
-    echo "$1 guest: already in place."
-    return
-  fi
-  limactl delete -f "$1-new" >/dev/null 2>&1 || true
-  if limactl create --tty=false --name "$1-new" --plain --mount-none "${@:4}" "template:$2" &&
-    limactl start --tty=false --timeout 1h "$1-new" && "$3" "$1-new" && limactl stop "$1-new" && limactl rename "$1-new" "$1"; then
-    echo "$1 guest: created."
-  else
-    limactl delete -f "$1-new" >/dev/null 2>&1 || true
-    failed+=("$1 guest")
-  fi
-}
-# When the guests cannot be listed, none is made or deleted.
-list_guests() { guests=$(limactl list -q </dev/null 2>/dev/null) || { failed+=("limactl list"); return 1; }; }
-# The Android CLI's emulator `medium_phone`, after its SDK package is checked.
-# Two modules use it: it is looked at once per run.
-android_emulator() {
-  local sdk avds
-  [[ -z ${emulator_seen:-} ]] || return 0
-  emulator_seen=1
+step "Android emulator"
+# The Android CLI's emulator `medium_phone`, a base that the hacking and apps
+# modules share, after its SDK package is checked.
+if [[ ! -d $ALMIGHTY_PATH/modules/hacking && ! -d $ALMIGHTY_PATH/modules/apps ]]; then
+  echo "No module uses it: skipped."
+else
   # An install cut short leaves its files in the Android CLI's staging folder,
   # and the CLI's next install of that package moves them in as if complete:
   # they are cleared first, unless the CLI is running. An emulator already made
@@ -391,13 +369,34 @@ android_emulator() {
     android --no-metrics emulator remove medium_phone </dev/null >/dev/null 2>&1 || true
     failed+=("medium_phone emulator")
   fi
+fi
+
+# The guests that the steps below keep as bases, made once when missing and left
+# stopped. A guest is made as <name>-new and renamed once it has booted and
+# stopped: one an interrupted run left half-made, maybe still running, is
+# stopped, deleted and made again. In plain mode it has no mount of this machine.
+# lima_base <name> <template> <set-up command> [limactl create options...]
+lima_base() {
+  if grep -qxF -- "$1" <<<"$guests"; then
+    echo "$1 guest: already in place."
+    return
+  fi
+  limactl delete -f "$1-new" >/dev/null 2>&1 || true
+  if limactl create --tty=false --name "$1-new" --plain --mount-none "${@:4}" "template:$2" &&
+    limactl start --tty=false --timeout 1h "$1-new" && "$3" "$1-new" && limactl stop "$1-new" && limactl rename "$1-new" "$1"; then
+    echo "$1 guest: created."
+  else
+    limactl delete -f "$1-new" >/dev/null 2>&1 || true
+    failed+=("$1 guest")
+  fi
 }
+# When the guests cannot be listed, none is made or deleted.
+list_guests() { guests=$(limactl list -q </dev/null 2>/dev/null) || { failed+=("limactl list"); return 1; }; }
 
 step "Hacking"
 # Rizin's official skill, from the skills/ folder of its large repo. Then the
 # lab's bases: Lima's `windows` (Windows Server 2025, from Microsoft's
-# evaluation ISO, installed unattended in about 15 minutes) and `debian`, and
-# the emulator.
+# evaluation ISO, installed unattended in about 15 minutes) and `debian`.
 if [[ ! -d $ALMIGHTY_PATH/modules/hacking ]]; then
   echo "No hacking module: skipped."
 else
@@ -406,14 +405,13 @@ else
     lima_base windows windows-2025 true --video=false </dev/null
     lima_base debian debian true --video=false </dev/null
   fi
-  android_emulator
 fi
 
 step "Apps"
 # Flutter's stable channel, from its repo, unless there is a Flutter already;
-# the emulator; and `apps-windows`, a Windows Server 2025 of its own, with the
-# desktop, that signs in by itself and has .NET and Microsoft's WinApp CLI. Its
-# install takes about 35 minutes, so this step runs last.
+# the emulator's GPU mode; and `apps-windows`, a Windows Server 2025 of its own,
+# with the desktop, that signs in by itself and has .NET and Microsoft's WinApp
+# CLI. Its install takes about 35 minutes, so this step runs last.
 flutter_add() {
   local dir=$HOME/.local/share/flutter
   # A clone cut short is made again, and the links come last, so that a run
@@ -444,17 +442,10 @@ else
       flutter upgrade </dev/null || failed+=("upgrade Flutter")
     fi
   fi
-  android_emulator
   # With the GPU mode "auto", the emulator dies on some machines when a Flutter
   # app redraws. A mode the user chose is kept.
   avd=${ANDROID_USER_HOME:-$HOME/.android}/avd/medium_phone.avd/config.ini
-  if [[ -f $avd ]] && grep -qE '^hw\.gpu\.mode *= *auto$' "$avd"; then
-    if sed -i -E 's/^hw\.gpu\.mode *= *auto$/hw.gpu.mode=swiftshader/' "$avd"; then
-      echo "medium_phone emulator: drawn in software."
-    else
-      failed+=("medium_phone GPU mode")
-    fi
-  fi
+  [[ ! -f $avd ]] || sed -i -E 's/^hw\.gpu\.mode *= *auto$/hw.gpu.mode=swiftshader/' "$avd" || failed+=("medium_phone GPU mode")
   if list_guests; then
     # Lima splits this value like a shell does: a path with spaces is quoted.
     QEMU_SYSTEM_X86_64=$(printf %q "$ALMIGHTY_PATH/modules/apps/lab/qemu-desktop") \

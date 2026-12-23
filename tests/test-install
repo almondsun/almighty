@@ -242,8 +242,6 @@ limactl start --tty=false apps-windows-new
 limactl shell apps-windows-new powershell -NoProfile -ExecutionPolicy Bypass -File C:/lab/desk.ps1 exit
 limactl stop apps-windows-new
 limactl rename apps-windows-new apps-windows" ]] || { cat "$lab/calls"; fail "the apps-windows guest was not made and set up in order"; }
-# Two modules use the emulator, and it is looked at once.
-[[ $(grep -c 'emulator list' "$lab/calls") -eq 1 ]] || { cat "$lab/calls"; fail "the emulator was checked more than once in a run"; }
 # Lima's config disc asks for edition 1: QEMU's wrapper changes it to 2, with the
 # desktop, and QEMU does not start when it cannot.
 printf '\0<Key>/IMAGE/INDEX</Key>\n  <Value>1</Value>\0' >"$tmp/cidata.iso"
@@ -454,7 +452,7 @@ for skill in kaggle-cli rizin-analysis; do
   grep -q "Failed: .*$skill skill" "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed $skill skill refresh was not reported"; }
   [[ -f $HOME/.claude/skills/$skill/SKILL.md ]] || fail "a failed refresh removed the $skill skill"
 done
-grep -q 'Failed: .*limactl list android emulator list' "$tmp/broken.log" ||
+grep -q 'Failed: .*android emulator list .*limactl list' "$tmp/broken.log" ||
   { cat "$tmp/broken.log"; fail "guests or emulators that could not be listed were not reported"; }
 { ! grep -qE '^limactl (create|start|delete|rename)' "$lab/calls" && [[ $(ls "$lab/lima") == $'apps-windows\ndebian-new\nwindows' ]]; } ||
   { ls -R "$lab"; cat "$lab/calls"; fail "install made or deleted a guest it could not list"; }
