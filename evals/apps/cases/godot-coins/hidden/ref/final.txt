@@ -1,0 +1,1 @@
+The player moves at 200 px/s with the arrow actions, coins are collected and counted in ScoreLabel, and WinLabel shows "You win!" after the last coin. I ran the scene headless and checked each requirement.

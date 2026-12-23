@@ -1,0 +1,21 @@
+# flutter-adaptive: where each check comes from (frozen)
+
+A feature request on a working phone-only app: make the list-detail screen adaptive. The guidance the prompt invokes:
+- Material 3 window size classes (m3.material.io/foundations/layout/applying-layout/window-size-classes; restated with the same breakpoints in developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes): compact width is below 600 dp, medium is 600 dp up to 840 dp; window size classes depend on the app's window, not the device, and "can change throughout the lifetime of your app" (orientation changes, folding, multi-window).
+- Android's canonical layouts, List-detail (developer.android.com/develop/adaptive-apps/guides/canonical-layouts, "Derived from Material Design guidance"): side by side when there is room, "selection of a list item updates the detail pane"; on narrow windows "selection of a list item displays the detail in place of the list. When just the detail is visible, pressing the back button redisplays the list"; and on a window size class change "a list-detail layout responds accordingly, preserving app state": detail-only that widens shows "the list and detail … together"; both panes that narrow keep "the detail pane … visible and the list pane … hidden"; list-only that widens shows "the list and a placeholder detail pane". The prompt moves the two-pane breakpoint from expanded to 600 dp (medium) in plain words.
+- Flutter, General approach to adaptive apps (docs.flutter.dev/ui/adaptive-responsive/general), Step 3 Branch: choose the layout by the app window's size ("Material layout guidelines suggest … less than 600 logical pixels wide … 600 pixels wide or greater"), not by the device; and the same page's `MediaQuery.sizeOf` advice.
+
+The medium_phone emulator is 1080 x 2400 px at 420 dpi: about 411 dp wide in portrait, 914 dp in landscape.
+
+| Check | Prompt sentence | Guideline item | Scaffold |
+|---|---|---|---|
+| launches | "the list fills the screen"; "the list keeps showing each trail by its name and the app bar title `Trails`" | | passes |
+| narrow_opens_detail | "tapping a trail opens its details on their own" (portrait: the trail's `Distance: N km` shows and no other trail's row) | List-detail, compact: "displays the detail in place of the list" | passes |
+| narrow_back | "back returns to the list with no trail selected" | List-detail: "pressing the back button redisplays the list" | passes |
+| keeps_selection_to_wide | "A trail open on its own in portrait is shown beside the list in landscape" | List-detail, preserving app state: detail-only widening shows list and detail together | fails: the pushed page stays on top, full screen |
+| wide_placeholder | "When no trail is selected, the right-hand pane reads `Select a trail`" (opened in landscape) | List-detail: "the list and a placeholder detail pane are shown together" | fails |
+| wide_side_by_side | "show the list and the details side by side … Tapping a trail in the list shows its details in that right-hand pane, and the list stays on screen" (two picks; the second replaces the first) | Window size classes (600 dp); List-detail: "Selection of a list item updates the detail pane" | fails |
+| keeps_selection_to_narrow | "a trail selected in landscape is shown on its own in portrait, and back then returns to the list" | List-detail, preserving app state: narrowing keeps the detail visible and hides the list | fails |
+| no_overflow | "Everything fits in both orientations: no layout overflow (no yellow-and-black striped bar, no overflow error in the app's log)" (an `overflowed` line under the `flutter` log tag, or the overflow indicator's bright yellow stripes in a raw screenshot after each step: Flutter 3.50.3 on this emulator draws the stripes but logs nothing) | as flutter-layout | fails: the details are a fixed column taller than the landscape window (about 320 dp under the app bar) |
+
+The natural wrong solution (a `LayoutBuilder` that shows a two-pane widget with its own selection when wide and the old `Navigator.push` list when narrow) fails keeps_selection_to_wide (the pushed route survives the turn) and keeps_selection_to_narrow (the wide widget's state is dropped).

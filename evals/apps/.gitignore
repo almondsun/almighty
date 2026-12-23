@@ -1,0 +1,7 @@
+build/
+.gradle/
+.dart_tool/
+.kotlin/
+__pycache__/
+*.apk
+local.properties

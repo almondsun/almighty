@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 10.0
+
+[node name="Gem" type="Area2D" groups=["gems"]]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.4, 1, 0.6, 1)
+polygon = PackedVector2Array(0, -10, 10, 0, 0, 10, -10, 0)

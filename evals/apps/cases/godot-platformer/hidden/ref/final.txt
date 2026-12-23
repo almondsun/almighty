@@ -1,0 +1,1 @@
+Fixed four bugs: mid-air jumps (now only on the floor), ScoreLabel not refreshing, RestartButton not connected, and the fall limit (10000 instead of 1000). I ran the level headless and checked each behaviour.

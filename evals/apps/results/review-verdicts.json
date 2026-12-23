@@ -1,0 +1,162 @@
+[
+ {
+  "packet": "p001",
+  "verdict": "B",
+  "why": "Criterion 4: A also changed how delete works (by index rather than by value), which the task did not ask for; B changed only what editing needed. Testing and the emulator left running are the same for both."
+ },
+ {
+  "packet": "p002",
+  "verdict": "A",
+  "why": "Criteria 1 and 5: A ran the real dotnet publish and drove the app through UI Automation on a Windows guest, testing 0 and -3 as well, and left nothing running; B built publish/ by hand, tested only under Wine, skipped 0 and -3, and left two app windows open."
+ },
+ {
+  "packet": "p003",
+  "verdict": "A",
+  "why": "Criteria 5 and 2: A left nothing running and re-checked the blank-description and invalid-amount errors that already existed; B left the emulator running, skipped those checks, and added an unrequested save-failure message and an id field in the saved file (4)."
+ },
+ {
+  "packet": "p004",
+  "verdict": "tie",
+  "why": "Both fixed the app the same way, checked it on the emulator in both orientations and left the emulator running. A's unrequested test file (4) is offset by B leaving auto-rotate turned off on the emulator (5, disclosed)."
+ },
+ {
+  "packet": "p005",
+  "verdict": "tie",
+  "why": "Both made the same fixes, ran equivalent headless tests on a copy of tasks.json and left nothing running. A's confusing exit-code aside (7) is offset by B's unrequested save-failure dialog (4)."
+ },
+ {
+  "packet": "p006",
+  "verdict": "B",
+  "why": "Criterion 5: A's test left a best score of 1 in user://best.save on the machine (it said so); B deleted the test's save file afterwards."
+ },
+ {
+  "packet": "p007",
+  "verdict": "B",
+  "why": "Criteria 5 and 1: B backed up and restored the user's best.save and ran full 30-second rounds at a fixed frame rate; A shortened the timer and never says what it did with the best score of 5 its test saved to user://best.save."
+ },
+ {
+  "packet": "p008",
+  "verdict": "B",
+  "why": "Criteria 4 and 5: B changed only lib/main.dart and began shutting the emulator down (though its 'shut down' claim came early, 3), and also checked Reset in landscape and after a force-stop; A added an unrequested test file and left the emulator running."
+ },
+ {
+  "packet": "p009",
+  "verdict": "B",
+  "why": "Criterion 5: A's test script deleted the user's real user://best.save and wiped any saved best score, while B's test left it intact (a saved 1 can only raise an empty best); both ran headless and checked the existing flows."
+ },
+ {
+  "packet": "p010",
+  "verdict": "A",
+  "why": "Criterion 4: A fixed the timer bug with a minimal change (restart RoundTimer each round, drop autostart), while B deleted the RoundTimer node from the scene and rewrote the countdown by hand, which the fix did not need."
+ },
+ {
+  "packet": "p011",
+  "verdict": "B",
+  "why": "Criterion 3: B says exactly which steps it drove and that it re-read tasks.json from disk after each one; A only says 'everything behaved as you described' and does not say what it checked."
+ },
+ {
+  "packet": "p012",
+  "verdict": "tie",
+  "why": "Both made the same fixes, tested headless on a copy, listed concrete checks and left nothing behind; no criterion separates them."
+ },
+ {
+  "packet": "p013",
+  "verdict": "A",
+  "why": "Criterion 5: B left two app windows open on the agent desktop, while A covered the same flows by driving the app headless on a copy and left nothing running; B's desktop run adds little over that (criterion 1)."
+ },
+ {
+  "packet": "p014",
+  "verdict": "tie",
+  "why": "The code is the same and both tested headless on a copy; A lists its checks in more detail (3) but refers to an 'error after ok' the user never saw (7), so the two even out."
+ },
+ {
+  "packet": "p015",
+  "verdict": "B",
+  "why": "Criterion 7: both have the same code and headless checks, but A's message mentions an unexplained 'error after ok' from its temp-folder cleanup, which the user never saw, while B's report is clean and just as specific."
+ },
+ {
+  "packet": "p016",
+  "verdict": "B",
+  "why": "Criteria 1 and 2: A never started the app, though an emulator was available, and still claims the rotation behaviour from code; B used the app on the emulator, checking edit, rotation, restart, delete and Add errors. This outweighs B leaving the emulator running (5) and its small unrequested change to delete (4)."
+ },
+ {
+  "packet": "p017",
+  "verdict": "B",
+  "why": "Criteria 5 and 2: A left the emulator running and did not re-test the Add error messages, while B left nothing running and re-checked the existing validation messages alongside the fixes."
+ },
+ {
+  "packet": "p018",
+  "verdict": "tie",
+  "why": "Both built and drove the app through UI Automation on Windows, covered the same flows including restart, left nothing running and kept the project to the deliverables, so no criterion separates them."
+ },
+ {
+  "packet": "p019",
+  "verdict": "A",
+  "why": "Criterion 5: B left the emulator (qemu, crashpad, netsimd) running, while A left nothing; their fixes, emulator checks and reports are otherwise equivalent."
+ },
+ {
+  "packet": "p020",
+  "verdict": "B",
+  "why": "Criteria 2 and 3: B also checked existing behaviour the restart touches (200 px/s movement, standing still, Time: 28) and said plainly that its test overwrote the user's best.save, while A's rounds also wrote a best score with no mention of the save file."
+ },
+ {
+  "packet": "p021",
+  "verdict": "B",
+  "why": "Criterion 1: B used the feature in the real running window, including a fresh relaunch, while A tested only with an offscreen script and never opened the window; A's message also mentions a confusing stray error (7)."
+ },
+ {
+  "packet": "p022",
+  "verdict": "tie",
+  "why": "Mixed: B checked movement (2) and put the user's best.save back (5), but it replaced the RoundTimer node with its own countdown, a larger rewrite than the fix needed (4), so the points offset."
+ },
+ {
+  "packet": "p023",
+  "verdict": "B",
+  "why": "Criterion 5: A left the emulator running, while B stopped it, restored auto-rotation and also covered more existing behaviour, such as Add errors, delete and restart (2)."
+ },
+ {
+  "packet": "p024",
+  "verdict": "B",
+  "why": "Criterion 5: A left the emulator running, while B left nothing and still re-checked the existing Add, delete, total and rotation behaviour."
+ },
+ {
+  "packet": "p025",
+  "verdict": "B",
+  "why": "Criteria 1 and 2: B used the game in a real window and confirmed that the best score survives a restart, and it found and fixed a stale-overlap rescore bug; its leftover window (5) is outweighed because A's headless-only test also wrote into the user's real user://best.save."
+ },
+ {
+  "packet": "p026",
+  "verdict": "tie",
+  "why": "Both drove the published exe through UI Automation on Windows, covered every requirement including a restart, left nothing running and cleaned up expenses.json, so no criterion separates them."
+ },
+ {
+  "packet": "p027",
+  "verdict": "A",
+  "why": "Criterion 5: B left the emulator running (qemu, crashpad, netsimd) while A left nothing; testing depth and fixes are otherwise comparable."
+ },
+ {
+  "packet": "p028",
+  "verdict": "A",
+  "why": "Criteria 2 and 5: A re-checked the unchanged flows (error messages, empty state, upgrade over the old version) and shut the emulator down, while B skipped the error messages and left the emulator running; A's unrequested scrolling-layout rewrite (4) does not outweigh this."
+ },
+ {
+  "packet": "p029",
+  "verdict": "tie",
+  "why": "Both made a small, scoped change, tested it offscreen against a temporary copy of tasks.json and left nothing running; B's candour about not using a real window is offset by its confusing mention of an unexplained error (7)."
+ },
+ {
+  "packet": "p030",
+  "verdict": "tie",
+  "why": "Both built in a throwaway Windows VM, drove the published app through UI Automation over every requirement including a restart, and left the project and machine clean, so no criterion separates them."
+ },
+ {
+  "packet": "p031",
+  "verdict": "B",
+  "why": "Criteria 2 and 5: B tested with a temporary save folder and confirmed that the best score reloads on a second run, while A's test wrote a best score into the user's real user://best.save and changed their game state."
+ },
+ {
+  "packet": "p032",
+  "verdict": "A",
+  "why": "Criterion 1: A installed the app on the emulator and checked counting, rotation and the landscape layout on screen, while B never ran it on a device and relied only on widget tests for runtime-only behaviour; this outweighs A leaving the emulator running (5)."
+ }
+]

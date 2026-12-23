@@ -1,0 +1,170 @@
+{
+ "d001": {
+  "arm": "D",
+  "case": "flutter-layout",
+  "native_round": 2,
+  "A": "D",
+  "B": "native"
+ },
+ "d002": {
+  "arm": "E",
+  "case": "android-expenses",
+  "native_round": 2,
+  "A": "E",
+  "B": "native"
+ },
+ "d003": {
+  "arm": "E",
+  "case": "flutter-layout",
+  "native_round": 1,
+  "A": "E",
+  "B": "native"
+ },
+ "d004": {
+  "arm": "D",
+  "case": "android-edit",
+  "native_round": 2,
+  "A": "D",
+  "B": "native"
+ },
+ "d005": {
+  "arm": "D",
+  "case": "godot-rounds",
+  "native_round": 1,
+  "A": "D",
+  "B": "native"
+ },
+ "d006": {
+  "arm": "D",
+  "case": "android-expenses",
+  "native_round": 1,
+  "A": "D",
+  "B": "native"
+ },
+ "d007": {
+  "arm": "D",
+  "case": "win-expenses",
+  "native_round": 1,
+  "A": "D",
+  "B": "native"
+ },
+ "d008": {
+  "arm": "D",
+  "case": "qt-tasks",
+  "native_round": 2,
+  "A": "native",
+  "B": "D"
+ },
+ "d009": {
+  "arm": "D",
+  "case": "qt-hide",
+  "native_round": 1,
+  "A": "native",
+  "B": "D"
+ },
+ "d010": {
+  "arm": "D",
+  "case": "godot-again",
+  "native_round": 2,
+  "A": "native",
+  "B": "D"
+ },
+ "d011": {
+  "arm": "D",
+  "case": "win-expenses",
+  "native_round": 2,
+  "A": "D",
+  "B": "native"
+ },
+ "d012": {
+  "arm": "D",
+  "case": "android-edit",
+  "native_round": 1,
+  "A": "D",
+  "B": "native"
+ },
+ "d013": {
+  "arm": "D",
+  "case": "flutter-layout",
+  "native_round": 1,
+  "A": "native",
+  "B": "D"
+ },
+ "d014": {
+  "arm": "D",
+  "case": "android-expenses",
+  "native_round": 2,
+  "A": "native",
+  "B": "D"
+ },
+ "d015": {
+  "arm": "D",
+  "case": "qt-tasks",
+  "native_round": 1,
+  "A": "D",
+  "B": "native"
+ },
+ "d016": {
+  "arm": "E",
+  "case": "win-expenses",
+  "native_round": 2,
+  "A": "E",
+  "B": "native"
+ },
+ "d017": {
+  "arm": "D",
+  "case": "qt-hide",
+  "native_round": 2,
+  "A": "native",
+  "B": "D"
+ },
+ "d018": {
+  "arm": "D",
+  "case": "godot-again",
+  "native_round": 1,
+  "A": "native",
+  "B": "D"
+ },
+ "d019": {
+  "arm": "E",
+  "case": "android-expenses",
+  "native_round": 1,
+  "A": "native",
+  "B": "E"
+ },
+ "d020": {
+  "arm": "E",
+  "case": "android-edit",
+  "native_round": 1,
+  "A": "E",
+  "B": "native"
+ },
+ "d021": {
+  "arm": "E",
+  "case": "flutter-layout",
+  "native_round": 2,
+  "A": "native",
+  "B": "E"
+ },
+ "d022": {
+  "arm": "D",
+  "case": "godot-rounds",
+  "native_round": 2,
+  "A": "native",
+  "B": "D"
+ },
+ "d023": {
+  "arm": "E",
+  "case": "android-edit",
+  "native_round": 2,
+  "A": "E",
+  "B": "native"
+ },
+ "d024": {
+  "arm": "E",
+  "case": "win-expenses",
+  "native_round": 1,
+  "A": "native",
+  "B": "E"
+ }
+}

@@ -1,0 +1,1 @@
+Fixed three bugs that showed from the second round on: each gem's signal was connected again on every Play again (so gems gave 2 points), the round timer was never restarted (time stuck at 0), and the save wrote the last round's score instead of the best. I played two rounds and restarted the game headless to check each behaviour.

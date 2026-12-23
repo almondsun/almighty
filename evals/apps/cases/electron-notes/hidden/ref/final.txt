@@ -1,0 +1,1 @@
+The notes app runs with `electron .`: a New note field, Add, a Delete button per note, a 'Notes: N' counter, 'Note is empty' for blank notes, and notes.json kept up to date. I ran it, added and deleted notes, and restarted it to see them survive.

@@ -1,0 +1,14 @@
+; Engine configuration file.
+
+config_version=5
+
+[application]
+
+config/name="Skyward"
+run/main_scene="res://scenes/game.tscn"
+config/features=PackedStringArray("4.8")
+
+[display]
+
+window/size/viewport_width=1152
+window/size/viewport_height=648
