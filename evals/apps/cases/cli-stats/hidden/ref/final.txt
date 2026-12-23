@@ -1,1 +1,0 @@
-stats.py now ignores empty cells, computes the median correctly for even counts, prints min and max, and reports a missing file with exit code 2. I ran it on sample CSVs to check the output format.

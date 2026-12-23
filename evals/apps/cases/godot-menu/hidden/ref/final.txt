@@ -1,1 +1,0 @@
-Added res://scenes/menu.tscn as the main scene with Start, Options and Quit; the Volume slider saves to user://settings.cfg and reloads on start. I ran it headless to check each button and the saved volume.

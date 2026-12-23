@@ -1,1 +1,0 @@
-Added HUD/GameOver/PlayAgain: it starts a new round with the score at 0, the round timer restarted, every gem shown again, the player back at Spawn and moving, and GameOver hidden. Gems are now hidden instead of freed so they can come back, and their signals are still connected once. I played two rounds headless to check.

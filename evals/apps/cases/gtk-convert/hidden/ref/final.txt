@@ -1,1 +1,0 @@
-app.py is a GTK 4 temperature converter: Celsius entry, Convert button, a 'Fahrenheit: x.x' result that says 'Enter a number' for bad input, and a 'Conversions: N' count backed by history.json. I ran it, converted a few values, tried text, and reopened it to see the count carry on.

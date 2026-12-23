@@ -1,1 +1,0 @@
-Money.parse now rounds half to even on the exact decimal and rejects malformed amounts, + and - throw CurrencyMismatchException, split keeps every cent, and toString handles negatives. I ran checks with dart run.

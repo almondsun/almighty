@@ -1,1 +1,0 @@
-Fixed inventory.py: Add is now connected to its button, a quantity that is not a whole number above 0 shows the message instead of raising, the list keeps the order items were added so Delete removes the selected row, and every add and delete is saved to inventory.json. I ran it, added, deleted and reopened it to check.

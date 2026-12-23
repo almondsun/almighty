@@ -1,6 +1,0 @@
-name: money
-description: Amounts of money in cents.
-publish_to: none
-
-environment:
-  sdk: ^3.0.0
