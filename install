@@ -329,7 +329,7 @@ step "BMad Method"
 bmad() { npx -y bmad-method@latest "$@" -d "$HOME" -y --no-telemetry </dev/null >/dev/null; }
 if [[ ! -d $ALMIGHTY_PATH/modules/method ]]; then
   echo "No method module: skipped."
-elif [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]]; then
+elif [[ -f $HOME/.claude/skills/bmad/SKILL.md ]]; then
   echo "BMad Method: already installed."
   if $upgrade; then bmad update || failed+=("upgrade BMad Method"); fi
 else
