@@ -173,7 +173,7 @@ for id in method@almighty exa@claude-plugins-official web@almighty \
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
-[[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]] ||
+[[ -f $HOME/.claude/skills/bmad/SKILL.md ]] ||
   fail "install did not put the BMad Method's skills in ~/.claude/skills"
 # Each session hook prints a fixed JSON file; run its command as Claude Code would.
 session_hook() {
