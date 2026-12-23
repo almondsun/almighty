@@ -324,6 +324,10 @@ echo "Uncommitted change." >>"$clone/README.md"
 # touches: older versions are put in place behind uv's and npm's backs.
 uv pip install -q --python "$UV_TOOL_DIR/pycowsay/bin/python" pycowsay==0.0.0.1
 npm install -s --global --prefix "$HOME/.local" ms@2.0.0 >/dev/null
+# BMad's installer goes by the version its files state.
+bmod=$HOME/.claude/skills/bmod-method/bmod.toml
+sed -i 's/^version = .*/version = "7.0.0"/' "$bmod"
+grep -qxF 'version = "7.0.0"' "$bmod" || fail "no BMad version to make older"
 # An interrupted run left a half-made debian guest, still running: the update
 # stops and deletes it, and makes the guest again.
 rm -r "$lab/lima/debian"
@@ -399,6 +403,7 @@ grep -qxF 'pycowsay[none]>=0.0.0.2 --python /usr/bin/python3: already installed.
   fail "a uv-tools line with options was not found installed"
 grep -qxF 'ms: already installed.' "$tmp/second.log" || fail "the npm-packages list was not checked"
 grep -qxF 'BMad Method: already installed.' "$tmp/second.log" || fail "the update did not find the BMad Method installed"
+! grep -qxF 'version = "7.0.0"' "$bmod" || fail "the update did not upgrade an older BMad Method"
 
 [[ $(jq -S . "$tmp/settings.expected") == "$(jq -S . "$CLAUDE_CONFIG_DIR/settings.json")" ]] ||
   { diff <(jq -S . "$tmp/settings.expected") <(jq -S . "$CLAUDE_CONFIG_DIR/settings.json") >&2; fail "the update did not restore almighty's settings and keep the user's"; }

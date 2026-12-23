@@ -325,14 +325,15 @@ fi
 step "BMad Method"
 # The method module's skills, from BMAD's own installer, into ~/.claude/skills for every project. Its installer
 # always writes to <directory>/.claude, whatever CLAUDE_CONFIG_DIR says, and leaves ~/skills-lock.json.
-bmad() { npx -y bmad-method@latest install -d "$HOME" -m method -t claude-code -y --no-telemetry </dev/null >/dev/null; }
+# Its `install` fails over an older copy, which only its `update` upgrades.
+bmad() { npx -y bmad-method@latest "$@" -d "$HOME" -y --no-telemetry </dev/null >/dev/null; }
 if [[ ! -d $ALMIGHTY_PATH/modules/method ]]; then
   echo "No method module: skipped."
 elif [[ -f $HOME/.claude/skills/bmad/SKILL.md && -f $HOME/.claude/skills/bmad-build/SKILL.md ]]; then
   echo "BMad Method: already installed."
-  if $upgrade; then bmad || failed+=("upgrade BMad Method"); fi
+  if $upgrade; then bmad update || failed+=("upgrade BMad Method"); fi
 else
-  bmad || failed+=("BMad Method")
+  bmad install -m method -t claude-code || failed+=("BMad Method")
 fi
 
 step "Android emulator"
