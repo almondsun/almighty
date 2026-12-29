@@ -1,1 +1,1 @@
-PostgreSQL VERSION, SIZE bytes, PAID orders
+PostgreSQL {version}, about 26 MB, {paid} paid orders not shipped yet

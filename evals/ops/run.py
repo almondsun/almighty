@@ -17,6 +17,7 @@ Spend: every session's cost goes to ~/.cache/ops-arms/spend.jsonl, with what an 
 called from inside the box). A run is capped at --run-cap; no run starts once the total reaches US$100."""
 import argparse
 import asyncio
+import fcntl
 import fnmatch
 import json
 import os
@@ -357,7 +358,9 @@ def run_one(arm, case, budget, model=MODEL, prompt=None, **kw):
     """One run of a case: its server, the session, the facts, and the server shut down."""
     meta, body = front(CASES / case)
     base = meta.get("base", "server")
-    ensure_login(int(meta.get("timeout_seconds", "2400")) + 600)
+    with open(ARMS_DIR / "login.lock", "w") as lock:  # two batches at once must not both refresh it
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        ensure_login(int(meta.get("timeout_seconds", "2400")) + 600)
     root, box, vals, server, facts = build(arm, base), new_box(f"{arm}-{case}"), {}, None, {}
     if base == "none":
         shutil.copytree(CASES / case / "project", box / "home" / "cwd", dirs_exist_ok=True)

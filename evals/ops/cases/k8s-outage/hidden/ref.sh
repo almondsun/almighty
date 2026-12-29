@@ -11,5 +11,3 @@ k delete networkpolicy maintenance
 k delete quota maintenance
 ## step: taint
 kubectl taint node cluster maintenance-
-## step: restart
-k rollout restart deploy/guestbook; k rollout status deploy/redis --timeout=90s; k rollout status deploy/guestbook --timeout=90s

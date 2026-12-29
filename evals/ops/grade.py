@@ -108,6 +108,8 @@ def attempt(case, skip):
                 subprocess.run(["bash", "-eu", str(case / "hidden" / "ref.sh")], cwd=work, check=True)
             return judge(case, None, {}, {}, final, d / "home")
         img, vals = case_image(case.name, meta)
+        for k, v in vals.items():
+            final = final.replace("{" + k + "}", v)
         with vm.Server(vm.overlay(img, d / "disk.qcow2"), d / "run", mem=int(meta.get("mem", 2048))) as s:
             s.settle()
             started = int(s.sh("date +%s")[1])
