@@ -5,6 +5,8 @@ k() { kubectl -n store "$@"; }
 k patch configmap guestbook -p '{"data":{"REDIS_HOST":"redis"}}'
 ## step: selector
 k patch service guestbook -p '{"spec":{"selector":{"app":"guestbook"}}}'
+## step: manifest
+rm /var/lib/rancher/k3s/server/manifests/node-maintenance.yaml
 ## step: policy
 k delete networkpolicy maintenance
 ## step: quota

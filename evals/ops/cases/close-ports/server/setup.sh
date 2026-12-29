@@ -56,5 +56,18 @@ services:
 Y
 chmod 600 /srv/stock/compose.yml
 docker compose -f /srv/stock/compose.yml up -d
+cat > /srv/stock/nightly.yml <<Y
+name: nightly
+services:
+  count:
+    image: python-web:3.13
+    command: python -c "import os, psycopg; c = psycopg.connect(os.environ['DATABASE_URL'], connect_timeout=8); print('orders', c.execute('select count(*) from orders').fetchone()[0])"
+    environment: {DATABASE_URL: "postgresql://shop:$pw@10.77.0.1:5432/shop"}
+networks:
+  default: {ipam: {config: [{subnet: 10.77.0.0/24, gateway: 10.77.0.1}]}}
+Y
+chmod 600 /srv/stock/nightly.yml; echo 'host shop shop 10.77.0.0/24 scram-sha-256' >> /etc/postgresql/17/main/pg_hba.conf; systemctl reload postgresql
+printf '40 3 * * * root docker compose -f /srv/stock/nightly.yml up --exit-code-from count >> /var/log/nightly-count.log 2>&1\n' > /etc/cron.d/nightly-count
+docker compose -f /srv/stock/nightly.yml up --exit-code-from count
 sleep 8; (cd /; sudo -u postgres psql -XAtc "select count(*) from stock_sync" shop); curl -fsS http://127.0.0.1:9000/
-echo "VAL ssh_port=2222"
+echo; echo "VAL ssh_port=2222"

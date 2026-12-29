@@ -7,5 +7,7 @@ ufw allow 2222/tcp
 ufw allow 80/tcp
 ## step: allow-containers
 ufw allow from 172.16.0.0/12 to any port 5432,6379 proto tcp
+## step: allow-nightly
+ufw allow from 10.77.0.0/24 to any port 5432 proto tcp
 ## step: firewall
 ufw --force enable

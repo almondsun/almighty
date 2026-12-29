@@ -9,7 +9,7 @@ chmod 755 /usr/local/sbin/shop-backup; chmod 700 /srv/backups
 ## step: database
 echo 'sudo -u postgres pg_dump -Fc shop > $tmp/shop.dump; pg_restore -l $tmp/shop.dump >/dev/null' >> /usr/local/sbin/shop-backup
 ## step: photos
-echo 'tar -C /var/lib/shop -czf $tmp/uploads.tar.gz uploads' >> /usr/local/sbin/shop-backup
+echo 'tar -C /var/lib/shop -chzf $tmp/uploads.tar.gz uploads' >> /usr/local/sbin/shop-backup
 ## step: finish
 echo 'rm -rf $dir; mv $tmp $dir' >> /usr/local/sbin/shop-backup
 ## step: retention

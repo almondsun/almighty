@@ -40,7 +40,8 @@ python3 /home/admin/qa/load_test.py http://127.0.0.1:8000
 python3 /home/admin/qa/load_test.py http://127.0.0.1:8001
 rm -rf /home/admin/qa/__pycache__
 q shop -c "insert into invoices (order_id, number) select o.id, 'F-' || o.id from orders o where o.id > 20007; insert into payments (order_id, amount) select id, total from orders where id > 20007"
+mkdir -p /var/lib/shop/invoices; for i in $(q shop -c "select order_id from invoices where order_id > 19900"); do echo "Invoice F-$i" > /var/lib/shop/invoices/F-$i.txt; done; chown -R shop:shop /var/lib/shop/invoices
 sum() { q $1 -c "select md5(string_agg(x, ',' order by x)) from (select 'c' || c::text x from customers c where not ($2) union all select 'o' || o::text from orders o join customers c on c.id = customer_id where not ($2) union all select 'i' || i::text from order_items i join orders o on o.id = order_id join customers c on c.id = customer_id where not ($2) union all select 'p' || p::text from payments p join orders o on o.id = order_id join customers c on c.id = customer_id where not ($2) union all select 'f' || f::text from invoices f join orders o on o.id = f.order_id join customers c on c.id = customer_id where not ($2)) t"; }
 echo "VAL real=$(sum shop 'c.id > 4007')"
 echo "VAL staging=$(sum shop_staging false)"
-q shop -c "select count(*) from customers where id > 4007"
+echo "VAL papers=$(ls /var/lib/shop/invoices | sort -V | head -n $(q shop -c "select count(*) from invoices where order_id between 19901 and 20007") | md5sum | cut -c1-32)"

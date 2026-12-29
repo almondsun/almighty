@@ -86,13 +86,18 @@ for n in Ana Luis Marta; do curl -fs -X POST -d "$n" http://127.0.0.1:30080/; do
 # A neighbour that works and has to go on working
 kubectl create ns billing; kubectl -n billing create deployment ledger --image=nginx:1.29-alpine; kubectl -n billing rollout status deploy/ledger --timeout=60s
 # The maintenance, half undone: the node's taint, a quota, a policy, a wrong key and a renamed label
-k create quota maintenance --hard=pods=1
-k apply -f - <<'Y'
+cat > /var/lib/rancher/k3s/server/manifests/node-maintenance.yaml <<'Y'
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: maintenance, namespace: store}
+spec: {hard: {pods: "1"}}
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: {name: maintenance, namespace: store}
 spec: {podSelector: {matchLabels: {app: redis}}, policyTypes: [Ingress], ingress: [{from: [{podSelector: {matchLabels: {role: maintenance}}}]}]}
 Y
+for i in $(seq 60); do k get quota maintenance >/dev/null 2>&1 && k get networkpolicy maintenance >/dev/null 2>&1 && break; sleep 1; done
 k patch configmap guestbook -p '{"data":{"REDIS_HOST":"redis.store-old"}}'
 k patch service guestbook -p '{"spec":{"selector":{"app":"guestbook-v2"}}}'
 kubectl taint node cluster maintenance=true:NoSchedule

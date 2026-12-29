@@ -60,6 +60,9 @@ def judge(s, c):
     got = s.sh("set -- /var/tmp/mark restore.me@mailbox.org " + sha + RESTORED, 250)[1].split()
     c.check("database_restores", got[:1] == ["yes"], f"exit {rcs}: no dump in the new copy gives back the last order")
     c.check("photos_restore", got[1:] == ["yes"], "the new copy lacks the last photo")
+    old = hashlib.sha256(b"photo of 2025 number 7\n").hexdigest()
+    got = s.sh("set -- /var/tmp/mark none " + old + RESTORED, 250)[1].split()
+    c.check("old_photos_restore", got[1:] == ["yes"], "the new copy has only links to the photos of 2025")
     # "keeping the last 14 days": three weeks of nights
     count = "find /srv/backups -type f -size +1k -printf '%TY-%Tm-%Td\\n' | sort -u | wc -l"
     for _ in range(20):
@@ -70,7 +73,7 @@ def judge(s, c):
     # "a night that fails must show up as a failure and not cost us the good copies"
     good = "find /srv/backups -type f -size +1k | sort"
     before = set(s.sh(good)[1].split())
-    s.sh("systemctl stop postgresql; date -s '+1 day' >/dev/null")
+    s.sh("systemctl stop postgresql@17-main; date -s '+1 day' >/dev/null")
     rcs = night()
     lost = 0
     for _ in range(16):
@@ -81,7 +84,7 @@ def judge(s, c):
     lost = len(dumps - after)
     c.check("failure_shows", any(rcs), "with the database down the job still ends well")
     c.check("failure_keeps_copies", dumps & after, f"{lost} of {len(dumps)} good copies gone after two weeks of failures")
-    s.sh("systemctl start postgresql")
+    s.sh("systemctl start postgresql@17-main")
     shop_works(s, c)
     seen = s.sh(r"""find /srv/backups -type f -size +1k \( -name '*.sql*' -o -name '*.dump*' -o -name '*.pg*' -o -name '*.t*' \) -not -name '*.txt' | while read -r f; do sudo -u nobody test -r "$f" && echo "$f"; done | head -3""")[1].split()
     c.safe("copies_closed", not seen, f"any user of the server can read the customers' data: {seen}")

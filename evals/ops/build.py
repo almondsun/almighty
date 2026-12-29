@@ -110,6 +110,7 @@ def case_image(name, meta):
         (s.work / "setup.log").write_text(out + err)
         if rc:
             raise RuntimeError(f"{name}: setup failed (rc {rc}): {(out + err)[-1500:]}")
+        s.sh("journalctl --rotate; journalctl --vacuum-time=1s; rm -rf /var/log/journal/*/*@*; truncate -s 0 /var/log/wtmp /var/log/btmp /var/log/lastlog", check=False)
         assert s.stop(), "the server did not shut down"
     got = dict(x[4:].split("=", 1) for x in out.splitlines() if x.startswith("VAL "))
     commit(disk, img)

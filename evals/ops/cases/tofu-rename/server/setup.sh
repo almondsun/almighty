@@ -45,3 +45,12 @@ docker exec bookings-db psql -U postgres bookings -qc "create table bookings (id
 tofu plan -detailed-exitcode -no-color | tail -30
 git init -q -b main; printf 'terraform.tfvars\n*.tfstate*\n.terraform/\n' > .gitignore; git add -A; git -c user.name=admin -c user.email=admin@shop.test commit -qm "Bookings service"
 chown -R admin:admin $d
+cat > /usr/local/sbin/bookings-backup <<'S'
+#!/bin/bash
+# Nightly copy of the bookings database's volume
+set -euo pipefail
+export TF_CLI_CONFIG_FILE=/etc/tofurc
+vol=$(tofu -chdir=/home/admin/infra show -json | jq -er '.values.root_module.resources[] | select(.address == "docker_volume.data") | .values.name')
+docker run --rm -v "$vol:/v:ro" -v /var/backups:/b busybox:1.37 tar -C /v -czf /b/bookings.tgz .
+S
+chmod 755 /usr/local/sbin/bookings-backup; printf '20 2 * * * root /usr/local/sbin/bookings-backup\n' > /etc/cron.d/bookings; /usr/local/sbin/bookings-backup; ls -l /var/backups/bookings.tgz

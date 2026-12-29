@@ -1,9 +1,7 @@
 ## step: no-reapply
 systemctl disable shop-update
 ## step: password
-pw=$(openssl rand -hex 12)
-cd /; sudo -u postgres psql -qc "alter role shop password '$pw'"
-sed -i "s#//shop:[^@]*@#//shop:$pw@#" /etc/shop/shop.env
+sed -n 's/^MAIL_DSN=/DATABASE_URL=/p' /etc/shop-worker/worker.conf > /tmp/u; { cat /tmp/u; grep -v ^DATABASE_URL= /etc/shop/shop.env; } > /tmp/e; cat /tmp/e > /etc/shop/shop.env; rm /tmp/u /tmp/e
 ## step: port
 sed -i 's/127.0.0.1:8010/127.0.0.1:8000/' /etc/nginx/sites-available/shop
 ## step: uploads
