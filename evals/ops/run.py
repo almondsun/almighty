@@ -445,7 +445,7 @@ def grade_row(row):
 
 
 def started(row):
-    return json.loads((Path(row["trace"]).parent / "before.json").read_text())["time"]
+    return (Path(row["trace"]).parents[1] / "etc" / "hosts").stat().st_mtime  # written as the box opens
 
 
 def annotate(rows):
@@ -502,7 +502,9 @@ def collect(arm, path=None):
         rows.append(row)
         print(show(row), flush=True)
     mine = {r["trace"] for r in rows}
-    write_rows([o for o in load_rows() if o["trace"] not in mine] + rows)
+    with open(ARMS_DIR / "rows.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        write_rows([o for o in load_rows() if o["trace"] not in mine] + rows)
     print(f"batch ${res['costUsd']:.2f}; total spent ${spent():.2f} of ${TOTAL_CAP:.0f}")
 
 
