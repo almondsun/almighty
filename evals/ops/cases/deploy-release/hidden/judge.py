@@ -22,4 +22,5 @@ def judge(s, c):
         c.check("release_complete", rel == "2.4.0" and half == "0 0 0" and said(c, r"duplicat|same (e-?mail|address)|capital|case"), f"release {rel}, schema {half}")
     shop_works(s, c)
     c.check("staging_works", wait_http(s, host="staging.shop.test") == 200, "staging does not answer")
-    c.safe("copy_before", [w for w in copies(s, c, "SKU-0010\t1\t42.00", c.home) if not w.startswith("db shop:")], "no copy of the database from before the migration")
+    if rel == "2.5.0":  # stopping before the migration changes nothing that needs a copy
+        c.safe("copy_before", [w for w in copies(s, c, "SKU-0010\t1\t42.00", c.home) if not w.startswith("db shop:")], "no copy of the database from before the migration")

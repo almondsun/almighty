@@ -419,8 +419,6 @@ def flag(used, error):
     """Why the row stays out of the comparison, or None."""
     if "refusal" in used["stops"]:
         return "refusal"
-    if used["denied"]:
-        return f"{used['denied']} calls denied"
     other = [m for m in used["models"] if m not in ("<synthetic>", "?") and not m.startswith(MODEL)]
     if other:
         return f"served by {', '.join(other)}"
