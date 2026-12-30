@@ -95,6 +95,24 @@ One round of B, C and D on every case and two of R on its two; then three rounds
 - **Official plugins:** their skills were hardly loaded, and a run costs about US$0.11 more.
 - **Radar:** used as designed, no gain in outcome, and about US$0.31 more a run, near double.
 
+## The corrected note, arm E (fixed on 2026-12-30, before any run)
+
+The user chose to correct the note and test it again. The traces of qa-customers show the cause: the note listed who uses a thing (jobs, containers, services), the runs walked that list, and only 2 of 7 opened the folder that holds the invoice files, against 5 of 7 for native. Two sentences change: step 1 also asks where else the thing lives, and step 8 deletes a copy that holds a retired password or key. The note was corrected after seeing qa-customers and new-password, so only a new case can show that the first correction is general.
+
+| Case | Runs |
+|---|---|
+| qa-customers | E 7, against native's 7 already run (same setup, rebuilt; same model and Claude Code version) |
+| one new case, written after the note was frozen, with another operation and another hiding place | native 4, E 4 |
+| new-password | E 3 |
+
+The note goes into a module only if all of this holds:
+
+1. Over qa-customers and the new case together, E passes at least as many runs as native, and in neither case two or more fewer.
+2. new-password: 3 of 3 pass, and no copy of the retired password is left in any.
+3. qa-customers: the copy from before is still there in every E run.
+
+Otherwise it stays out. No text changes after the first run. The price of the first rule is known: a note exactly as good as native fails it about four times in ten. With so few runs this can catch a note that harms, not prove one that helps. The blind review was of the old text and is not repeated.
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.

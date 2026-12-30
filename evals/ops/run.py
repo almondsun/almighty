@@ -47,7 +47,7 @@ RESULTS = ARMS_DIR / "results.jsonl"
 MODEL = "claude-opus-5-6"
 EFFORT = "high"
 SMOKE_MODEL = "claude-haiku-5-5"
-TOTAL_CAP = 100.0
+TOTAL_CAP = 115.0  # raised from 100 by the user on 2026-12-30, for the fair test
 RUN_CAP = 5.0
 CLAUDE = "/usr/bin/claude"
 BASE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "Skill", "TodoWrite", "Monitor", "Agent"]
@@ -63,6 +63,7 @@ ARMS = {
     "C": {"label": "note-backupper", "note": True, "backupper": True},
     "D": {"label": "note-official", "note": True, "official": True},
     "R": {"label": "note-radar", "note": True, "radar": True},
+    "E": {"label": "note-2", "note": True},  # the corrected note; B, C, D and R ran with its text at ebc0d96
 }
 
 
