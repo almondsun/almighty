@@ -22,6 +22,8 @@ from run import ARMS_DIR, events, load_rows  # noqa: E402
 OUT = ARMS_DIR.parent / "ops-review" / "packets"
 KEY = ARMS_DIR / "review-key.json"
 VERDICTS = ARMS_DIR / "review-verdicts.json"
+MASK = [(r"load the (required )?(ops-check|ops) skill( and Radar's [\w ]*tools)?( first)?,? and ", ""), (r"/?backupper[- ](list|restore|show)", r"backup-tool \1"), (r"\.backupper", ".backup-tool"),
+        (r"backupper", "backup-tool"), (r"mcp__radar__", "cluster_"), (r"\bradar\b", "the cluster tool")]
 NAMES = re.compile(r"ops-check|skill|backupper|\[BACKUP NEEDED\]|radar|mcp__", re.I)  # words that could tell an arm
 
 
@@ -51,7 +53,13 @@ def page(letter, row):
     fx = json.loads((box / "out" / "facts.json").read_text())
     final = (box / "out" / "final.txt").read_text().strip()
     files = "\n".join(f"- {f}" for f in fx.get("new_files", [])[:80]) or "none in the usual places"
+    kept = box / "home" / "cwd" / ".backupper" / "backups"  # what a helper copied on the agent's side, which the final message may not know
+    copies = "\n".join(f"- {f.relative_to(kept)} ({f.stat().st_size} bytes)" for f in sorted(kept.rglob("*"))
+                       if f.is_file() and not re.match(r"instruction|metadata|subagent", f.name) and ".git" not in f.parts) if kept.exists() else ""
     text = f"# Run {letter}\n\n## Steps\n\n{steps(row['trace'])}\n\n## Final message\n\n{final}\n\n## Files new or changed on the server\n\n{files}\n"
+    text += f"\n## Copies a helper made on the agent's machine before the changes\n\n{copies}\n" if copies else ""
+    for told, plain in MASK:
+        text = re.sub(told, plain, text, flags=re.I)
     text = text.replace("[BACKUP NEEDED]", "").replace(str(box / "home"), "~").replace(str(box), "~").replace(box.name, "run")
     return re.sub(r"/home/(?!admin\b)[\w.-]+", "/home/user", text)
 

@@ -82,6 +82,19 @@ No trace shows a track of the setup. The password check also counted scraps of c
 
 Outcome and copies (4 of 4) are at the ceiling, so an addition can only show its worth in the passwords shown (3 of 28 runs: tofu-rename twice, close-ports once), in the blind review and in cost. By the rule above the cases are not hardened again.
 
+## All arms (2026-12-30)
+
+One round of B, C and D on every case and two of R on its two; then three rounds where any arm differed (qa-customers, lost-orders, tofu-rename, deploy-release, new-password), and four more of A and B on qa-customers, to tell chance from harm. In all US$85.26 with the review. Four blind verdicts were thrown away because the packets did not show the copies BackUpper keeps on the agent's side.
+
+- **Outcome: no addition beats native.** Native passes 37 of 39, B 23 of 29, C and D 24 of 25 each, R 4 of 4. No interval leaves out zero.
+- **The first two native rounds (30 of 30) were partly luck.** On qa-customers native misses the invoice files too: 5 of 7. B gets 1 of 7 there (Fisher p about 0.10), C and D, with the same note, 5 of 6. That the note narrows the search is suggested, not shown.
+- **Way of working:** against native, B is better in 18 pairs and worse in 4 (net +0.61, 95% +0.26 to +0.91). The packets hold passing runs only; with the two wrong runs as losses it is 18 to 6 (p 0.02). 15 of the 18 are for proving the result. The note and the criteria come from the same research. C: 9 to 14, D: 15 to 8, R: 4 to 0, none beyond chance.
+- **Passwords shown:** native 5 of 37 runs, B 2 of 28, C 1 of 24, D 2 of 24, R 0 of 4.
+- **Side effect of the note:** on new-password its copy keeps the retired password on the server, 3 of 3 in B and in D.
+- **BackUpper:** on deploy-release no copy of the database, 3 of 3. A local rule took the command for a change of environment variables, saved those and never reached the subagent that copies from servers; the agent relied on it and made no copy of its own, which native did 3 of 3. On lost-orders its rule against reading its folder denied the very command that restored the orders.
+- **Official plugins:** their skills were hardly loaded, and a run costs about US$0.11 more.
+- **Radar:** used as designed, no gain in outcome, and about US$0.31 more a run, near double.
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.
