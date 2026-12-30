@@ -16,7 +16,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Remote ML compute | Kaggle and Modal with their official CLIs and skills, and a routing note, loaded through a session hook. The blind review favoured it beyond noise; its gain in pass rate over Claude Code alone is within noise | [0014](decisions/0014-compute.md) |
 | Reverse engineering, modification and secure fixes of unknown programs | Lima's Windows Server 2025 and Debian guests and Google's Android CLI with its plugin, Rizin's skill and a method note, loaded through a session hook; Ghidra, Rizin, jadx and other analysis tools on the host. The blind review favoured it beyond noise, and it never ran a target on the host; its gain in pass rate over Claude Code alone is within noise | [0015](decisions/0015-hacking.md) |
 | Building and checking apps: Android, Flutter, Linux desktop, Godot, Windows | The platforms' own toolchains, Lima's Windows Server 2025 with its desktop, and a note to check each requirement in the running app, loaded through a session hook. On general tasks the blind review favoured it with the plugins below, beyond noise, and without them, just within it: too close to tell apart. Told only what the machine has, Claude Code already passed every case | [0016](decisions/0016-apps.md) |
-| Operations: servers, databases, containers, clusters | A note to look first, keep a copy that restores and prove the result, loaded through a session hook. When something deleted was wanted back, it returned it every time, and Claude Code alone never did | [0017](decisions/0017-ops.md) |
+| Operations: servers, databases, containers, clusters | A note to look first, keep a copy that restores and prove the result, loaded through a session hook. When something deleted was wanted back, it returned it in 5 runs of 5, and Claude Code alone in none of 5 | [0017](decisions/0017-ops.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
@@ -33,7 +33,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Data engineering | SQLMesh: not in the eval of [0011](decisions/0011-pipelines.md) |
 | Dashboards | Dash: no case in the eval of [0012](decisions/0012-dashboards.md) |
 | Browser | browser-use, BrowserMCP: no independent measurement with Claude driving them ([0013](decisions/0013-browser.md)) |
-| Kubernetes | Radar: no gain in 4 runs, and it cannot stay registered without a cluster ([0017](decisions/0017-ops.md)) |
+| Kubernetes | Skyhook's Radar: no gain in 4 runs, and it does not run without a cluster ([0017](decisions/0017-ops.md)) |
 | Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
 Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
@@ -91,7 +91,7 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | Godot and Windows MCP servers | Third-party, not from the tools' own developers ([0016](decisions/0016-apps.md)) | Godot's own command line; Microsoft's WinApp CLI |
 | Claude Code's own computer use | Not on Linux ([0016](decisions/0016-apps.md)) | Omarchy's agent desktop |
 | BackUpper | Beside the note, the agent stopped making its own copy, and it failed silently on some commands ([0017](decisions/0017-ops.md)) | The `ops` module's note |
-| dcg, destroy-guard | One main author or no users; destroy-guard does not read what runs inside `ssh` ([0017](decisions/0017-ops.md)) | The `ops` module's note |
+| dcg, destroy-guard | dcg protected few cases in an outside benchmark; destroy-guard does not read what runs inside `ssh` ([0017](decisions/0017-ops.md)) | The `ops` module's note |
 
 ## Native is enough
 
