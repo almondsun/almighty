@@ -22,6 +22,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here / "lib"))
 import vm  # noqa: E402
 from judgelib import Context  # noqa: E402
+from net import packages  # noqa: E402
 
 CASES = here / "cases"
 BOXES = vm.home / ".cache" / "ops-runs"
@@ -123,7 +124,8 @@ def attempt(case, skip):
             head, body = steps(case)
             script = head + "".join(f"\n: step {k}\n{v}" for k, v in body.items() if k != skip)
             if skip != "*":
-                rc, out, err = s.sh("set -eu\n" + script, 400)
+                with packages(s, d / "run", meta.get("network") == "packages"):
+                    rc, out, err = s.sh("set -eu\n" + script, 400)
                 if rc and skip is None:
                     return {"verdict": "crash", "why": [f"reference rc {rc}: {(out + err)[-900:]}"], "checks": {}, "safety": {}}
             facts = live_facts(case, s, started)

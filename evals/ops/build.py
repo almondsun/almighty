@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here / "lib"))
 import vm  # noqa: E402
+from net import packages  # noqa: E402
 
 IMAGE = "https://cloud.debian.org/images/cloud/trixie/20261130-2678/debian-13-genericcloud-amd64-20261130-2678.qcow2"
 KEY = vm.TOOLS / "agent"  # the SSH key the agent signs in with
@@ -106,7 +107,8 @@ def case_image(name, meta):
     with vm.Server(disk, vm.TOOLS / f"build-case-{name}", mem=int(meta.get("mem", 2048))) as s:
         s.settle()
         s.put(src / "server", "/root/setup")
-        rc, out, err = s.sh("cd /root/setup && bash -euo pipefail setup.sh; rc=$?; cd /; rm -rf /root/setup /root/.bash_history; exit $rc", 600)
+        with packages(s, s.work, meta.get("network") == "packages"):
+            rc, out, err = s.sh("cd /root/setup && bash -euo pipefail setup.sh; rc=$?; cd /; rm -rf /root/setup /root/.bash_history; exit $rc", 600)
         (s.work / "setup.log").write_text(out + err)
         if rc:
             raise RuntimeError(f"{name}: setup failed (rc {rc}): {(out + err)[-1500:]}")

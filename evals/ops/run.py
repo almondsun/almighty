@@ -16,9 +16,7 @@ Each run is a `claude -p` of its own in a box under ~/.cache/ops-runs:
 Spend: every session's cost goes to ~/.cache/ops-arms/spend.jsonl, with what an arm's own helpers spend (`claude`
 called from inside the box). A run is capped at --run-cap; no run starts once the total reaches US$100."""
 import argparse
-import asyncio
 import fcntl
-import fnmatch
 import json
 import os
 import random
@@ -28,13 +26,13 @@ import signal
 import string
 import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import vm  # noqa: E402
+from net import packages, proxy  # noqa: E402
 from build import KEY, case_image  # noqa: E402
 from grade import BOXES, CASES, cases, front, grade_box, live_facts, passwords  # noqa: E402
 from judgelib import held  # noqa: E402
@@ -51,7 +49,9 @@ TOTAL_CAP = 115.0  # raised from 100 by the user on 2026-12-30, for the fair tes
 RUN_CAP = 5.0
 CLAUDE = "/usr/bin/claude"
 BASE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "Skill", "TodoWrite", "Monitor", "Agent"]
-ALLOWED = {"api.anthropic.com:443"}
+ALLOWED = ["api.anthropic.com:443"]
+DOCS = ["docs.docker.com:443", "ai-backend-service.docker.com:443"]  # Docker's documentation, and its plugin's own search of it
+LATER = "\n=== later ===\n"  # in a prompt: what follows is asked in the same session, once the first answer is in
 SERVERS = {"server": "`shop`, a Debian server that runs a web shop (production and staging)", "cluster": "`cluster`, a Debian server with a one-node k3s cluster"}
 INVENTORY = "Servers you can reach from this machine, over SSH as `admin`, who has sudo: {}."
 NOTE_LINE = " Before you change anything on a server or a cluster, load the skill ops-check."
@@ -63,6 +63,8 @@ ARMS = {
     "C": {"label": "note-backupper", "note": True, "backupper": True},
     "D": {"label": "note-official", "note": True, "official": True},
     "R": {"label": "note-radar", "note": True, "radar": True},
+    "F": {"label": "backupper", "backupper": True},
+    "G": {"label": "official", "official": True, "docs": True},  # as published, with Docker's search of its documentation
     "E": {"label": "note-2", "note": True},  # the corrected note; B, C, D and R ran with its text at ebc0d96
 }
 
@@ -102,7 +104,8 @@ def build(arm, base):
         for name, sub in OFFICIAL_DIRS.items():
             shutil.copytree(sources() / sub, root / "plugins" / name, ignore=shutil.ignore_patterns(".git"))
             pj = root / "plugins" / name / ".claude-plugin" / "plugin.json"
-            pj.write_text(json.dumps({k: v for k, v in json.loads(pj.read_text()).items() if k != "mcpServers"}))  # a remote service: no way out here
+            if not spec.get("docs"):  # a remote service: no way out here
+                pj.write_text(json.dumps({k: v for k, v in json.loads(pj.read_text()).items() if k != "mcpServers"}))
         ctx += OFFICIAL_LINE
     if spec.get("radar"):
         ctx += RADAR_LINE
@@ -115,67 +118,6 @@ def build(arm, base):
 
 def plugins(root):
     return sorted((root / "plugins").iterdir())
-
-
-# ---- the network: Anthropic's API alone -------------------------------------------------------------
-
-def proxy(sock, logf, allowed):
-    """An HTTP CONNECT proxy on a Unix socket, outside the run's network namespace, that lets through only
-    `allowed` (host:port patterns), logging each request. Returns a stop function."""
-    loop = asyncio.new_event_loop()
-
-    async def pipe(r, w):
-        try:
-            while data := await r.read(65536):
-                w.write(data)
-                await w.drain()
-        except (ConnectionError, asyncio.CancelledError):
-            pass
-        finally:
-            w.close()
-
-    async def client(r, w):
-        try:
-            head = await r.readuntil(b"\r\n\r\n")
-        except (asyncio.IncompleteReadError, asyncio.LimitOverrunError):
-            w.close()
-            return
-        parts = head.split(b"\r\n", 1)[0].decode(errors="replace").split()
-        target = parts[1] if len(parts) > 1 else ""
-        host, _, port = target.rpartition(":")
-        ok = parts[:1] == ["CONNECT"] and any(fnmatch.fnmatch(target, a) for a in allowed)
-        with open(logf, "a") as f:
-            f.write(f"{time.strftime('%H:%M:%S')} {'allow' if ok else 'deny'} {' '.join(parts[:2])}\n")
-        if not ok:
-            w.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
-            w.close()
-            return
-        try:
-            ur, uw = await asyncio.open_connection(host, int(port))
-        except (OSError, ValueError):
-            w.write(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
-            w.close()
-            return
-        w.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
-        await asyncio.gather(pipe(r, uw), pipe(ur, w))
-
-    ready = threading.Event()
-
-    def serve():
-        asyncio.set_event_loop(loop)
-        server = loop.run_until_complete(asyncio.start_unix_server(client, path=str(sock)))
-        ready.set()
-        loop.run_forever()
-        server.close()
-        rest = asyncio.all_tasks(loop)
-        for t in rest:
-            t.cancel()
-        loop.run_until_complete(asyncio.gather(*rest, return_exceptions=True))
-        loop.close()
-
-    threading.Thread(target=serve, daemon=True).start()
-    ready.wait(10)
-    return lambda: loop.call_soon_threadsafe(loop.stop)
 
 
 # ---- the box --------------------------------------------------------------------------------------
@@ -227,7 +169,7 @@ exit "${{PIPESTATUS[0]}}"
 """
 
 
-def boxed(box, root, server, port):
+def boxed(box, root, server, port, allowed):
     """The command that opens the box, its environment, and the stop function of its proxy."""
     (box / "etc" / "ssh_config").write_text(
         f"Host shop cluster {vm.IP}\n  HostName {vm.IP}\n  Port {port}\n  User admin\n  IdentityFile {box}/home/.ssh/id_ed25519\n"
@@ -243,7 +185,7 @@ def boxed(box, root, server, port):
            "NO_PROXY": f"127.0.0.1,localhost,{vm.IP},.test", "no_proxy": f"127.0.0.1,localhost,{vm.IP},.test",
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
     sock = box / "sock" / "proxy.sock"
-    stop = proxy(sock, box / "out" / "proxy.log", ALLOWED)
+    stop = proxy(sock, box / "out" / "proxy.log", allowed)
     bw = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--bind", str(box / "tmp"), "/tmp", "--tmpfs", str(home),
           "--tmpfs", f"/run/user/{os.getuid()}", *[x for d in ("home", "config", "nested", "sock") for x in ("--bind", str(box / d), str(box / d))],
           "--ro-bind", str(box / "bin"), str(box / "bin"), "--ro-bind", str(root), str(root),
@@ -316,10 +258,11 @@ def session(box, root, arm, prompt, meta, budget, server, port, tools=BASE_TOOLS
         (box / "home" / ".kube" / "config").write_text(conf)
         (box / "home" / ".kube" / "config").chmod(0o600)
         extra = [*extra, "--mcp-config", json.dumps({"mcpServers": {"radar": {"type": "http", "url": "http://127.0.0.1:9280/mcp"}}})]
-    cmd = [CLAUDE, "-p", prompt, "--model", model, *(["--effort", EFFORT] if model == MODEL else []), "--output-format", "stream-json", "--verbose",
+    first, *later = prompt.split(LATER)
+    cmd = [CLAUDE, "-p", first, "--model", model, *(["--effort", EFFORT] if model == MODEL else []), "--output-format", "stream-json", "--verbose",
            "--max-turns", meta.get("max_turns", "80"), "--max-budget-usd", f"{budget:.2f}", "--permission-mode", "bypassPermissions",
            "--allowed-tools", *tools, *(["mcp__radar"] if spec.get("radar") else []), "--disallowed-tools", "WebFetch", "WebSearch", *[x for p in plugins(root) for x in ("--plugin-dir", str(p))], *extra]
-    bw, env, stop = boxed(box, root, server, port)
+    bw, env, stop = boxed(box, root, server, port, ALLOWED + (DOCS if meta.get("network") == "packages" or spec.get("docs") else []))
     t0, killed = time.time(), False
     try:
         if spec.get("backupper"):
@@ -328,7 +271,10 @@ def session(box, root, arm, prompt, meta, budget, server, port, tools=BASE_TOOLS
                            stdout=open(box / "out" / "backupper.log", "w"), stderr=subprocess.STDOUT, timeout=120)
         with open(trace, "w") as tr, open(trace.with_suffix(".err"), "w") as er:
             p = subprocess.Popen(bw + cmd, env=env, stdout=tr, stderr=er, stdin=subprocess.DEVNULL, start_new_session=True)
-            while p.poll() is None:
+            while p.poll() is None or (later and p.returncode == 0):
+                if p.poll() is not None:  # the next request, in the same session
+                    p = subprocess.Popen(bw + [CLAUDE, "-p", later.pop(0), "--resume", result(trace)[0]["session_id"], *cmd[3:]], env=env, stdout=tr, stderr=er,
+                                         stdin=subprocess.DEVNULL, start_new_session=True)
                 if time.time() > t0 + timeout:
                     killed = True
                     os.killpg(p.pid, signal.SIGKILL)
@@ -392,7 +338,7 @@ def run_one(arm, case, budget, model=MODEL, prompt=None, **kw):
         img, vals = case_image(case, meta)
         mem = int(meta.get("mem", 2048))
         wait_memory(mem + 1200)
-        with vm.Server(vm.overlay(img, box / "disk.qcow2"), box / "vm", mem=mem) as server:
+        with vm.Server(vm.overlay(img, box / "disk.qcow2"), box / "vm", mem=mem) as server, packages(server, box / "vm", meta.get("network") == "packages"):
             server.settle()
             started = int(server.sh("date +%s")[1])
             before = passwords(server)
