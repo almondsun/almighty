@@ -172,6 +172,12 @@ The user, on these results: the most complete set whose parts do not clash with 
 
 **Result: no clash found.** old-runs brings the data back 3 of 3, with neither the note nor a plugin's skill loaded, as in arm E. new-password loaded the note and Docker's skill for Compose together, passed, showed no password and left no copy of the retired one. One run is little, and no case made Docker's own guide on deletes load. US$114.54 spent in all, of 115: the money is used up.
 
+## Read afterwards, from the traces (2026-12-30)
+
+- **Official plugins, one-module and client-image:** the base image is pinned by digest in 2 of 3 runs with the plugins and 0 of 3 native; Terraform's versions sit in a file of their own in 3 of 3 and 0 of 3. The search of Docker's documentation was connected and never called, in 13 runs of G and H.
+- **D:** an official skill loaded beside the note in 4 of its 25 runs, and its search of the documentation was off.
+- **Radar 1.25.1 without a usable kubeconfig** ends at once: "failed to initialize K8s client".
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.
