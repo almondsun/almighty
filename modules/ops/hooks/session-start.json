@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "Before you change anything on a server or a cluster, load the skill ops-check. For work with Docker, load the matching docker-skills skill first; for OpenTofu or Terraform, the matching terraform skill."
+  }
+}

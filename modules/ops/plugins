@@ -1,0 +1,5 @@
+# External plugins the module needs: <plugin> <marketplace owner/repo>
+# The tools' own: Docker's skills, with the search of its documentation, and
+# HashiCorp's for Terraform.
+docker-skills docker/skills
+terraform hashicorp/agent-skills
