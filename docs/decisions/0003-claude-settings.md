@@ -22,6 +22,7 @@ Claude Code should act without friction. Every tool should come from almighty, w
 | `skillOverrides` for Omarchy's `omarchy-browser` | It claims website tasks too, and in fresh sessions took one of two form tasks from playwright-cli, the browser tool that was measured ([0013](0013-browser.md)). |
 | `permissions.deny` on Parallel's `web_search` and `send_feedback`, and on Exa's `agent_run` and `agent_run_status` | Parallel's server tells Claude to search with it. Exa was chosen for search, and feedback would send reports to Parallel. Direct research matched multi-agent research at a fraction of the cost ([0004](0004-web.md)). |
 | `deniedMcpServers` for the `data` plugin's eight cloud servers, by name | Its skills do not need them, and they would ask for sign-in or fail on every start ([0010](0010-data.md)). |
+| `deniedMcpServers` for Docker's documentation server | It connected in every session and was never called; `library` covers the same ground ([0017](0017-ops.md)). |
 | `env.MINERU_*` | Safe MinerU defaults for any machine ([0007](0007-documents.md)). |
 
 ## Consequences

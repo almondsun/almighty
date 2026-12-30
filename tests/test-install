@@ -169,7 +169,8 @@ for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty \
   documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins \
   browser@almighty compute@almighty hacking@almighty android-cli@android-cli-plugin \
-  apps@almighty android-skills@android-skills dart-flutter@dart-flutter winappcli@winappcli; do
+  apps@almighty android-skills@android-skills dart-flutter@dart-flutter winappcli@winappcli \
+  ops@almighty docker-skills@docker terraform@hashicorp; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -218,6 +219,8 @@ CLAUDE_ENV_FILE="$tmp/env.sh" CLAUDE_PLUGIN_ROOT=${root%/hooks} bash -c "$(jq -r
 [[ $(env -u JAVA_HOME -u ANDROID_HOME bash -c '. "$1" && echo "$JAVA_HOME $ANDROID_HOME"' _ "$tmp/env.sh") == "/usr/lib/jvm/java-21-openjdk $HOME/Android/Sdk" ]] ||
   fail "the apps module's hook does not set JAVA_HOME and ANDROID_HOME"
 [[ $(<"$avd") == $'hw.gpu.enabled=yes\nhw.gpu.mode=swiftshader\nhw.ramSize=2048' ]] || { cat "$avd"; fail "install did not set only the emulator's GPU mode"; }
+session_hook ops | jq -e '.hookSpecificOutput.additionalContext | contains("load the skill ops-check")' >/dev/null ||
+  fail "the ops module's session hook does not point to the ops-check skill"
 # The lab's bases are made once, in plain mode with no mount, and left stopped.
 for line in 'windows guest: created.' 'debian guest: created.' 'medium_phone emulator: created.' 'apps-windows guest: created.' \
   'Flutter: already installed.'; do
@@ -250,7 +253,7 @@ sed 's|^exec .*|echo started|' "$wrapper" >"$tmp/wrapper"
 [[ $(bash "$tmp/wrapper" -drive "file=$tmp/cidata.iso,format=raw") == started ]] || fail "QEMU's wrapper does not start QEMU"
 cmp -s "$tmp/cidata.iso" <(printf '\0<Key>/IMAGE/INDEX</Key>\n  <Value>2</Value>\0') || fail "QEMU's wrapper did not ask for edition 2"
 ! bash "$tmp/wrapper" -drive "file=$tmp/cidata.iso,format=raw" >/dev/null 2>&1 || fail "QEMU's wrapper started QEMU without the edition it wants"
-# The data plugin's cloud servers are all denied.
+# The data plugin's cloud servers and Docker's documentation server are all denied.
 grep -qxF 'No plugin with denied servers brings one that is not denied.' "$tmp/first.log" ||
   { cat "$tmp/first.log"; fail "the denied MCP servers check did not pass on the first run"; }
 grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
@@ -369,7 +372,8 @@ for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: alrea
   'rizin-analysis skill: copied.' 'hacking: already installed.' 'android-cli: already installed.' \
   'windows guest: already in place.' 'debian guest: created.' 'medium_phone emulator: already in place.' \
   'apps: already installed.' 'android-skills: already installed.' 'dart-flutter: already installed.' 'winappcli: already installed.' \
-  'Flutter: already installed.' 'apps-windows guest: already in place.'; do
+  'Flutter: already installed.' 'apps-windows guest: already in place.' \
+  'ops: already installed.' 'docker-skills: already installed.' 'terraform: already installed.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 cmp -s "$tmp/pw.first" "$HOME/.playwright/cli.config.json" || fail "the update run rewrote the playwright-cli config"
@@ -384,13 +388,14 @@ done
 grep -qxF 'flutter upgrade' "$lab/calls" || { cat "$lab/calls"; fail "the update run did not upgrade Flutter"; }
 # Each listed plugin's own marketplace is updated, never every marketplace.
 for m in claude-plugins-official anthropic-agent-skills knowledge-work-plugins android-cli-plugin \
-  android-skills dart-flutter winappcli; do
+  android-skills dart-flutter winappcli docker hashicorp; do
   grep -qxF "plugin marketplace update $m" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update the $m marketplace"; }
 done
 ! grep -qxF 'plugin marketplace update' "$tmp/claude.log" || fail "the update run updated every marketplace"
 for id in exa@claude-plugins-official context7@claude-plugins-official \
   document-skills@anthropic-agent-skills data@knowledge-work-plugins android-cli@android-cli-plugin \
-  android-skills@android-skills dart-flutter@dart-flutter winappcli@winappcli; do
+  android-skills@android-skills dart-flutter@dart-flutter winappcli@winappcli \
+  docker-skills@docker terraform@hashicorp; do
   grep -qxF "plugin update $id --scope user" "$tmp/claude.log" || { cat "$tmp/claude.log"; fail "the update run did not update $id"; }
 done
 ! grep -q '^plugin update exa@decoy' "$tmp/claude.log" || fail "the update run updated the decoy plugin"

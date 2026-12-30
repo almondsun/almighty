@@ -1,0 +1,4 @@
+{
+  "name": "ops",
+  "description": "Operations: change live servers, databases, containers and clusters without losing anything, with a check note and Docker's and HashiCorp's own skills"
+}
