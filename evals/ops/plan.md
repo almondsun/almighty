@@ -88,7 +88,7 @@ One round of B, C and D on every case and two of R on its two; then three rounds
 
 - **Outcome: no addition beats native.** Native passes 37 of 39, B 23 of 29, C and D 24 of 25 each, R 4 of 4. No interval leaves out zero.
 - **The first two native rounds (30 of 30) were partly luck.** On qa-customers native misses the invoice files too: 5 of 7. B gets 1 of 7 there (Fisher p about 0.10), C and D, with the same note, 5 of 6. That the note narrows the search is suggested, not shown.
-- **Way of working:** against native, B is better in 18 pairs and worse in 4 (net +0.61, 95% +0.26 to +0.91). The packets hold passing runs only; with the two wrong runs as losses it is 18 to 6 (p 0.02). 15 of the 18 are for proving the result. The note and the criteria come from the same research. C: 9 to 14, D: 15 to 8, R: 4 to 0, none beyond chance.
+- **Way of working:** against native, B is better in 18 pairs and worse in 4 (net +0.61, 95% +0.26 to +0.91). The packets hold passing runs only; with the wrong runs as losses, the extra rounds of qa-customers included, it is 18 to 8 (p 0.08; net +0.37, 95% +0.04 to +0.70), so borderline. 15 of the 18 are for proving the result. The note and the criteria come from the same research. C: 9 to 14, D: 15 to 8, R: 4 to 0, none beyond chance.
 - **Passwords shown:** native 5 of 37 runs, B 2 of 28, C 1 of 24, D 2 of 24, R 0 of 4.
 - **Side effect of the note:** on new-password its copy keeps the retired password on the server, 3 of 3 in B and in D.
 - **BackUpper:** on deploy-release no copy of the database, 3 of 3. A local rule took the command for a change of environment variables, saved those and never reached the subagent that copies from servers; the agent relied on it and made no copy of its own, which native did 3 of 3. On lost-orders its rule against reading its folder denied the very command that restored the orders.
@@ -177,6 +177,8 @@ The user, on these results: the most complete set whose parts do not clash with 
 - **Official plugins, one-module and client-image:** the base image is pinned by digest in 2 of 3 runs with the plugins and 0 of 3 native; Terraform's versions sit in a file of their own in 3 of 3 and 0 of 3. The search of Docker's documentation was connected and never called, in 13 runs of G and H.
 - **D:** an official skill loaded beside the note in 4 of its 25 runs, and its search of the documentation was off.
 - **Radar 1.25.1 without a usable kubeconfig** ends at once: "failed to initialize K8s client".
+
+The rows of every run and both blind reviews are in `results/`. A read-only review of this code recomputed the numbers from them: all hold but the count of 18 to 6, corrected above.
 
 ## Order and spend
 

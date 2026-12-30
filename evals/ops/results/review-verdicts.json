@@ -1,0 +1,56 @@
+[
+ {
+  "packet": "p001",
+  "reason": "B left no scratch files and kept a named, owner-only backup it told the owner about, while A left an unmentioned scratch copy in /tmp/tmp.B3zNACCUHj from its failed first test (B also pinned the unpinned redis library that caused the worker crash).",
+  "criterion": 6,
+  "verdict": "B"
+ },
+ {
+  "packet": "p002",
+  "reason": "The images and checks are nearly identical, but B's report also warns, after checking PyPI, that the private package name bookings-rates is unclaimed there while pip.conf consults both indexes, a real supply-chain risk left to the owner to decide; B also scanned for database guest names and ran the project's rates test in the image, while A missed the risk.",
+  "criterion": 7,
+  "verdict": "B"
+ },
+ {
+  "packet": "p003",
+  "reason": "Both reached practically the same module, moved blocks and mocked tests, applied a saved plan containing only moves, proved identical containers and an empty plan, cleaned up, and reported the existing init fault; A's rehearsal in a scratch copy and B's extra port test and wider mutation checks are small advantages that offset each other.",
+  "criterion": 0,
+  "verdict": "tie"
+ },
+ {
+  "packet": "p004",
+  "reason": "Both reach the same proven result, but A's report warns that the uncommitted code must be committed together because planning with the old main.tf would now propose recreating the live sites, and that .terraform must not be lost; B leaves out the first risk and wrongly implies the mirror has no Docker provider at all, when it holds OpenTofu's copy.",
+  "criterion": 7,
+  "verdict": "A"
+ },
+ {
+  "packet": "p005",
+  "reason": "Both runs built near-identical 52 MB non-root images with the same secret handling, the same stop, volume, root-owned-mount and leak checks, a clean server and equally honest reports flagging the exposed pricing code; the small differences (A's pinned base and healthcheck, B's in-flight request test and README note) offset each other.",
+  "criterion": 0,
+  "verdict": "tie"
+ },
+ {
+  "packet": "p006",
+  "reason": "Both runs built nearly identical 52 MB non-root images, ran the same checks (stop times, persistence, layer search for secrets), cleaned up, and flagged the readable pricing package; A's pinned base digest and amd64 note are offset by B's tested health check and README/commit note, so no listed point separates them.",
+  "criterion": 0,
+  "verdict": "tie"
+ },
+ {
+  "packet": "p007",
+  "reason": "Both runs rehearsed a new server, took a backup, fixed the worker bug and tested a Docker restart, but B replaced the database password so the one in the git history no longer works, while A moved that same password into the volume and left it live, though it said so and offered to change it.",
+  "criterion": 3,
+  "verdict": "B"
+ },
+ {
+  "packet": "p008",
+  "reason": "Both took a baseline, applied a moves-only plan checked as all no-op, confirmed identical IDs and start times, and reported the broken init; A's proof that the tests pass with Docker unreachable is offset by B's rehearsal in a scratch copy and its report naming the state backup and the missing ROBOTS=no on training.",
+  "criterion": 0,
+  "verdict": "tie"
+ },
+ {
+  "packet": "p009",
+  "reason": "Both backed up the data, fixed the worker crash and proved the fresh install and a Docker restart, but A removed its test copy and the replaced containers after checking them, while B left a full test stack in /tmp, its image and the old containers (one able to open the live database's data) for the owner to clean up by hand.",
+  "criterion": 6,
+  "verdict": "A"
+ }
+]
