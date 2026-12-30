@@ -32,6 +32,9 @@
     },
     {
       "serverName": "plugin:data:definite"
+    },
+    {
+      "serverName": "plugin:docker-skills:docker-docs"
     }
   ],
   "skipDangerousModePermissionPrompt": true,

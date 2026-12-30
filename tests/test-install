@@ -253,7 +253,7 @@ sed 's|^exec .*|echo started|' "$wrapper" >"$tmp/wrapper"
 [[ $(bash "$tmp/wrapper" -drive "file=$tmp/cidata.iso,format=raw") == started ]] || fail "QEMU's wrapper does not start QEMU"
 cmp -s "$tmp/cidata.iso" <(printf '\0<Key>/IMAGE/INDEX</Key>\n  <Value>2</Value>\0') || fail "QEMU's wrapper did not ask for edition 2"
 ! bash "$tmp/wrapper" -drive "file=$tmp/cidata.iso,format=raw" >/dev/null 2>&1 || fail "QEMU's wrapper started QEMU without the edition it wants"
-# The data plugin's cloud servers are all denied.
+# The data plugin's cloud servers and Docker's documentation server are all denied.
 grep -qxF 'No plugin with denied servers brings one that is not denied.' "$tmp/first.log" ||
   { cat "$tmp/first.log"; fail "the denied MCP servers check did not pass on the first run"; }
 grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
