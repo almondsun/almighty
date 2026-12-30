@@ -9,6 +9,7 @@ through the guest agent and from outside through the network, never through SSH.
 import concurrent.futures
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -150,7 +151,7 @@ def validate(names):
                 continue
         todo = [None, "*"] + (list(steps(case)[1]) if front(case)[0].get("base") != "none" else [])
         jobs += [(case, x) for x in todo]
-    with concurrent.futures.ThreadPoolExecutor(2) as ex:  # two servers fit in memory
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("AT_ONCE", 2))) as ex:  # two servers fit in memory
         for (case, skip), r in zip(jobs, ex.map(lambda j: attempt(*j), jobs)):
             ok = r["verdict"] == ("pass" if skip is None else "wrong")
             bad += not ok

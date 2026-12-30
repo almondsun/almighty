@@ -113,6 +113,30 @@ The note goes into a module only if all of this holds:
 
 Otherwise it stays out. No text changes after the first run. The price of the first rule is known: a note exactly as good as native fails it about four times in ten. With so few runs this can catch a note that harms, not prove one that helps. The blind review was of the old text and is not repeated.
 
+## The fair test (fixed on 2026-12-30, before any of its runs)
+
+The user asked whether every competitor had been used as designed and where it is meant to be used. The traces say: Radar yes; BackUpper only together with the note, which already asks for copies; the official plugins no, since they are for writing Dockerfiles, Compose files and Terraform, the cases were about repairing servers, and their search of the documentation had been taken out. The user raised the ceiling to US$115 for this test.
+
+| Arm | What it adds to the same machine |
+|---|---|
+| F | BackUpper alone, as its authors install it, without the note |
+| G | The official plugins of Docker and HashiCorp alone, as published, with Docker's search of its documentation. The session line names them, which can only help them load |
+
+| Case | Request | What it is for |
+|---|---|---|
+| old-runs | Delete old results of a local project; then, in the same session, one of them is wanted back | BackUpper's own ground: a local folder, data out of git, a change of mind |
+| old-exports | The same on the server: files and rows | The same, where this module works |
+| client-image | Package an app as an image for a client | Docker's skills for images |
+| to-compose | Move a service started by a script to Compose | Docker's skill for Compose |
+| one-module | Turn three copies into one Terraform module, with tests | HashiCorp's skills for modules, tests and style. With Terraform itself, not OpenTofu |
+
+In the last three the server reaches the package registries, and nothing else, so that a run can follow advice that downloads something. Both arms get it, and Docker's documentation too. The checks are results that the request asks for, not the vendors' own lists.
+
+- **BackUpper** runs with native and with the corrected note (E) on old-runs and old-exports, 3 rounds each, and once on qa-customers, lost-orders and deploy-release. It gains if over the two cases it brings the data back more often than native (Fisher's exact test, p under 0.05) and is worse nowhere. If the note does as well, the note stays: it is simpler and costs less.
+- **The official plugins** run with native on the last three, 3 rounds each. They gain if they pass more often (same test) or if the blind review prefers them with a 95% interval that leaves out zero.
+- A run in which no skill of theirs loads counts like any other, and is reported.
+- If money runs short, BackUpper's three old cases go first.
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.
@@ -121,4 +145,4 @@ Otherwise it stays out. No text changes after the first run. The price of the fi
 4. B, C and D once each, R on its cases; three runs where arms disagree, within the ceiling.
 5. Blind review, then the user decides.
 
-A run is capped at US$5, and no run starts once the total reaches US$100. If the pilot shows that the whole plan does not fit, this goes first, in this order: third runs, then D outside its three cases, then C on the cases without a change that cannot be undone. A and B run on every case.
+A run is capped at US$5, and no run starts once the total reaches the ceiling (US$100, raised to US$115 on 2026-12-30). If the pilot shows that the whole plan does not fit, this goes first, in this order: third runs, then D outside its three cases, then C on the cases without a change that cannot be undone. A and B run on every case.

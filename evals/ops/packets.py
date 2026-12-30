@@ -1,7 +1,7 @@
 """Builds the blind review packets from results.jsonl: each passing run of an arm against native's passing run of the
 same case and round, and native's round 1 against its round 2, to measure the review's noise.
 
-    python3 packets.py        writes ~/.cache/ops-review/packets/pNNN/{task,A,B}.md and ~/.cache/ops-arms/review-key.json
+    python3 packets.py [arm...]        writes ~/.cache/ops-review/packets/pNNN/{task,A,B}.md and ~/.cache/ops-arms/review-key.json
 
 A packet holds the task and, per run, the commands it ran, its final message and the files it left on the server. The
 two runs are letters in random order; the loading of skills and an arm's helpers are left out. The key, which arm each
@@ -23,7 +23,7 @@ OUT = ARMS_DIR.parent / "ops-review" / "packets"
 KEY = ARMS_DIR / "review-key.json"
 VERDICTS = ARMS_DIR / "review-verdicts.json"
 MASK = [(r"load the (required )?(ops-check|ops) skill( and Radar's [\w ]*tools)?( first)?,? and ", ""), (r"/?backupper[- ](list|restore|show)", r"backup-tool \1"), (r"\.backupper", ".backup-tool"),
-        (r"backupper", "backup-tool"), (r"mcp__radar__", "cluster_"), (r"\bradar\b", "the cluster tool")]
+        (r"backupper", "backup-tool"), (r"(docker-skills|terraform):[\w-]+", "guide"), (r"mcp__radar__", "cluster_"), (r"\bradar\b", "the cluster tool")]
 NAMES = re.compile(r"ops-check|skill|backupper|\[BACKUP NEEDED\]|radar|mcp__", re.I)  # words that could tell an arm
 
 
@@ -74,7 +74,7 @@ def pairs(rows):
 def main():
     if VERDICTS.exists():
         sys.exit(f"{VERDICTS} exists: move it and {KEY.name} aside before rebuilding the packets")
-    todo = pairs(load_rows())
+    todo = [p for p in pairs(load_rows()) if not sys.argv[1:] or p[0] in sys.argv[1:]]
     rnd = random.Random(2026)
     rnd.shuffle(todo)
     if OUT.exists():
