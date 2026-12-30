@@ -65,6 +65,7 @@ ARMS = {
     "R": {"label": "note-radar", "note": True, "radar": True},
     "F": {"label": "backupper", "backupper": True},
     "G": {"label": "official", "official": True, "docs": True},  # as published, with Docker's search of its documentation
+    "H": {"label": "note-2-official", "note": True, "official": True, "docs": True},  # the set the user chose
     "E": {"label": "note-2", "note": True},  # the corrected note; B, C, D and R ran with its text at ebc0d96
 }
 

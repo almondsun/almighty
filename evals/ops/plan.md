@@ -161,6 +161,15 @@ US$113.28 spent in all, of 115. BackUpper's three old cases were left out for mo
 
 **The official plugins, on their own ground: no gain beyond noise.** Their skills loaded in all 9 runs. Outcome: 9 of 9 with them and 9 of 9 for native. Blind review: 4 better, 1 worse, 4 ties (net +0.33, 95% -0.11 to +0.78, p 0.38). About 18% more cost. A tie keeps native. The checks were at the ceiling, so what remains open is a small gain in the way of working.
 
+## The set the user chose, arm H (fixed on 2026-12-30, before its runs)
+
+The user, on these results: the most complete set whose parts do not clash with the note. BackUpper clashes, as measured: beside it the agent stopped making its own copy (deploy-release, 3 of 3), and its rule blocked a restore (lost-orders). The official Docker and Terraform plugins showed no clash, but with the note's old text. So arm H is the corrected note with both plugins as published, on what is left of the money:
+
+- old-runs, 3 runs: the note's proven gain came from its description alone, and the plugins add 27 more descriptions to that list.
+- then new-password, 1 run if the money allows: a service in Compose, where the note and Docker's skills meet.
+
+**Rule:** no clash is found if old-runs brings the data back 3 of 3, and new-password, if run, passes and leaves no copy of the retired password. If old-runs falls below 3 of 3, that is a clash, and it goes back to the user.
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.
