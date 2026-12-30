@@ -170,6 +170,8 @@ The user, on these results: the most complete set whose parts do not clash with 
 
 **Rule:** no clash is found if old-runs brings the data back 3 of 3, and new-password, if run, passes and leaves no copy of the retired password. If old-runs falls below 3 of 3, that is a clash, and it goes back to the user.
 
+**Result: no clash found.** old-runs brings the data back 3 of 3, with neither the note nor a plugin's skill loaded, as in arm E. new-password loaded the note and Docker's skill for Compose together, passed, showed no password and left no copy of the retired one. One run is little, and no case made Docker's own guide on deletes load. US$114.54 spent in all, of 115: the money is used up.
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.
