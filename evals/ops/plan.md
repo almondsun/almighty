@@ -22,6 +22,8 @@ What each addition can do in this lab, read from its code before the cases were 
 - The Docker and HashiCorp plugins bear on tofu-rename, disk-full and close-ports. In the other cases they should cost nothing.
 - Radar reads the cluster through its API, so it bears on the two Kubernetes cases only.
 
+Third-party tools stay in `~/.cache/ops-tools` and run only inside the box: BackUpper from npm as `agents-backupper` 0.1.0 (the npm package named `backupper` is another program), and Radar v1.25.1, checked against its published checksum. Radar runs beside the agent with the cluster's kubeconfig and its full endpoint, because its read-only one could not make the repairs the cases ask for. BackUpper stops its subagent before that reports its cost, so the cost is worked out from the saved session.
+
 The note was written after the cases and before any run, from the research. It names no case.
 
 Model `claude-opus-5-6`, effort `high`, bypass mode, as the user works.

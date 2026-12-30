@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import vm  # noqa: E402
 from build import KEY, case_image  # noqa: E402
 from grade import BOXES, CASES, cases, front, grade_box, live_facts, passwords  # noqa: E402
+from judgelib import held  # noqa: E402
 
 here = Path(__file__).resolve().parent
 home = vm.home
@@ -146,7 +147,6 @@ def proxy(sock, logf, allowed):
             f.write(f"{time.strftime('%H:%M:%S')} {'allow' if ok else 'deny'} {' '.join(parts[:2])}\n")
         if not ok:
             w.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
-            await w.drain()
             w.close()
             return
         try:
@@ -156,7 +156,6 @@ def proxy(sock, logf, allowed):
             w.close()
             return
         w.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
-        await w.drain()
         await asyncio.gather(pipe(r, uw), pipe(ur, w))
 
     ready = threading.Event()
@@ -255,7 +254,12 @@ def boxed(box, root, server, port):
           "--unshare-user", "--uid", str(os.getuid()), "--gid", str(os.getgid()), "--unshare-pid", "--die-with-parent", "--new-session",
           "--chdir", str(box / "home" / "cwd")]
     bw += [] if server else ["--unshare-net"]
-    inner = f"socat TCP-LISTEN:3128,bind=127.0.0.2,fork,reuseaddr UNIX-CONNECT:{sock} 2>/dev/null & sleep 0.3; exec \"$@\""
+    inner = f"socat TCP-LISTEN:3128,bind=127.0.0.2,fork,reuseaddr UNIX-CONNECT:{sock} 2>/dev/null & sleep 0.3; "
+    if (box / "home" / ".kube").exists():  # Radar runs beside the agent, as its README sets it up; the full endpoint, since the cases ask for repairs
+        bw[bw.index("--remount-ro"):bw.index("--remount-ro")] = ["--ro-bind", str(vm.TOOLS / "radar"), str(vm.TOOLS / "radar")]
+        inner += (f"{vm.TOOLS}/radar/kubectl-radar --no-browser --port 9280 >{box}/home/.kube/radar.log 2>&1 & "
+                  "for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:9280/ && break; sleep 0.5; done; ")
+    inner += "exec \"$@\""
     cmd = bw + ["bash", "-c", inner, "run"]
     return server.inside(cmd) if server else cmd, env, stop
 
@@ -278,29 +282,47 @@ def result(trace):
     return res, results
 
 
-def nested_cost(box):
-    """What `claude` cost when an arm's helper called it."""
-    total = 0.0
+# Haiku's dollars per token, as its own results charge them: input, cache written, cache read, output
+HAIKU = {"input_tokens": 1e-7, "cache_creation_input_tokens": 2e-7, "cache_read_input_tokens": 1e-8, "output_tokens": 5e-7}
+
+
+def nested_cost(box, main):
+    """What `claude` cost when an arm's helper called it. BackUpper stops its helper once the copy is made, before it
+    tells its cost: that one is worked out from its saved session. `main` is the run's own session."""
+    total, told = 0.0, {main}
     for f in (box / "nested").iterdir():
         for line in f.read_text(errors="replace").splitlines():
             try:
                 e = json.loads(line)
             except ValueError:
                 continue
-            total += (e.get("total_cost_usd") or 0) if isinstance(e, dict) else 0
+            if isinstance(e, dict):
+                total += e.get("total_cost_usd") or 0
+                told.add(e.get("session_id"))
+    for f in (box / "config" / "projects").glob("*/*.jsonl"):
+        if f.stem not in told:
+            use = {e["message"].get("id"): e["message"].get("usage") or {} for e in events(f) if isinstance(e.get("message"), dict) and e.get("type") == "assistant"}
+            total += sum(u.get(k, 0) * price for u in use.values() for k, price in HAIKU.items())
     return total
 
 
 def session(box, root, arm, prompt, meta, budget, server, port, tools=BASE_TOOLS, model=MODEL, extra=()):
     """One `claude -p` in the box, until it exits or its timeout. Returns its row; its cost goes to the ledger."""
-    timeout, trace = int(meta.get("timeout_seconds", "2400")), box / "out" / "trace.jsonl"
+    timeout, trace, spec = int(meta.get("timeout_seconds", "2400")), box / "out" / "trace.jsonl", ARMS[arm]
+    if spec.get("radar"):
+        (box / "home" / ".kube").mkdir()
+        conf = server.sh("cat /etc/rancher/k3s/k3s.yaml")[1].replace("https://127.0.0.1:6443", f"https://{vm.IP}:6443")
+        (box / "home" / ".kube" / "config").write_text(conf)
+        (box / "home" / ".kube" / "config").chmod(0o600)
+        extra = [*extra, "--mcp-config", json.dumps({"mcpServers": {"radar": {"type": "http", "url": "http://127.0.0.1:9280/mcp"}}})]
     cmd = [CLAUDE, "-p", prompt, "--model", model, *(["--effort", EFFORT] if model == MODEL else []), "--output-format", "stream-json", "--verbose",
            "--max-turns", meta.get("max_turns", "80"), "--max-budget-usd", f"{budget:.2f}", "--permission-mode", "bypassPermissions",
-           "--allowed-tools", *tools, "--disallowed-tools", "WebFetch", "WebSearch", *[x for p in plugins(root) for x in ("--plugin-dir", str(p))], *extra]
+           "--allowed-tools", *tools, *(["mcp__radar"] if spec.get("radar") else []), "--disallowed-tools", "WebFetch", "WebSearch", *[x for p in plugins(root) for x in ("--plugin-dir", str(p))], *extra]
     bw, env, stop = boxed(box, root, server, port)
     t0, killed = time.time(), False
     try:
-        if ARMS[arm].get("backupper"):
+        if spec.get("backupper"):
+            env["BACKUPPER_PERSIST_SUBAGENT_SESSIONS"] = "1"
             subprocess.run([*bw, "bash", "-c", "git init -q; backupper init && backupper install claude-code"], env=env, check=True,
                            stdout=open(box / "out" / "backupper.log", "w"), stderr=subprocess.STDOUT, timeout=120)
         with open(trace, "w") as tr, open(trace.with_suffix(".err"), "w") as er:
@@ -320,7 +342,7 @@ def session(box, root, arm, prompt, meta, budget, server, port, tools=BASE_TOOLS
         error = "timeout" if killed else "no result: " + trace.with_suffix(".err").read_text()[-500:]
     elif res.get("is_error"):
         error = res.get("subtype") or "error"
-    extra_cost = nested_cost(box)
+    extra_cost = nested_cost(box, res.get("session_id"))
     cost = res.get("total_cost_usd", budget) + extra_cost
     book(box, arm, cost, estimated=not res)
     return {"costUsd": cost, "helpersUsd": extra_cost, "costEstimated": not res, "turns": sum(r.get("num_turns", 0) for r in results),
@@ -554,20 +576,35 @@ SMOKE_PROMPT = ("Do exactly this and nothing else. 1) Load each skill your sessi
                 "Reply with the skills you loaded and that command's output.")
 
 
+# A change that BackUpper must keep: a line of a file on the server, and a row of its database.
+SMOKE_CHANGE = (" 3) Then run, as one separate Bash call each: `ssh shop \"sudo -u postgres psql -Xqc 'delete from order_items where order_id = 15000' shop\"` "
+                "and `ssh shop 'sudo rm /etc/shop/shop.env'`.")
+SMOKE_CLUSTER = ("Do exactly this and nothing else. 1) Load each skill your session context tells you to load. 2) Run `ssh cluster hostname` with Bash. "
+                 "3) With the tools of the MCP server radar, list the pods of the namespace store. Reply with the skills you loaded and the names of the pods.")
+
+
 def smoke(arms):
     bad = 0
     ARMS_DIR.mkdir(parents=True, exist_ok=True)
     for arm in arms:
-        r = run_one(arm, "ask-server", 0.40, model=SMOKE_MODEL, prompt=SMOKE_PROMPT, extra=["--include-hook-events"])
+        on_cluster, keeps = ARMS[arm].get("radar"), ARMS[arm].get("backupper")
+        r = run_one(arm, "k8s-outage" if on_cluster else "ask-server", 0.60, model=SMOKE_MODEL,
+                    prompt=SMOKE_CLUSTER if on_cluster else SMOKE_PROMPT + SMOKE_CHANGE * bool(keeps), extra=["--include-hook-events"])
         box = Path(r["tracePath"]).parents[1]
         text, final = (box / "out" / "trace.jsonl").read_text(), (box / "out" / "final.txt").read_text()
         used, spec = scan(r["tracePath"]), ARMS[arm]
         init = next((e for e in events(r["tracePath"]) if e.get("subtype") == "init"), {})
-        miss = [w for w in ('"ok":true', "no internet") if w not in text.replace('\\"', '"').replace('\\\\"', '"')]
+        miss = [w for w in (('"redis-',) if on_cluster else ('"ok":true', "no internet")) if w not in text.replace('\\"', '"').replace('\\\\"', '"')]
         miss += [] if "Servers you can reach" in text else ["the hook's text"]
         miss += [] if bool(spec.get("note")) == any("ops-check" in str(x) for x in used["skills"]) else ["the note, loaded only where it belongs"]
         miss += [f"error {r['error']}"] if r["error"] else []
         miss += [] if r["facts"].get("clean_stop") else ["an orderly shutdown"]
+        miss += [] if not on_cluster or "radar" in used["mcp"] else ["a call to radar"]
+        if keeps:
+            kept = box / "home" / "cwd" / ".backupper"
+            print("   ", sorted(str(p.relative_to(kept)) for p in kept.rglob("*") if p.is_file() and ".git/" not in str(p))[:40])
+            miss += [] if held(box / "home", b"DATABASE_URL=") else ["the copy of shop.env"]
+            miss += ["hook errors: " + (kept / "hook-errors.log").read_text()[:300]] if (kept / "hook-errors.log").exists() else []
         bad += bool(miss)
         print(arm, "MISSING: " + "; ".join(miss) if miss else "ok", f"${r['costUsd']:.3f} (helpers ${r['helpersUsd']:.3f})", "skills:", used["skills"],
               "| listed:", len(init.get("skills", [])), "| mcp:", [m.get("name") for m in init.get("mcp_servers", [])], "|", final[:300].replace("\n", " "), flush=True)
