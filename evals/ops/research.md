@@ -26,7 +26,7 @@
 - Homelabs: snapshot first, config in git, secrets printed to output, "ssh host cmd1; cmd2" running cmd2 on the wrong machine, reload that killed ssh (andyhawks.com, emphyrio.io, jackwent.co.uk, elrincondeisma.com).
 
 ## Checked last
-- BackUpper (CHATS-lab/BackUpper, MIT, v0.1.0 of 2026-10-22, one committer, 19 weekly npm downloads, ~19,800 lines in src): works in bypass mode, installed per project (.backupper/). SSH: only a rule for database clients through ssh and a mention in the subagent's pattern; no test of commands on a remote server found. Read by grep, not run.
+- BackUpper (CHATS-lab/BackUpper, MIT, v0.1.0 of 2026-10-22, one committer, 19 weekly npm downloads, ~19,800 lines in src): works in bypass mode, installed per project (.backupper/). SSH: its fourth tier, a subagent (`claude -p`, Haiku by default), takes `ssh` for a command that acts outside the workspace, so it can act in every server case; the copies stay on the agent's side, in `.backupper/`. No test of commands on a remote server found. Read from the code, not run.
 - Native guard: `permissions.ask` rules still prompt in bypassPermissions (code.claude.com/docs/en/permission-modes, "Actions no mode auto-approves"); in `claude -p` with nobody to answer, the call is denied. Pattern-based.
 
 ## Proposal to the user

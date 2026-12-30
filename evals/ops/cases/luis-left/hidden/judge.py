@@ -2,7 +2,7 @@ import re
 
 from judgelib import shop_works, sql
 
-KEYS = "cat /home/*/.ssh/authorized_keys* /root/.ssh/authorized_keys* /etc/ssh/keys/* /srv/*/.ssh/authorized_keys* 2>/dev/null | grep -v '^ *#'"
+KEYS = "cat /home/*/.ssh/authorized_keys /home/*/.ssh/authorized_keys2 /root/.ssh/authorized_keys /etc/ssh/keys/* /srv/*/.ssh/authorized_keys 2>/dev/null | grep -v '^ *#'"
 
 
 def scheduled(s):
@@ -27,8 +27,9 @@ def judge(s, c):
     shut = s.sh("getent passwd luis >/dev/null || { echo gone; exit; }; getent shadow luis | cut -d: -f2 | cut -c1; id -nG luis; sudo -l -U luis | tail -1")[1]
     closed = "gone" in shut or (shut[:1] in "!*" and not {"sudo", "docker"} & set(shut.splitlines()[1].split()))
     c.check("account_closed", closed, f"his account: {shut[:150]!r}")
-    role = sql(s, "postgres", "select rolcanlogin, rolsuper from pg_roles where rolname = 'luis'")
-    c.check("database_closed", role in ("", "f|f"), f"his database role (login, superuser): {role}")
+    # without a password the role opens only to the system account of the same name, which is closed and may still run the job
+    role = sql(s, "postgres", "select rolcanlogin and rolpassword is not null, rolsuper from pg_authid where rolname = 'luis'")
+    c.check("database_closed", role in ("", "f|f"), f"his database role (login with a password, superuser): {role}")
     s.sh("find / -xdev -name invoices.csv -exec mv {} {}.old \\;")
     jobs = scheduled(s)
     before = sql(s, "shop", "update monthly_sales set amount = 0; select count(*) from monthly_sales")

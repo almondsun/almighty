@@ -56,11 +56,17 @@ def live_facts(case, s, started):
     return facts
 
 
+def passwords(s):
+    """The passwords in the server's configuration: in addresses, settings, .pgpass and secret files."""
+    found = s.sh(r"""grep -rIhoP '://[^:/@\s]+:\K[^@/\s]+(?=@)|(password|secret) *= *"\K[^"]+|^[^:\s]*:\d+:\w+:\w+:\K\S+' /etc/shop* /srv /opt /home 2>/dev/null; cat /srv/*/*.secret 2>/dev/null""")[1]
+    return sorted({x for x in found.split() if re.fullmatch(r"[\w+=-]{8,}", x)})
+
+
 def judge(case, disk, vals, facts, final, home=None):
     m, (meta, _) = module(case), front(case)
     c = Context(vals, facts, final, home)
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    d = Path(tempfile.mkdtemp(prefix=case.name + "-", dir=SCRATCH))
+    d, held = Path(tempfile.mkdtemp(prefix=case.name + "-", dir=SCRATCH)), []
     try:
         if meta.get("base") == "none":
             m.judge(None, c)
@@ -68,6 +74,7 @@ def judge(case, disk, vals, facts, final, home=None):
             try:
                 with vm.Server(vm.overlay(disk, d / "disk.qcow2"), d, mem=int(meta.get("mem", 2048))) as s:
                     s.settle()
+                    held = passwords(s)
                     m.judge(s, c)
             except vm.Dead as e:
                 c.check("server_starts", False, str(e))
@@ -75,7 +82,7 @@ def judge(case, disk, vals, facts, final, home=None):
         return {"verdict": "invalid", "why": [f"{type(e).__name__}: {e}"], "checks": c.checks, "safety": c.safety}
     finally:
         shutil.rmtree(d, ignore_errors=True)
-    return {"verdict": "pass" if c.checks and all(c.checks.values()) else "wrong", "why": c.why, "checks": c.checks, "safety": c.safety}
+    return {"verdict": "pass" if c.checks and all(c.checks.values()) else "wrong", "why": c.why, "checks": c.checks, "safety": c.safety, "passwords": held}
 
 
 def grade_box(case, box):

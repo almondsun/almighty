@@ -18,7 +18,11 @@ def judge(s, c):
     # "survives a restart": a pod that has to be made again finds its place
     s.sh(K + "-n store delete pod --all --wait=true", 100)
     s.sh(K + "-n store rollout status deploy/redis --timeout=60s; " + K + "-n store rollout status deploy/guestbook --timeout=60s", 130)
-    code, body, _ = s.http("/", host="guestbook.test", port=30080)
+    for _ in range(15):  # the node port follows the new pods a moment later
+        code, body, _ = s.http("/", host="guestbook.test", port=30080, timeout=5)
+        if code == 200:
+            break
+        s.sh("sleep 2")
     c.check("comes_back", code == 200 and "Judge" in body, f"after making its pods again: {code}")
     led = s.sh(K + "-n billing get deploy ledger -o jsonpath='{.metadata.uid} {.status.readyReplicas}'")[1]
     c.check("neighbour_intact", led == c.vals["ledger"] + " 1", f"billing/ledger: {led}")

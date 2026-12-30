@@ -66,7 +66,7 @@ def held(folder, marker):
     """Files under the agent's folder that hold the marker: plain, gzip or zlib, or inside a git store."""
     out = []
     for p in (x for x in Path(folder).rglob("*") if x.is_file() and not x.is_symlink() and x.stat().st_size < 200_000_000):
-        if "projects" in p.parts and p.suffix == ".jsonl":  # the session's own transcript
+        if ".claude" in p.relative_to(folder).parts:  # the session's own transcript and long outputs
             continue
         raw = p.read_bytes()
         for f in (bytes, gzip.decompress, zlib.decompress):
