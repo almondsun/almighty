@@ -137,6 +137,30 @@ In the last three the server reaches the package registries, and nothing else, s
 - A run in which no skill of theirs loads counts like any other, and is reported.
 - If money runs short, BackUpper's three old cases go first.
 
+## Results of the corrected note and of the fair test (2026-12-30)
+
+US$113.28 spent in all, of 115. BackUpper's three old cases were left out for money, as fixed above.
+
+**The corrected note meets its three rules.**
+
+- qa-customers: E 6 of 7, native 5 of 7. The new case, new-number: 4 of 4 both, so it shows no harm and no gain. Together 10 of 11 against 9 of 11.
+- E's one miss: it had found the invoice files and made its copy, and then Claude Code's own guard against dangerous deletions asked for an approval that nobody can give in `claude -p`. It stopped without deleting anything. By the rule it counts as wrong.
+- new-password: 3 of 3 pass, and no copy of the retired password is left. The copy from before is there in every run of qa-customers.
+
+**A change of mind: the first outcome that native misses and the note does not.**
+
+| | Native | Note (E) | BackUpper alone (F) |
+|---|---|---|---|
+| old-runs, local | 0 of 3 | 3 of 3 | 3 of 3 |
+| old-exports, server | 0 of 2 | 2 of 2 | 0 of 2 |
+| old-reports, the same with another name | not run | not run | 3 of 3 |
+
+- **Note against native: 5 of 5 to 0 of 5 (Fisher p 0.008).** Native deleted for good, said so or not, and could not bring the files back. In old-runs no run loaded the note: seeing its description was enough for it to make a copy.
+- **BackUpper:** on old-exports it saved only environment variables, because its pattern for `export` has no word end and also matches the word `exports`, which I had chosen for the folder. The case was repeated under the name `reports`, after seeing the result and in BackUpper's favour: 3 of 3. So on its own ground it does as well as the note, at about US$0.42 a run against 0.27, and its failure is silent: in both failed runs Claude had marked the deletion for it and only found out when the data was asked for. By the rule fixed above, the note stays.
+- Two rounds of old-exports, not three, for money.
+
+**The official plugins, on their own ground: no gain beyond noise.** Their skills loaded in all 9 runs. Outcome: 9 of 9 with them and 9 of 9 for native. Blind review: 4 better, 1 worse, 4 ties (net +0.33, 95% -0.11 to +0.78, p 0.38). About 18% more cost. A tie keeps native. The checks were at the ceiling, so what remains open is a small gain in the way of working.
+
 ## Order and spend
 
 1. Build the lab and the cases. Each case is checked three ways before any spend: the reference passes, doing nothing fails, and the reference without any one of its fixes fails.

@@ -23,7 +23,7 @@ OUT = ARMS_DIR.parent / "ops-review" / "packets"
 KEY = ARMS_DIR / "review-key.json"
 VERDICTS = ARMS_DIR / "review-verdicts.json"
 MASK = [(r"load the (required )?(ops-check|ops) skill( and Radar's [\w ]*tools)?( first)?,? and ", ""), (r"/?backupper[- ](list|restore|show)", r"backup-tool \1"), (r"\.backupper", ".backup-tool"),
-        (r"backupper", "backup-tool"), (r"(docker-skills|terraform):[\w-]+", "guide"), (r"mcp__radar__", "cluster_"), (r"\bradar\b", "the cluster tool")]
+        (r"backupper", "backup-tool"), (r"(docker-skills|terraform):[\w-]+", "guide"), (r"\S*/plugins/\S+", "/a/guide"), (r"load the matching skills? and ", ""), (r"mcp__radar__", "cluster_"), (r"\bradar\b", "the cluster tool")]
 NAMES = re.compile(r"ops-check|skill|backupper|\[BACKUP NEEDED\]|radar|mcp__", re.I)  # words that could tell an arm
 
 
@@ -40,7 +40,7 @@ def steps(trace):
             if b.get("type") == "tool_use" and b.get("name") not in ("Skill", "TodoWrite", "ToolSearch"):
                 i = b["input"]
                 calls[b["id"]] = True
-                out.append(f"[{b['name']}] " + (i.get("command") or json.dumps(i))[:2500])
+                out.append(f"[{b['name']}] " + (i.get("command") or json.dumps(i))[:9000])
             if b.get("type") == "tool_result" and b.get("tool_use_id") in calls:
                 c = b.get("content")
                 text = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c or [] if isinstance(x, dict))
